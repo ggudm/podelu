@@ -67,6 +67,9 @@ export function OrderFlow({screen}: {screen: string}) {
           && (!filters.weeks || (item.weeks ?? Infinity) <= Number(filters.weeks))
       })
       return frame('Биржа заказов', <>{tabs}
+        {account && !account.company && <Card title="Профиль ещё не заполнен">
+          <Action to="provider-profile">Продолжить заполнение профиля</Action>
+        </Card>}
         <Form key={JSON.stringify(filters)} fields={[
           field('query', 'Поиск по заказам'), field('industry', 'Отрасль', {type: 'select', options: providerCatalog.industries}),
           field('solution', 'Тип решения', {type: 'select', options: providerCatalog.solutions}),
