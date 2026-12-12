@@ -6,7 +6,6 @@ import { NavigationMode } from '@/shared/routing/navigation'
 import type { Environment } from '@/shared/routing/routes'
 import { Provider } from 'react-redux'
 import { baseApi } from '@/shared/api/base-api'
-import { MenuProvider } from '@/shared/ui/flow'
 import { DemoProvider } from '@/entities/session'
 
 function createStore() {
@@ -21,7 +20,7 @@ export function Providers({ children, mode }: { children: ReactNode; mode: Envir
   const storageKey = mode === 'viewer' ? 'podelu-next-demo-v1' : 'podelu-product-demo-v1'
   return <NavigationMode.Provider value={mode}>
     <Provider store={store}>
-      <DemoProvider storageKey={storageKey}><MenuProvider>{children}</MenuProvider></DemoProvider>
+      <DemoProvider storageKey={storageKey}>{children}</DemoProvider>
     </Provider>
   </NavigationMode.Provider>
 }

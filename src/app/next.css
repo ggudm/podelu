@@ -50,5 +50,5 @@
 }
 
 /* The document scrolls in product mode. The viewer has its own scrollport. */
-.product.standalone:has([data-compact]){overflow:clip}
-.next-viewer .product:has([data-compact],.next-body){container-type:size}
+.product.standalone:has([data-workspace]){overflow:clip}
+.next-viewer .product:has(.next-body){container-type:size}
