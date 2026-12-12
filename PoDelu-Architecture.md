@@ -37,7 +37,7 @@
 | [/customer/done](http://127.0.0.1:3000/customer/done) | [client-done](http://127.0.0.1:3000/viewer/client-done) | Заказчик | Запрос и контекст | Просмотреть этапы → перейти к вопросам |
 | [/customer/brief](http://127.0.0.1:3000/customer/brief) | [client-brief](http://127.0.0.1:3000/viewer/client-brief) | Заказчик | Ответы о бизнесе | Сохранить → профиль и решения |
 | [/customer/review](http://127.0.0.1:3000/customer/review) | [client-review](http://127.0.0.1:3000/viewer/client-review) | Заказчик | Профиль и пары проблем с решениями | Подтвердить → ТЗ |
-| [/customer/spec](http://127.0.0.1:3000/customer/spec) | [client-spec](http://127.0.0.1:3000/viewer/client-spec) | Заказчик | Разделы ТЗ, примечания и диапазоны | Продолжить → подбор |
+| [/customer/spec](http://127.0.0.1:3000/customer/spec) | [client-spec](http://127.0.0.1:3000/viewer/client-spec) | Заказчик | Версия ТЗ, примечания и условия | Изменить → диагностика, утвердить → подбор |
 | [/customer/match](http://127.0.0.1:3000/customer/match) | [client-match](http://127.0.0.1:3000/viewer/client-match) | Заказчик | Подходящие компании | Выбрать → биржа заказчика |
 | [/customer/exchange](http://127.0.0.1:3000/customer/exchange) | [client-exchange](http://127.0.0.1:3000/viewer/client-exchange) | Заказчик | Выбранные компании и ТЗ | Отправить → персональные приглашения |
 | [/customer/dashboard](http://127.0.0.1:3000/customer/dashboard) | [client-dashboard](http://127.0.0.1:3000/viewer/client-dashboard) | Заказчик | Кабинет | Открыть биржу заказчика |
