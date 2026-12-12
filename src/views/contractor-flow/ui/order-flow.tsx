@@ -6,7 +6,7 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders, type Order } from '@/entities/order'
 import { useGetOrdersQuery } from '@/entities/order/client'
-import { mayDiscuss, publication, useDemo, type Account } from '@/entities/session'
+import { invitationHistory, mayDiscuss, publicProfile, publication, useDemo, type Account } from '@/entities/session'
 import { Action, Card, Frame } from '@/shared/ui/flow'
 import { field, Form, strings, str } from '@/shared/ui/form'
 import { ProjectFlow } from './project-flow'
@@ -18,6 +18,7 @@ export function OrderFlow({screen}: {screen: string}) {
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [messageKey, setMessageKey] = useState(0)
   const approved = account?.verification === 'approved'
+  const publicCases = account ? publicProfile(account)?.cases ?? [] : []
   const invites = state.invites.filter(invite => invite.recipient === account?.identity)
   const published = publication(state)
   const catalog = data ?? providerMarketOrders
@@ -146,9 +147,13 @@ export function OrderFlow({screen}: {screen: string}) {
   if (!order || (!approved && (invite || account?.orders?.[order.id]))) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)
   if (screen === 'provider-order') return frame(order.title, <>
     <Card title="Бизнес-задача"><p>{order.problem}</p><h3>Предлагаемое решение</h3><p>{order.summary}</p>
-      {approved && <><h3>Утверждённое ТЗ</h3><p className="preserve-lines">{order.spec}</p>{order.notes && <p>{order.notes}</p>}</>}</Card>
+      {approved && <><h3>Утверждённое ТЗ</h3><p className="preserve-lines">{order.spec}</p>{order.notes && <p className="preserve-lines">Примечания · {order.notes}</p>}
+        {order.letter && <p className="preserve-lines">Письмо заказчика · {order.letter}</p>}</>}</Card>
     <Card title="Желаемые условия"><p>Бюджет: {order.budget ? order.budget.toLocaleString('ru-RU') + ' ₽' : 'по договорённости'} · срок: {order.weeks ? order.weeks + ' нед.' : 'по договорённости'}</p>
-      {invite && <p>{invite.status}</p>}{response && <p>{response.status}</p>}
+      {invite && <><p>{invite.status}</p>
+        <details><summary>История приглашения</summary>
+          <ol>{invitationHistory(state,invite).map((status,i) => <li key={i}>{status}</li>)}</ol>
+        </details></>}{response && <p>{response.status}</p>}
       {project ? <Action to={project.kind === 'external' ? 'provider-external' : 'provider-offer'}>Открыть проект</Action>
         : response?.status === 'Отклонён' ? <p>Выбрана другая команда</p> : approved && canDiscuss && <div className="next-actions">
           {response && response.status !== 'Отозван' ? <Action to="provider-replies">Мои отклики</Action>
@@ -176,7 +181,7 @@ export function OrderFlow({screen}: {screen: string}) {
       field('amount', 'Стоимость, ₽', {type: 'number', required: true}),
       field('weeks', 'Срок реализации, недель', {type: 'number', required: true}),
       field('letter', 'Сопроводительное письмо', {type: 'textarea'}),
-      ...(account?.cases.length ? [field('cases', 'Кейсы', {type: 'choices', options: account.cases.filter(item => item.status === 'Подтверждён' && item.fields.nda !== 'yes').map(item => item.fields.title)})] : []),
+      ...(publicCases.length ? [field('cases', 'Кейсы', {type: 'choices', options: publicCases.map(item => item.title)})] : []),
     ]} label="Отправить предложение" submit={v => {
       update(draft => {
         if (!draft.active) return
