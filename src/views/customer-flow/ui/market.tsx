@@ -2,7 +2,7 @@
 'use client'
 
 import { useRef, useState, type ReactNode } from 'react'
-import { LockKeyhole, Radio, Search, SlidersHorizontal } from 'lucide-react'
+import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import { useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { emptyFilters, isPublished, listing, matches, offers, winner } from '../model/market'
@@ -72,7 +72,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
     </div>
     {!live && <small>Задание видят только приглашённые команды. Опубликуйте его, чтобы получить другие отклики.</small>}
     {live && !overview && <>
-      <details><summary>Что видят команды</summary><p>{c.listing}</p></details>
+      <details><summary><ChevronDown size={16}/>Что видят команды</summary><p>{c.listing}</p></details>
       <small>Деморежим. Публикация, отклики и выбор команды сохраняются в этом браузере.</small>
       <h2>Отклики · {replies.length}</h2>
       {!replies.length && <p>Пока нет откликов от проверенных команд.</p>}

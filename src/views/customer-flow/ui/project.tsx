@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X } from 'lucide-react'
+import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X, ChevronDown } from '@/shared/ui/icons'
 import { useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
@@ -120,7 +120,7 @@ function DeliveryStatus() {
         {unread && <button className={s.link} onClick={() => update(draft => {
           draft.customer['seen:'+id] = item.status
         })}><Bell size={16}/>Новое событие · Отметить прочитанным</button>}
-        <details><summary>История и отправленное ТЗ</summary>
+        <details><summary><ChevronDown size={16}/>История и отправленное ТЗ</summary>
           <ol>{list(c,historyKey(id)).map((status,i) => <li key={i}>{status}</li>)}</ol>
           <p>{item.spec}</p>{item.notes && <p>{item.notes}</p>}
         </details>
@@ -167,7 +167,7 @@ export function CustomerProject({screen}: {screen: string}) {
     <section className={s.hero}>
       <span><FileText size={17}/>ТЗ №{c.version || '1'}</span>
       <div>{price} · {time}</div>
-      <details><summary>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
+      <details><summary><ChevronDown size={16}/>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
     </section>
     {(exchange || dashboard || winner(c)) && <Market teams={teams} overview={!exchange}
       open={team => open({team,caseIndex:team.featured ? team.entries.indexOf(team.featured) : undefined})}/>}

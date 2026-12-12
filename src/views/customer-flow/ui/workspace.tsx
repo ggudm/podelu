@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
-import { ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from 'lucide-react'
+import { ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
 import { useScreenPath } from '@/shared/routing/navigation'
 import { Frame } from '@/shared/ui/flow'
 import { useDemo } from '@/entities/session'
