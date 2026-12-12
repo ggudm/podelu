@@ -229,6 +229,54 @@ export const screens = {
       ]
     ]
   },
+  "client-chat": {
+    "name": "Сообщения · заказчик",
+    "short": "Сообщения",
+    "role": "client",
+    "path": "заказчик/chat",
+    "description": "Поиск собеседника, выбор проекта, сообщения и файлы",
+    "elements": [
+      "Поиск собеседника, выбор проекта, сообщения и файлы"
+    ],
+    "links": [
+      [
+        "В кабинет",
+        "client-dashboard"
+      ]
+    ]
+  },
+  "client-favorites": {
+    "name": "Избранное · заказчик",
+    "short": "Избранное",
+    "role": "client",
+    "path": "заказчик/favorites",
+    "description": "Сохранённые команды",
+    "elements": [
+      "Сохранённые команды"
+    ],
+    "links": [
+      [
+        "В кабинет",
+        "client-dashboard"
+      ]
+    ]
+  },
+  "client-notifications": {
+    "name": "Уведомления · заказчик",
+    "short": "Уведомления",
+    "role": "client",
+    "path": "заказчик/notifications",
+    "description": "События проектов и отметки о прочтении",
+    "elements": [
+      "События проектов и отметки о прочтении"
+    ],
+    "links": [
+      [
+        "В кабинет",
+        "client-dashboard"
+      ]
+    ]
+  },
   "client-dashboard": {
     "name": "Главная заказчика после входа",
     "short": "Главная после входа",
@@ -515,12 +563,44 @@ export const screens = {
       ]
     ]
   },
+  "provider-favorites": {
+    "name": "Избранное · исполнитель",
+    "short": "Избранное",
+    "role": "provider",
+    "path": "исполнитель/favorites",
+    "description": "Сохранённые заказы",
+    "elements": [
+      "Сохранённые заказы"
+    ],
+    "links": [
+      [
+        "В кабинет",
+        "provider-chat"
+      ]
+    ]
+  },
+  "provider-notifications": {
+    "name": "Уведомления · исполнитель",
+    "short": "Уведомления",
+    "role": "provider",
+    "path": "исполнитель/notifications",
+    "description": "События проектов и отметки о прочтении",
+    "elements": [
+      "События проектов и отметки о прочтении"
+    ],
+    "links": [
+      [
+        "В кабинет",
+        "provider-chat"
+      ]
+    ]
+  },
   "provider-chat": {
     "name": "Переговоры по заказу",
     "short": "Сообщения",
     "role": "provider",
     "path": "исполнитель/chat",
-    "description": "Переписка по заказу, обмен файлами и история условий.",
+    "description": "Выбор собеседника и заказа, обмен файлами и история условий.",
     "elements": [
       "Переписки по заказам",
       "Отправка сообщения"
@@ -676,6 +756,9 @@ export const groups = [
     "ids": [
       "client-match",
       "client-exchange",
+      "client-notifications",
+      "client-favorites",
+      "client-chat",
       "client-dashboard"
     ]
   },
@@ -704,6 +787,8 @@ export const groups = [
       "provider-order",
       "provider-response",
       "provider-invites",
+      "provider-notifications",
+      "provider-favorites",
       "provider-replies",
       "provider-chat"
     ]

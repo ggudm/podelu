@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { showcase, showcaseClient, showcaseProvider } from './showcase'
+import { addDemoContacts, showcase, showcaseClient, showcaseProvider } from './showcase'
 import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
@@ -45,6 +45,8 @@ export type Account = {
   name: string
   company: string
   identity: string
+  favorites?: string[]
+  readAlerts?: string[]
   verification: string
   legalDraft?: Record<string, string>
   verificationHistory?: {at: string; actor: 'manager' | 'contractor'; status: string; note: string}[]
@@ -66,6 +68,7 @@ type Challenge = {
 export type DemoState = {
   challenges?:Partial<Record<'client'|'provider',Challenge>>
   pendingRequest?:Record<string,string> & {draftId:string}
+  demoContacts?: boolean
   showcaseProjects?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   savedCustomers?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   customer: Record<string, string | string[]>
@@ -108,12 +111,17 @@ function createDemoStore(key: string) {
   const empty = () => key.endsWith('-showcase') ? showcase(initial) : initial
   let state = initial
   let loaded = false
+  function load(saved:string | null):DemoState {
+    const next = saved ? {...initial,...JSON.parse(saved)} : empty()
+    if (key.endsWith('-showcase')) addDemoContacts(next)
+    return next
+  }
   const listeners = new Set<() => void>()
   function sync(event:StorageEvent) {
     if (event.storageArea !== window.localStorage || (event.key !== key && event.key !== null)) return
     try {
       const saved = window.localStorage.getItem(key)
-      state = saved ? {...initial,...JSON.parse(saved)} : empty()
+      state = load(saved)
       loaded = true
       listeners.forEach(listener => listener())
     } catch { /* Keep the last readable snapshot. */ }
@@ -133,7 +141,7 @@ function createDemoStore(key: string) {
         loaded = true
         try {
           const saved = window.localStorage.getItem(key)
-          state = saved ? {...initial, ...JSON.parse(saved)} : empty()
+          state = load(saved)
           if (state.showcaseProjects && new URLSearchParams(window.location.search).get('demo') === '1') {
             state.active = showcaseProvider
             state.phone.provider = showcaseProvider
@@ -152,7 +160,7 @@ function createDemoStore(key: string) {
       const commit = () => {
         // Other tabs may have signed a version before their storage event arrives.
         const saved = window.localStorage.getItem(key)
-        if (saved) state = {...initial,...JSON.parse(saved)}
+        if (saved) state = load(saved)
         this.update(change)
       }
       if (navigator.locks) await navigator.locks.request(key+':agreement',commit)

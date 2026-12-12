@@ -3,6 +3,7 @@ export type Order = {
   version?: string
   createdAt?: string
   scale?: string
+  customerName?: string
   title: string
   industry: string
   service?: string

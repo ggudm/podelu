@@ -4,7 +4,7 @@
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { del, get, set } from 'idb-keyval'
 import { providerMarketOrders } from '@/entities/order'
-import { mayDiscuss, useDemo, type Account, type DemoState, type Message, type Reply } from '@/entities/session'
+import { projectState, mayDiscuss, useDemo, type Account, type DemoState, type Message, type Reply } from '@/entities/session'
 import { NavigationMode } from '@/shared/routing/navigation'
 import { Button } from '@/shared/ui/kit'
 import s from './negotiation.module.css'
@@ -14,7 +14,10 @@ type Attachment = NonNullable<Exclude<Message,string>['file']>
 
 function allowed(state:DemoState,team:Account,id:string,side:Side) {
   if (team.verification !== 'approved' || !team.threads[id]) return false
-  if (side === 'customer') return state.customer.draftId === id && mayDiscuss(state,team,id)
+  if (side === 'customer') {
+    const context = projectState(state,id)
+    return !!context && mayDiscuss(context,team,id)
+  }
   return !!state.active && state.accounts[state.active]?.identity === team.identity &&
     (providerMarketOrders.some(order => order.id === id) || mayDiscuss(state,team,id))
 }

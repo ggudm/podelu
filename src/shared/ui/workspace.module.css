@@ -71,7 +71,7 @@
   .bar .logo{width:clamp(88px,29vw,120px)}
   .bar .barTitle{padding-left:10px;font-size:clamp(16px,4.7vw,22px);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   .bar .tools{gap:0}
-  .bar .tools button{width:34px}
+  .bar .tools :is(button,a){width:34px}
 }
 @media(max-width:960px){
   .shell{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}

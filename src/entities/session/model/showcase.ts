@@ -1,5 +1,5 @@
 import type { Account, DemoState, PortfolioCase, Project } from './store'
-import type { Order } from '@/entities/order'
+import { providerMarketOrders, type Order } from '@/entities/order'
 
 export const showcaseClient = '79000000100'
 export const showcaseProvider = '79000000101'
@@ -122,4 +122,36 @@ export function showcase(base:DemoState):DemoState {
     }
   })
   return state
+}
+
+export function addDemoContacts(state:DemoState) {
+  const team = state.accounts[showcaseProvider]
+  if (!team || !state.showcaseProjects || state.demoContacts) return
+  state.demoContacts = true
+  team.favorites ??= ['demo-crm','demo-bi','demo-portal']
+  const peers = ['ООО «Форма»','Бюро «Линия»','Группа «Вектор»']
+  for (const [i,name] of peers.entries()) {
+    const order = providerMarketOrders[i]
+    team.orders ??= {}
+    team.orders[order.id] ??= {...order,customerName:name}
+    team.threads[order.id] ??= [{author:'customer',text:[
+      'Сможете подключить ещё один канал заявок?',
+      'Пришлю пример отчёта за прошлый месяц.',
+      'Какие данные нужны для расчёта стоимости?',
+    ][i]}]
+  }
+  const others = Object.values(state.accounts).filter(a => ['metric','studio','contour'].includes(a.identity))
+  for (const [i,other] of others.entries()) {
+    const id = 'mayak-'+(i === 0 ? 11 : i === 1 ? 12 : 10)
+    const c = state.showcaseProjects[id]?.customer
+    if (!c || state.invites.some(invite => invite.id === id && invite.recipient === other.identity)) continue
+    c['team:'+other.identity] = other.company
+    state.invites.push({id,title:String(c.problem),industry:'Торговля',problem:String(c.request),summary:String(c.scope),
+      spec:String(c.acceptance),version:'1',recipient:other.identity,status:'В обсуждении',history:['Новое','В обсуждении']})
+    other.threads[id] ??= [{author:'contractor',text:[
+      'Есть похожий кейс. Показать, как мы организовали смены?',
+      'Сколько сотрудников будут пользоваться базой знаний?',
+      'Предлагаем обсудить интеграцию с учётной системой.',
+    ][i]}]
+  }
 }

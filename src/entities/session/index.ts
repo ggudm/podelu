@@ -9,3 +9,5 @@ export {applyAgreement, completeTerms, partyName, revision, negotiating} from '.
 export type {Party, Terms, Decision} from './model/agreement'
 
 export { showcaseClient } from './model/showcase'
+export { alerts, markRead, conversations, projectState, focusProject, threadOrder } from './model/inbox'
+export type { AlertItem, InboxSide } from './model/inbox'

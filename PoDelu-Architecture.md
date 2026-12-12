@@ -8,7 +8,7 @@
 
 - [Заказчик](http://127.0.0.1:3000/customer) — основная главная. Корень ведёт сюда. Адрес `/concept` открывает ту же страницу.
 - [Исполнитель](http://127.0.0.1:3000/contractor) — главная команды. При переходе из продукта обе роли остаются в продукте.
-- [Просмотровщик](http://127.0.0.1:3000/viewer) — отдельная карта с навигацией по 34 экранам. Старые адреса вида `/provider-order` открывают соответствующий экран в карте. Главная заказчика здесь сохраняет вид исходного прототипа.
+- [Просмотровщик](http://127.0.0.1:3000/viewer) — отдельная карта с навигацией по экранам. Старые адреса вида `/provider-order` открывают соответствующий экран в карте. Главная заказчика здесь сохраняет вид исходного прототипа.
 
 ## Аудит FSD
 
@@ -30,6 +30,9 @@
 |---|---|---|---|---|
 | [/customer](http://127.0.0.1:3000/customer) | [home-client](http://127.0.0.1:3000/viewer/home-client) | Заказчик | Сегмент и запрос | Отправить → черновик и вход |
 | [/contractor](http://127.0.0.1:3000/contractor) | [home-provider](http://127.0.0.1:3000/viewer/home-provider) | Исполнитель | Описание платформы | Получать заказы → вход |
+| [/customer/chat](http://127.0.0.1:3000/customer/chat) | [client-chat](http://127.0.0.1:3000/viewer/client-chat) | Заказчик | Сообщения | Поиск собеседника, выбор проекта, сообщения и файлы |
+| [/customer/favorites](http://127.0.0.1:3000/customer/favorites) | [client-favorites](http://127.0.0.1:3000/viewer/client-favorites) | Заказчик | Избранное | Сохранённые команды |
+| [/customer/notifications](http://127.0.0.1:3000/customer/notifications) | [client-notifications](http://127.0.0.1:3000/viewer/client-notifications) | Заказчик | Уведомления | События проектов и отметки о прочтении |
 | [/customer/login](http://127.0.0.1:3000/customer/login) | [client-login](http://127.0.0.1:3000/viewer/client-login) | Заказчик | Номер заказчика | Получить код → подтверждение |
 | [/customer/code](http://127.0.0.1:3000/customer/code) | [client-code](http://127.0.0.1:3000/viewer/client-code) | Заказчик | Код и номер | Подтвердить → ФИО или данные компании |
 | [/customer/name](http://127.0.0.1:3000/customer/name) | [client-name](http://127.0.0.1:3000/viewer/client-name) | Заказчик | Подтверждённый новый номер | Сохранить ФИО → данные компании |
@@ -41,6 +44,8 @@
 | [/customer/match](http://127.0.0.1:3000/customer/match) | [client-match](http://127.0.0.1:3000/viewer/client-match) | Заказчик | Подходящие компании | Выбрать → биржа заказчика |
 | [/customer/exchange](http://127.0.0.1:3000/customer/exchange) | [client-exchange](http://127.0.0.1:3000/viewer/client-exchange) | Заказчик | Выбранные компании и ТЗ | Отправить → персональные приглашения |
 | [/customer/dashboard](http://127.0.0.1:3000/customer/dashboard) | [client-dashboard](http://127.0.0.1:3000/viewer/client-dashboard) | Заказчик | Кабинет | Открыть биржу заказчика |
+| [/contractor/favorites](http://127.0.0.1:3000/contractor/favorites) | [provider-favorites](http://127.0.0.1:3000/viewer/provider-favorites) | Исполнитель | Избранное | Сохранённые заказы |
+| [/contractor/notifications](http://127.0.0.1:3000/contractor/notifications) | [provider-notifications](http://127.0.0.1:3000/viewer/provider-notifications) | Исполнитель | Уведомления | События проектов и отметки о прочтении |
 | [/contractor/login](http://127.0.0.1:3000/contractor/login) | [provider-login](http://127.0.0.1:3000/viewer/provider-login) | Исполнитель | Номер исполнителя | Получить код → подтверждение |
 | [/contractor/code](http://127.0.0.1:3000/contractor/code) | [provider-code](http://127.0.0.1:3000/viewer/provider-code) | Исполнитель | Код и номер | Подтвердить → регистрация, профиль или биржа |
 | [/contractor/register](http://127.0.0.1:3000/contractor/register) | [provider-register](http://127.0.0.1:3000/viewer/provider-register) | Исполнитель | ФИО, почта, согласие | Зарегистрироваться → профиль |
