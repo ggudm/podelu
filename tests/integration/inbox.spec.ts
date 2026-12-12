@@ -24,7 +24,13 @@ for (const role of ['customer','contractor']) {
     await page.getByRole('combobox',{name:'Проект'}).selectOption('mayak-1')
     await expect(page.getByRole('log')).not.toContainText('Согласовать этап пилота')
     const nav = page.getByRole('navigation',{name:'Разделы продукта'})
-    await nav.getByRole('link',{name:'Уведомления'}).click()
+    const header = page.locator('header').filter({has:page.getByLabel('Открыть уведомления')})
+    if (!customer) {
+      await expect(nav.getByRole('link',{name:/^(Уведомления|Профиль)$/})).toHaveCount(0)
+      await header.getByRole('link',{name:'Профиль',exact:true}).click()
+      await expect(page).toHaveURL(/contractor\/profile$/)
+    }
+    await header.getByRole('link',{name:'Открыть уведомления'}).click()
     await expect(page).toHaveURL(new RegExp(role+'/notifications$'))
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await page.getByRole('button',{name:'Отметить прочитанным'}).first().click()
