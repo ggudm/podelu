@@ -1,7 +1,7 @@
 // @role исполнитель
 'use client'
 
-import { ChevronDown, Search } from '@/shared/ui/icons'
+import { Bookmark, ChevronDown, Search } from '@/shared/ui/icons'
 import { Button, Badge } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
@@ -14,7 +14,7 @@ import { useGetOrdersQuery } from '@/entities/order/client'
 import { negotiating, invitationHistory, mayDiscuss, publicProfile, publication, useDemo } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
 import { field, Form, strings } from '@/shared/ui/form'
-import { Chat, ReplyHistory } from '@/widgets/negotiation'
+import { Inbox, Notifications, ReplyHistory } from '@/widgets/negotiation'
 import { ProjectFlow } from './project-flow'
 
 type Filters = Record<string, string>
@@ -131,11 +131,23 @@ export function OrderFlow({screen}: {screen: string}) {
     </Card>
     : <Card title="Отклики после проверки"><p>Биржу можно смотреть сразу. Для переписки и предложений подтвердите профиль.</p>
     <Action to={account ? 'provider-verification' : 'provider-login'}>{account ? 'К верификации' : 'Войти'}</Action></Card>
+  function bookmark(item:Order) {
+    const saved = account?.favorites?.includes(item.id)
+    return account && <button className={ui.bookmark} type="button" aria-pressed={!!saved}
+      aria-label={saved ? 'Убрать из избранного' : 'В избранное'} title={saved ? 'Убрать из избранного' : 'В избранное'}
+      onClick={() => update(draft => {
+        const team = draft.active && draft.accounts[draft.active]
+        if (!team || team.identity !== account.identity) return
+        const ids = team.favorites ?? []
+        team.favorites = ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids,item.id]
+      })}><Bookmark size={20}/></button>
+  }
   const row = (item: Order, label: string, action: () => void, status?: string, extra?: React.ReactNode) =>
     <Card key={item.id}>
       <div className={ui.tags}>
         {[item.industry, item.solution, item.technology].filter(Boolean).join(' · ')}
         {status && <Badge tone="info">{status}</Badge>}
+        {['provider-market','provider-invites','provider-favorites'].includes(screen) && bookmark(item)}
       </div>
       <h2>{item.title}</h2>
       <p>{item.problem}</p>
@@ -215,23 +227,17 @@ export function OrderFlow({screen}: {screen: string}) {
           : negotiating.includes(item.status) ? 'offer' : 'work', target), item.status)
       })}{!Object.keys(account?.projects ?? {}).length && <Card title="Проектов пока нет" />}</>)
     case 'provider-chat':
-      if (!approved) return frame('Сообщения', access)
-      return frame('Сообщения', <>
-        <nav className={ui.actions} aria-label="Переписки">{Object.keys(account?.threads ?? {}).map(id => {
-          const target = find(id)
-          return target && <Button key={id} variant="outline" onClick={() => go('chat', target)}>{target.title}</Button>
-        })}</nav>
-        {thread && order ? <Card title={order.title}>
-          {response && <ReplyHistory reply={response}/>}
-          {!canDiscuss && <p>Обсуждение закрыто.</p>}
-          {account && <Chat key={JSON.stringify([account.identity,order.id])} team={account} id={order.id} side="contractor"/>}
-          {canDiscuss && <>
-            {canStart ? <Action to="provider-deal">Согласовать формат сделки</Action> :
-              !response || response.status === 'Отозван' ? <Action to="provider-response">Предложить условия</Action> :
-              <p>Ожидаем выбора заказчика.</p>}
-          </>}
-        </Card> : <Card title="Выберите переписку"><Action to="provider-market">К заказам</Action></Card>}
-      </>)
+      return frame('Сообщения',approved ? <Inbox side="contractor"/> : access)
+    case 'provider-notifications':
+      return frame('Уведомления',account ? <Notifications side="contractor"/> : access)
+    case 'provider-favorites': {
+      if (!account) return frame('Избранное',access)
+      const saved = (account.favorites ?? []).map(id => available.find(item => item.id === id) ||
+        (approved ? invites.find(item => item.id === id) : undefined)).filter((item):item is Order => !!item)
+      return frame('Избранное',saved.length ? saved.map(item => row(item,'Смотреть заказ',() => go('order',item))) :
+        <Card title="Нет сохранённых заказов"><p>Нажмите на закладку рядом с заказом на бирже.</p>
+          <Action to="provider-market">Открыть биржу</Action></Card>)
+    }
   }
   if (!order || (!approved && (invite || account?.orders?.[order.id]))) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)
   if (screen === 'provider-order') return frame(order.title, <>
@@ -239,6 +245,7 @@ export function OrderFlow({screen}: {screen: string}) {
       <div className={ui.tags}>
         <Badge tone="info">{invite?.status ?? (project ? 'В проекте' : canDiscuss || available.some(o => o.id === order.id) ? 'Открыт' : 'Закрыт')}</Badge>
         {[order.industry, order.scale, order.solution, order.service, order.technology].filter(Boolean).join(' · ')}
+        {(invite || available.some(item => item.id === order.id)) && bookmark(order)}
         {order.createdAt && <time dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleDateString('ru-RU')}</time>}
       </div>
       <p>{order.problem}</p><h3>Предлагаемое решение</h3><p>{order.summary}</p>
