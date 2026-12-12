@@ -42,9 +42,9 @@ function useRailMotion() {
   return rail
 }
 
-export function Frame({ role, title, intro, children, auth, navigation, toolbar, tabs, breadcrumb }: {
+export function Frame({ role, title, intro, children, auth, barTitle, navigation, toolbar, tabs, breadcrumb }: {
   role: Role; title: string; intro?: string; children: ReactNode
-  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
+  auth?: boolean; barTitle?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
   const rail = useRailMotion()
@@ -63,7 +63,7 @@ export function Frame({ role, title, intro, children, auth, navigation, toolbar,
     {toolbar && <div className={s.tools}>{toolbar}</div>}
   </header>
   if (auth) return <div className={s.auth}>{header}{content}</div>
-  return <div className={s.shell} data-workspace data-role={role}>
+  return <div className={s.shell} data-workspace data-bar-title={barTitle || undefined} data-role={role}>
     {header}
     <nav ref={rail} className={s.rail} aria-label="Разделы продукта">
       {navigation ?? <>

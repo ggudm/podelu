@@ -1,7 +1,7 @@
 // @role исполнитель
 'use client'
 
-import { useDemo } from '@/entities/session'
+import { publication, useDemo } from '@/entities/session'
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { providerMarketOrders } from '@/entities/order'
@@ -26,7 +26,10 @@ export function ContractorFlow({screen}: {screen: string}) {
 
 function ContractorAuth({screen}: {screen: string}) {
   const params = useSearchParams()
-  const order = providerMarketOrders.find(item => item.id === params.get('respond'))
+  const {state} = useDemo()
+  const orderId = params.get('respond')
+  const published = publication(state)
+  const order = published?.id === orderId ? published : providerMarketOrders.find(item => item.id === orderId)
   const stage = screen === 'provider-login' ? 'phone' : screen === 'provider-code' ? 'code' : 'register'
   return <PhoneAuth role="provider" stage={stage} responseOrder={order} />
 }

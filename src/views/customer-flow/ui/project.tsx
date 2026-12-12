@@ -3,16 +3,18 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X, ChevronDown } from '@/shared/ui/icons'
-import { useDemo } from '@/entities/session'
+import { invitationHistory, useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
 import { approved, snapshot, text } from '../model/specification'
-import { candidates, historyKey, list, send, terms, type Candidate } from '../model/project'
+import { candidates, list, terms, type Candidate } from '../model/project'
+import { rankTeams, type Recommendation } from '../model/ranking'
+import { Exchange } from './exchange'
 import { Catalog, Market } from './market'
 import { offers, winner } from '../model/market'
 import s from './project.module.css'
 
-type Preview = {team: Candidate; caseIndex?: number}
+type Preview = {team: Candidate; caseIndex?: number; result?: Recommendation['history']['result']; showCase?:boolean}
 
 function Profile({preview, close}: {preview: Preview; close: () => void}) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -24,32 +26,41 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
   }, [])
   const team = preview.team
   const entry = index === undefined ? undefined : team.entries[index]
+  const [result,show] = useState(preview.showCase ? preview.result : undefined)
   return <dialog ref={dialog} className={s.dialog} aria-labelledby="team-title" onCancel={close}>
     <div className={s.row}>
       <span className={s.verified}><BadgeCheck size={17}/> Компания проверена</span>
       <button aria-label="Закрыть" onClick={close}><X size={18}/></button>
     </div>
-    <h2 id="team-title">{entry?.title ?? team.name}</h2>
-    {entry ? <>
+    <h2 id="team-title">{result ? result.title : entry?.title ?? team.name}</h2>
+    {result ? <>
+      <small>{team.name} · {team.useExamples ? 'Публичный демокейс' : 'Проверенный результат'}</small>
+      <p>{result.summary}</p>
+      <strong>{result.outcome}</strong>
+      <p>{result.delivery}</p>
+      <button onClick={() => show(undefined)}>К профилю</button>
+    </> : entry ? <>
       <p>{team.name}</p><p>{entry.summary}</p>
       {entry.outcome && <strong>{entry.outcome}</strong>}
       {entry.demo && <p>Пример кейса и результата для демонстрации.</p>}
       <button onClick={() => setIndex(undefined)}>К профилю</button>
     </> : <>
-      <p>{team.about}</p><p>{team.skills.join(' · ')}</p>
+      <p>{team.about}</p>{team.details && <p>{team.details}</p>}<p>{team.skills.join(' · ')}</p>
       <h3>Подтверждённые кейсы</h3>
       {team.entries.length ? team.entries.map((item,i) =>
         <button key={i} onClick={() => setIndex(i)}>{item.title}<ArrowRight size={16}/></button>) : <p>Пока нет открытых кейсов.</p>}
-      {team.outcomes.map((result,i) => <p key={i}>{result}</p>)}
+      {team.useExamples && preview.result && <button onClick={() => show(preview.result)}>{preview.result.title}<ArrowRight size={16}/></button>}
+      {team.results.map((item,i) => <button key={i} onClick={() => show(item)}>{item.title}<ArrowRight size={16}/></button>)}
     </>}
     <button className={s.primary} onClick={close}>Вернуться к проекту</button>
   </dialog>
 }
 
 function TeamCard({team, checked, toggle, open}: {
-  team: Candidate; checked: boolean; toggle: () => void; open: (value: Preview) => void
+  team: Recommendation; checked: boolean; toggle: () => void; open: (value: Preview) => void
 }) {
   const {state, update} = useDemo()
+  const {base,rank,result,adjustment,withHistory} = team.history
   const favorites = list(state.customer, 'favorites')
   const favorite = favorites.includes(team.id)
   const compatibility = Math.min(98, 72 + team.score * 3 + team.entries.length)
@@ -74,19 +85,33 @@ function TeamCard({team, checked, toggle, open}: {
     <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     <div className={s.reason}>
       <strong>Почему рекомендуем</strong>
+      <div className={s.position}>
+        <b>Место №{withHistory ? rank : base}</b>
+        {base !== rank && <span>{withHistory ? 'Без истории' : 'С историей'} · №{withHistory ? base : rank}</span>}
+      </div>
       {team.reasons.map(reason => <p key={reason}>{reason}</p>)}
+      <p>{!withHistory ? 'Учитываем только соответствие задаче.' :
+        !result ? 'Нет истории для сравнения. Балл не изменился.' :
+        !team.score ? 'Опыт по другим задачам не влияет на подбор.' :
+        !adjustment ? 'Нет однозначной динамики. Балл не изменился.' :
+        adjustment > 0 ? 'Положительная динамика проверенных показателей повысила оценку.' :
+        'По итогам сделок показатель ухудшился. Это снизило оценку.'}</p>
+      {withHistory && base !== rank && !adjustment && <p>Место изменилось из-за результатов других команд.</p>}
+      {result && <button className={s.link} onClick={() => open({team,result,showCase:true})}>
+        {team.useExamples ? 'Демокейс' : 'Проверенный кейс'} · {result.title}<ArrowRight size={16}/>
+      </button>}
     </div>
     {team.featured && <div>
-      <button className={s.link} onClick={() => open({team,caseIndex:team.entries.indexOf(team.featured!)})}>
+      <button className={s.link} onClick={() => open({team,result,caseIndex:team.entries.indexOf(team.featured!)})}>
         {team.featured.title}<ArrowRight size={16}/>
       </button>
       {team.featured.outcome && <p>{team.featured.outcome}</p>}
     </div>}
     <div className={s.stats}>
       <span>Профессиональный опыт<b>Подтверждено кейсов · {team.entries.length}</b></span>
-      <span>Надёжность по сделкам<b>{team.outcomes.length ? 'Открытых результатов · ' + team.outcomes.length : 'Пока нет данных'}</b></span>
+      <span>Надёжность по сделкам<b>{result ? result.delivery : 'Пока нет данных'}</b></span>
     </div>
-    <button onClick={() => open({team})}>Открыть профиль</button>
+    <button onClick={() => open({team,result})}>Открыть профиль</button>
   </article>
 }
 
@@ -94,18 +119,6 @@ function DeliveryStatus() {
   const {state, update} = useDemo()
   const c = state.customer
   const invites = state.invites.filter(item => item.id === c.draftId)
-  // Keep the statuses actually observed by this browser. Provider events live in the other flow.
-  useEffect(() => {
-    const changes = state.invites.filter(i => i.id === c.draftId && list(c,historyKey(i.recipient)).at(-1) !== i.status)
-    if (!changes.length) return
-    update(draft => {
-      for (const item of changes) {
-        const key = historyKey(item.recipient)
-        const previous = list(draft.customer,key)
-        if (previous.at(-1) !== item.status) draft.customer[key] = [...previous,item.status]
-      }
-    })
-  }, [state.invites,c,update])
   if (!invites.length) return null
   return <section className={s.panel}>
     <h2>Отправленные предложения</h2>
@@ -121,8 +134,10 @@ function DeliveryStatus() {
           draft.customer['seen:'+id] = item.status
         })}><Bell size={16}/>Новое событие · Отметить прочитанным</button>}
         <details><summary><ChevronDown size={16}/>История и отправленное ТЗ</summary>
-          <ol>{list(c,historyKey(id)).map((status,i) => <li key={i}>{status}</li>)}</ol>
-          <p>{item.spec}</p>{item.notes && <p>{item.notes}</p>}
+          <ol>{invitationHistory(state,item).map((status,i) => <li key={i}>{status}</li>)}</ol>
+          <p>{item.spec}</p>
+          {item.notes && <p>Примечания · {item.notes}</p>}
+          {item.letter && <p>Письмо · {item.letter}</p>}
         </details>
       </div>
     })}
@@ -132,6 +147,7 @@ function DeliveryStatus() {
 export function CustomerProject({screen}: {screen: string}) {
   const {state,update} = useDemo()
   const navigate = useNavigate()
+  const [withHistory,compare] = useState(true)
   const [preview,open] = useState<Preview>()
   const c = state.customer
   const dashboard = screen === 'client-dashboard'
@@ -139,6 +155,7 @@ export function CustomerProject({screen}: {screen: string}) {
   const teams = candidates(state)
   const sent = state.invites.filter(i => i.id === c.draftId).map(i => i.recipient)
   const available = teams.filter(team => !sent.includes(team.id))
+  const ranked = rankTeams(available,withHistory)
   const picked = list(c,'picked').filter(id => !sent.includes(id))
   const failed = list(c,'failed').filter(id => picked.includes(id))
   const {price,time} = terms(c)
@@ -151,13 +168,17 @@ export function CustomerProject({screen}: {screen: string}) {
       <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     </article>}
   </Catalog>
+  if (exchange) return <div className={s.root}>
+    <Exchange teams={teams} delivery={<DeliveryStatus/>} open={open}/>
+    {preview && <Profile preview={preview} close={() => open(undefined)}/>}
+  </div>
   if (!approved(c)) return <div className={s.root}>
     <section className={s.panel}>
       <h2>Сначала утвердите актуальную версию ТЗ</h2>
       {c.draftId ? <Action primary to={c.confirmed ? 'client-spec' : 'client-review'}>{c.confirmed ? 'Проверить ТЗ' : 'К диагностике'}</Action>
         : <Action primary to="home-client">Описать задачу</Action>}
     </section><DeliveryStatus/>
-    {!exchange && !dashboard && <>
+    {!dashboard && <>
       <h2>Каталог подрядчиков</h2>
       {teams.length ? directory : <p>Проверенных команд пока нет</p>}
       {preview && <Profile preview={preview} close={() => open(undefined)}/>}
@@ -169,8 +190,8 @@ export function CustomerProject({screen}: {screen: string}) {
       <div>{price} · {time}</div>
       <details><summary><ChevronDown size={16}/>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
     </section>
-    {(exchange || dashboard || winner(c)) && <Market teams={teams} overview={!exchange}
-      open={team => open({team,caseIndex:team.featured ? team.entries.indexOf(team.featured) : undefined})}/>}
+    {(dashboard || winner(c)) && <Market teams={teams} overview
+      open={team => open({team})}/>}
     {dashboard ? <>
       <div className={s.row}>
         <h2>Приглашено команд · {sent.length}</h2>
@@ -183,10 +204,16 @@ export function CustomerProject({screen}: {screen: string}) {
       <Action to="client-dashboard">Главная заказчика</Action>
     </> : <div className={s.columns}>
       <div className={s.stack}>
-        {exchange && <DeliveryStatus/>}
         {available.length > 0 ? <>
-          <h2>{exchange ? 'Ещё команды' : 'По релевантности задаче'}</h2>
-          <Catalog teams={available}>{team => <TeamCard key={team.id} team={team} open={open} checked={picked.includes(team.id)}
+          <div className={s.row}>
+            <h2>Рекомендации</h2>
+            <div className={s.compare} role="group" aria-label="Порядок рекомендаций">
+              <button aria-pressed={withHistory} onClick={() => compare(true)}>С учётом истории</button>
+              <button aria-pressed={!withHistory} onClick={() => compare(false)}>Только по задаче</button>
+            </div>
+          </div>
+          <small>Место среди доступных команд до фильтрации. Совместимость оценивает только соответствие задаче. Примеры отмечены как демо.</small>
+          <Catalog teams={ranked}>{team => <TeamCard key={team.id} team={team} open={open} checked={picked.includes(team.id)}
             toggle={() => patch({['team:'+team.id]:team.name, failed:failed.filter(id => id !== team.id), picked:picked.includes(team.id) ?
               picked.filter(id => id !== team.id) : [...picked,team.id]})}/>}</Catalog>
         </> : <section className={s.panel}>
@@ -200,19 +227,8 @@ export function CustomerProject({screen}: {screen: string}) {
           <button aria-label={'Убрать ' + name(id)} onClick={() => patch({picked:picked.filter(key => key !== id),failed:failed.filter(key => key !== id)})}><X size={16}/></button>
         </div>)}
         {!picked.length && <p>Выберите одну или несколько команд. Каждая получит отдельное предложение.</p>}
-        {exchange ? <>
-          <label>Сопроводительное письмо
-            <textarea maxLength={2000} placeholder="Необязательно" value={text(c,'letter')} onChange={event => patch({letter:event.target.value})}/>
-          </label>
-          <p>Отправим ТЗ, примечания и желаемые условия только выбранным командам.</p>
-          {failed.length > 0 && <div role="alert">
-            Не доставлено · {failed.map(name).join(', ')}. Проверьте доступность команды.
-            <button onClick={() => update(draft => send(draft,failed))}>Повторить для недоставленных</button>
-          </div>}
-          <button className={s.primary} disabled={!picked.length} onClick={() => update(draft => send(draft,picked))}>Отправить предложение</button>
-          <Action to="client-dashboard">Главная заказчика</Action>
-        </> : <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>}
-        <small>Демоданные. Результаты примеров не являются оценкой реальных компаний.</small>
+        <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>
+        <small>Результаты из демопроектов этого браузера. Примеры отмечены отдельно.</small>
       </aside>
     </div>}
     {preview && <Profile preview={preview} close={() => open(undefined)}/>}

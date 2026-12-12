@@ -1,5 +1,6 @@
 export type Order = {
   id: string
+  version?: string
   title: string
   industry: string
   service?: string
@@ -9,6 +10,7 @@ export type Order = {
   summary: string
   spec: string
   notes?: string
+  letter?: string
   budget?: number
   weeks?: number
   recipient?: string

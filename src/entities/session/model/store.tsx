@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
 
@@ -24,10 +25,21 @@ export type Account = {
   legal: Record<string, string>
   cases: PortfolioCase[]
   responses: Record<string, {fields: Record<string, string>; status: string}>
-  threads: Record<string, string[]>
+  threads: Record<string, (string | {author:'customer' | 'contractor'; text:string})[]>
+  orders?: Record<string,Order>
   projects: Record<string, Project>
 }
+type Challenge = {
+  phone:string
+  code:string
+  request?:string
+  retryAt:number
+  expiresAt:number
+}
 export type DemoState = {
+  challenges?:Partial<Record<'client'|'provider',Challenge>>
+  pendingRequest?:Record<string,string> & {draftId:string}
+  savedCustomers?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   customer: Record<string, string | string[]>
   phone: {client?: string; provider?: string}
   confirmed: {client?: string; provider?: string}
@@ -36,7 +48,9 @@ export type DemoState = {
   active?: string
   orderId?: string
   editCase?: string
-  invites: (Order & {recipient: string; status: string})[]
+  publication?: Order
+  selections?: Record<string,string>
+  invites: (Order & {recipient: string; status: string; history?: string[]})[]
 }
 
 const initial: DemoState = {
@@ -51,10 +65,23 @@ function createDemoStore(key: string) {
   let state = initial
   let loaded = false
   const listeners = new Set<() => void>()
+  function sync(event:StorageEvent) {
+    if (event.storageArea !== window.localStorage || (event.key !== key && event.key !== null)) return
+    try {
+      const saved = window.localStorage.getItem(key)
+      state = saved ? {...initial,...JSON.parse(saved)} : initial
+      loaded = true
+      listeners.forEach(listener => listener())
+    } catch { /* Keep the last readable snapshot. */ }
+  }
   return {
     subscribe(listener: () => void) {
+      if (!listeners.size) window.addEventListener('storage',sync)
       listeners.add(listener)
-      return () => { listeners.delete(listener) }
+      return () => {
+        listeners.delete(listener)
+        if (!listeners.size) window.removeEventListener('storage',sync)
+      }
     },
     getServerSnapshot: () => initial,
     getSnapshot() {
@@ -70,6 +97,15 @@ function createDemoStore(key: string) {
     update(change: (draft: DemoState) => void) {
       const next = structuredClone(this.getSnapshot())
       change(next)
+      recordInvitationHistory(next)
+      const c = next.customer
+      if (next.publication && (c.draftId !== next.publication.id || !c.publishedAt ||
+          (next.publication.version && next.publication.version !== c.version) ||
+          ('approval' in c && (!c.approval || c.approval !== c.version)))) {
+        delete next.publication
+        c.publishedAt = ''
+        c.listing = ''
+      }
       state = next
       try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep the session in memory. */ }
       listeners.forEach(listener => listener())

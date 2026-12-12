@@ -59,7 +59,7 @@ test('частичная доставка, повтор только недос�
   await approval(page,true)
   await page.getByText('Повторить для недоставленных').click()
   await expect(page.getByText('Предложение отправлено',{exact:true})).toHaveCount(2)
-  await expect(page).toHaveURL(/customer\/exchange$/)
+  await expect(page).toHaveURL(/customer\/exchange#sent$/)
   const invites = await page.evaluate(key => {
     const state = JSON.parse(localStorage.getItem(key)!)
     state.invites[0].status='В обсуждении'
@@ -71,7 +71,8 @@ test('частичная доставка, повтор только недос�
   expect(invites[0].recipient).not.toBe(invites[1].recipient)
   for (const item of invites) {
     expect(item.spec).toContain('версия 2')
-    expect(item.notes).toContain('Обсудим в четверг?')
+    expect(item.letter).toBe('Обсудим в четверг?')
+    expect(item.version).toBe('2')
     expect(item.notes).toContain('Есть выгрузка')
   }
   await page.goto('/customer/dashboard')
@@ -175,7 +176,14 @@ for (const viewer of [true,false]) {
     const view = viewer ? page.locator('#product') : page.locator('.product')
     const click = (name:string) => view.getByRole('button',{name,exact:true}).click()
     await click('Продолжить на бирже')
+    await expect(view.getByRole('heading',{name:'Биржа подрядчиков'})).toBeVisible()
+    await view.getByRole('combobox',{name:'Отрасль'}).selectOption('Торговля')
+    await expect(view.locator('article')).toHaveCount(1)
+    await click('Смотреть профиль')
+    await page.keyboard.press('Escape')
+    await click('Выбрать')
     await view.getByLabel('Сопроводительное письмо').fill('Закрытое письмо')
+    await view.getByRole('link',{name:'Отклики',exact:true}).click()
     await click('Опубликовать на бирже')
     const dialog = view.getByRole('dialog')
     await expect(dialog).toContainText('Есть выгрузка')
@@ -184,12 +192,20 @@ for (const viewer of [true,false]) {
     await expect(view.getByText('Закрытый проект')).toBeVisible()
     await click('Опубликовать на бирже')
     await click('Подтвердить публикацию')
-    await expect(view.getByText('Запрос уточнения')).toBeVisible()
+    await expect(view.getByText('Пока нет откликов от проверенных команд.')).toBeVisible()
     await click('Снять с публикации')
     await click('Снять задание')
     await expect(view.getByText('Запрос уточнения')).toHaveCount(0)
     await click('Опубликовать на бирже')
     await click('Подтвердить публикацию')
+    await page.evaluate(key=>{
+      const state = JSON.parse(localStorage.getItem(key)!)
+      state.accounts['79000000002'].responses[state.customer.draftId] = {
+        fields:{amount:'320000',weeks:'6',pricing:'Фиксированная'},status:'Отправлен'
+      }
+      localStorage.setItem(key,JSON.stringify(state))
+    },viewer ? 'podelu-next-demo-v1' : key)
+    await page.reload()
     await view.getByText('Выбрать исполнителя',{exact:true}).first().click()
     await click('Подтвердить выбор')
     await page.reload()
@@ -205,6 +221,7 @@ test('личное приглашение не публикует ТЗ, нова
   await page.getByLabel('ООО «Метричное»').check()
   await page.getByText('Продолжить на бирже').click()
   await page.getByText('Отправить предложение',{exact:true}).click()
+  await page.getByRole('link',{name:'Отклики',exact:true}).click()
   await expect(page.getByText('Закрытый проект')).toBeVisible()
   await page.getByText('Опубликовать на бирже').click()
   await page.getByText('Подтвердить публикацию').click()
@@ -216,6 +233,62 @@ test('личное приглашение не публикует ТЗ, нова
   },key)
   await page.reload()
   await expect(page.getByText('Закрытый проект')).toBeVisible()
-  await expect(page.getByText('Предложение отправлено',{exact:true})).toBeVisible()
   await expect(page.getByText('Запрос уточнения')).toHaveCount(0)
+  await page.getByRole('link',{name:'Мои приглашения'}).click()
+  await expect(page.getByText('Предложение отправлено',{exact:true})).toBeVisible()
+})
+
+for (const viewer of [false,true]) {
+  test('A6 · повторный подбор и публичный кейс — ' + (viewer ? 'карта' : 'продукт'), async ({page}) => {
+    await start(page,viewer)
+    // Persist the seeded accounts before inserting a private measurement.
+    await page.getByRole('checkbox',{name:'ООО «Метричное»'}).check()
+    await page.evaluate(key => {
+      const data = JSON.parse(localStorage.getItem(key)!)
+      Object.assign(data.customer,{problem:'Заявки, аналитика и сайт',scope:'',notes:''})
+      data.accounts['79000000002'].projects.secret = {
+        published:false,metricsStatus:'Проверено',terms:{metric:'Внутренний замер'},metrics:{measured:'Скрытая сумма'}
+      }
+      localStorage.setItem(key,JSON.stringify(data))
+    },viewer ? 'podelu-next-demo-v1' : key)
+    await page.reload()
+    const view = page.locator('#team-metric')
+    const cards = page.locator('article')
+    await expect(cards.first()).toContainText('Метричное')
+    await expect(view).toContainText('Без истории · №2')
+    await expect(page.locator('#team-contour')).toContainText('Нет истории для сравнения')
+    await expect(page.locator('#team-studio')).toContainText('показатель ухудшился')
+    await view.getByRole('checkbox').check()
+    await view.getByText(/Демокейс ·/).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('20 минут вместо 90')
+    await dialog.getByText('К профилю').click()
+    await expect(dialog).not.toContainText(/Внутренний замер|Скрытая сумма/)
+    await page.keyboard.press('Escape')
+    for (let i=0;i<2;i++) {
+      await page.getByText('Только по задаче',{exact:true}).click()
+      await expect(cards.first()).toContainText('Контур Процессов')
+      await expect(view).toContainText('Место №2')
+      await page.getByText('С учётом истории',{exact:true}).click()
+      await expect(cards.first()).toContainText('Метричное')
+      await expect(view.getByRole('checkbox')).toBeChecked()
+      await expect(view.getByText(/Демокейс ·/)).toHaveCount(1)
+    }
+  })
+}
+
+test('A6 · отрицательный результат снижает место, отсутствие истории не штрафует',async ({page})=>{
+  await start(page)
+  await page.evaluate(key=>{
+    const data = JSON.parse(localStorage.getItem(key)!)
+    Object.assign(data.customer,{problem:'Кабинет и заявки',scope:'',notes:''})
+    localStorage.setItem(key,JSON.stringify(data))
+  },key)
+  await page.reload()
+  const studio = page.locator('#team-studio')
+  await expect(studio).toContainText('Место №2')
+  await expect(studio).toContainText('Без истории · №1')
+  await expect(page.locator('#team-contour')).toContainText('Место №1')
+  await studio.getByText(/Демокейс ·/).click()
+  await expect(page.getByRole('dialog')).toContainText('выросло с 4 до 6 минут')
 })

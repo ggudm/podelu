@@ -14,6 +14,7 @@ test('одно ТЗ, два адресата и независимые реше�
   await page.getByLabel('ООО «Контур Процессов»').check()
   await page.getByLabel('ООО «Метричное»').check()
   await click('Продолжить на бирже')
+  await page.getByLabel('Сопроводительное письмо').fill('Покажите похожие проекты')
   await click('Отправить предложение')
   await expect(page.getByText('Предложение отправлено', {exact:true})).toHaveCount(2)
 
@@ -28,6 +29,7 @@ test('одно ТЗ, два адресата и независимые реше�
   }
   await inbox('79000000001')
   await click('Открыть приглашение')
+  await expect(page.getByText('Письмо заказчика · Покажите похожие проекты')).toBeVisible()
   await click('Обсудить предложение')
   await expect(page).toHaveURL(/contractor\/chat$/)
   await inbox('79000000002')
@@ -38,10 +40,34 @@ test('одно ТЗ, два адресата и независимые реше�
   await expect(page.getByText('Пока нет предложений')).toBeVisible()
   const invites = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).invites, key)
   const common = {id: customer.draftId, spec: expect.stringContaining(customer.scope),
-    notes: customer.notes, budget: 150000, weeks: 4}
+    notes: customer.notes, letter:'Покажите похожие проекты', version:'1', budget: 150000, weeks: 4}
   expect(invites).toHaveLength(2)
   expect(invites).toEqual(expect.arrayContaining([
-    expect.objectContaining({...common, recipient: 'contour', status: 'В обсуждении'}),
-    expect.objectContaining({...common, recipient: 'metric', status: 'Отклонено'}),
+    expect.objectContaining({...common, recipient: 'contour', status: 'В обсуждении',history:['Новое','В обсуждении']}),
+    expect.objectContaining({...common, recipient: 'metric', status: 'Отклонено',history:['Новое','Отклонено']}),
   ]))
+})
+
+test('S2 · публичные поля профиля и кейсов',async ({page})=>{
+  await page.goto('/customer')
+  await page.evaluate(()=>{
+    localStorage.setItem('podelu-product-demo-v1',JSON.stringify({
+      customer:{draftId:'example',version:'2',approval:'2',problem:'Запрос'},
+      accounts:{demo:{identity:'team',company:'Лаборатория',verification:'approved',
+        profile:{region:'Скрытый регион',hideRegion:'yes',workMode:'Удалённо',email:'private@example.org'},
+        legal:{inn:'Закрытый ИНН'},projects:{},responses:{},threads:{},cases:[
+          {id:'1',status:'Подтверждён',fields:{title:'Открытый кейс',summary:'Результат проекта',evidence:'Закрытый документ'}},
+          {id:'2',status:'Подтверждён',fields:{title:'Закрытый кейс',nda:'yes'}},
+          {id:'3',status:'На проверке',fields:{title:'Сырой кейс'}}
+        ]}}
+    }))
+  })
+  await page.goto('/customer/match')
+  await page.locator('#team-team').getByText('Открыть профиль').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Удалённо')
+  await expect(dialog).not.toContainText(/Скрытый регион|private@example|Закрытый|Сырой/)
+  await dialog.getByText('Открытый кейс').click()
+  await expect(dialog).toContainText('Результат проекта')
+  await expect(dialog).not.toContainText('Закрытый документ')
 })
