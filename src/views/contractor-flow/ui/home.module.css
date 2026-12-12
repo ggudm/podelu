@@ -29,7 +29,7 @@
 .grid>*{position:relative;border-radius:var(--radius);overflow:hidden;isolation:isolate}
 .hero{grid-row:span 2;color:white;padding:clamp(30px,3cqw,50px);border-bottom-left-radius:0;overflow:visible}
 .heroArt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
-.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-bottom-left-radius:74px}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-radius:inherit;border-bottom-left-radius:74px}
 .hero img,.sample img{position:absolute;height:auto;z-index:-1;pointer-events:none;transition:transform .65s cubic-bezier(.22,.68,.3,1)}
 .hero img{width:65%;right:-12%;top:-6%;transform:rotate(-18deg)}
 .hero h1{font-size:clamp(52px,5.06cqw,80px);font-weight:500;line-height:.99;letter-spacing:-.065em}
