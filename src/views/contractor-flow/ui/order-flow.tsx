@@ -11,9 +11,10 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders, type Order } from '@/entities/order'
 import { useGetOrdersQuery } from '@/entities/order/client'
-import { invitationHistory, mayDiscuss, publicProfile, publication, useDemo, type Account } from '@/entities/session'
+import { invitationHistory, mayDiscuss, publicProfile, publication, useDemo } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
-import { field, Form, strings, str } from '@/shared/ui/form'
+import { field, Form, strings } from '@/shared/ui/form'
+import { Chat, ReplyHistory } from '@/widgets/negotiation'
 import { ProjectFlow } from './project-flow'
 
 type Filters = Record<string, string>
@@ -71,7 +72,6 @@ export function OrderFlow({screen}: {screen: string}) {
   const path = useScreenPath()
   const {data, isFetching, isError, refetch} = useGetOrdersQuery(undefined, {skip: screen !== 'provider-market'})
   const [filters, setFilters] = useState<Record<string, string>>({})
-  const [messageKey, setMessageKey] = useState(0)
   const approved = account?.verification === 'approved'
   const publicCases = account ? publicProfile(account)?.cases ?? [] : []
   const invites = state.invites.filter(invite => invite.recipient === account?.identity)
@@ -91,9 +91,6 @@ export function OrderFlow({screen}: {screen: string}) {
   const project = order && account?.projects[order.id]
   const response = order && account?.responses[order.id]
   const thread = order && account?.threads[order.id]
-  const save = (change: (target: Account) => void) => update(draft => {
-    if (draft.active) change(draft.accounts[draft.active])
-  })
   const go = (id: ContractorStep, nextOrder?: Order) => {
     if (nextOrder) update(draft => { draft.orderId = nextOrder.id })
     navigate(`provider-${id}`)
@@ -107,7 +104,7 @@ export function OrderFlow({screen}: {screen: string}) {
       a.orders[target.id] ??= target
       a.threads[target.id] ??= []
       const entry = a.responses[target.id]
-      if (entry?.status === 'Отправлен') entry.status = 'В обсуждении'
+      if (entry && ['Отправлен','На рассмотрении'].includes(entry.status)) entry.status = 'В обсуждении'
       const incoming = draft.invites.find(entry => entry.id === target.id && entry.recipient === a.identity)
       if (incoming?.status === 'Новое') incoming.status = 'В обсуждении'
       draft.orderId = target.id
@@ -142,6 +139,11 @@ export function OrderFlow({screen}: {screen: string}) {
       </div>
       <h2>{item.title}</h2>
       <p>{item.problem}</p>
+      {screen === 'provider-market' && <small>Открыт{item.createdAt && ' · '+new Date(item.createdAt).toLocaleDateString('ru-RU')}</small>}
+      {screen === 'provider-replies' && account?.responses[item.id] && <>
+        <p>Ваши условия · {account.responses[item.id].fields.pricing}</p>
+        <ReplyHistory reply={account.responses[item.id]}/>
+      </>}
       <div className={ui.orderFooter}>
       <div className={ui.conditions}>
         <strong>{item.budget == null ? 'Бюджет обсуждается' : item.budget.toLocaleString('ru-RU') + ' ₽'}</strong>
@@ -157,7 +159,7 @@ export function OrderFlow({screen}: {screen: string}) {
     case 'provider-market': {
       const matches = available.filter(item => {
         const q = filters.query?.trim().toLowerCase()
-        return (!q || [item.title, item.problem, item.technology].join(' ').toLowerCase().includes(q))
+        return (!q || [item.title, item.problem, item.technology, item.summary, item.industry, item.service, item.solution].join(' ').toLowerCase().includes(q))
           && (['industry', 'solution', 'service', 'technology'] as const).every(key => !filters[key] || filters[key] === item[key])
           && (!filters.budget || (item.budget ?? Infinity) <= Number(filters.budget))
           && (!filters.weeks || (item.weeks ?? Infinity) <= Number(filters.weeks))
@@ -192,7 +194,9 @@ export function OrderFlow({screen}: {screen: string}) {
         const item = find(id)
         if (!item) return null
         const incoming = invites.find(entry => entry.id === id)
-        return row(item, 'Открыть заказ', () => go('order', item), reply.status, ['Отправлен', 'В обсуждении'].includes(reply.status)
+        return row({...item,budget:Number(reply.fields.amount),weeks:Number(reply.fields.weeks)}, 'Открыть заказ', () => go('order', item), reply.status, <>
+          <Button variant="outline" onClick={() => go('chat',item)}>Переписка</Button>
+          {['Отправлен', 'На рассмотрении', 'В обсуждении'].includes(reply.status)
           && <Button variant="outline" onClick={() => update(draft => {
             if (!draft.active) return
             const a = draft.accounts[draft.active]
@@ -201,7 +205,7 @@ export function OrderFlow({screen}: {screen: string}) {
               const entry = draft.invites.find(candidate => candidate.id === id && candidate.recipient === a.identity)
               if (entry && entry.status !== 'Отклонено') entry.status = a.threads[id] ? 'В обсуждении' : 'Новое'
             }
-          })}>Отозвать</Button>)
+          })}>Отозвать</Button>}</>)
       })}{!Object.keys(account?.responses ?? {}).length && <Card title="Откликов пока нет" />}</>)
     case 'provider-projects':
       if (!approved) return frame('Мои проекты', access)
@@ -218,15 +222,10 @@ export function OrderFlow({screen}: {screen: string}) {
           return target && <Button key={id} variant="outline" onClick={() => go('chat', target)}>{target.title}</Button>
         })}</nav>
         {thread && order ? <Card title={order.title}>
-          <div role="log" className={ui.messages}>{!thread.length && <p>Начните обсуждение проекта.</p>}
-            {thread.map((message, i) => <p key={i}>
-              <strong>{typeof message !== 'string' && message.author === 'customer' ? 'Заказчик' : 'Вы'}</strong>{' '}
-              {typeof message === 'string' ? message : message.text}</p>)}</div>
+          {response && <ReplyHistory reply={response}/>}
+          {!canDiscuss && <p>Обсуждение закрыто.</p>}
+          {account && <Chat key={JSON.stringify([account.identity,order.id])} team={account} id={order.id} side="contractor"/>}
           {canDiscuss && <>
-            <Form key={order.id + messageKey} fields={[field('message', 'Сообщение', {required: true, type: 'textarea'})]} label="Отправить" submit={v => {
-              save(target => target.threads[order.id].push({author:'contractor',text:str(v, 'message')}))
-              setMessageKey(messageKey + 1)
-            }} />
             {canStart ? <Action to="provider-deal">Согласовать формат сделки</Action> :
               !response || response.status === 'Отозван' ? <Action to="provider-response">Предложить условия</Action> :
               <p>Ожидаем выбора заказчика.</p>}
@@ -236,11 +235,17 @@ export function OrderFlow({screen}: {screen: string}) {
   }
   if (!order || (!approved && (invite || account?.orders?.[order.id]))) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)
   if (screen === 'provider-order') return frame(order.title, <>
-    <Card title="Бизнес-задача"><p>{order.problem}</p><h3>Предлагаемое решение</h3><p>{order.summary}</p>
+    <Card title="Бизнес-задача">
+      <div className={ui.tags}>
+        <Badge tone="info">{invite?.status ?? (project ? 'В проекте' : canDiscuss || available.some(o => o.id === order.id) ? 'Открыт' : 'Закрыт')}</Badge>
+        {[order.industry, order.scale, order.solution, order.service, order.technology].filter(Boolean).join(' · ')}
+        {order.createdAt && <time dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleDateString('ru-RU')}</time>}
+      </div>
+      <p>{order.problem}</p><h3>Предлагаемое решение</h3><p>{order.summary}</p>
       {approved && <><h3>Утверждённое ТЗ</h3><p className="preserve-lines">{order.spec}</p>{order.notes && <p className="preserve-lines">Примечания · {order.notes}</p>}
         {order.letter && <p className="preserve-lines">Письмо заказчика · {order.letter}</p>}</>}</Card>
     <Card title="Желаемые условия"><p>Бюджет: {order.budget ? order.budget.toLocaleString('ru-RU') + ' ₽' : 'по договорённости'} · срок: {order.weeks ? order.weeks + ' нед.' : 'по договорённости'}</p>
-      {invite && <><p>{invite.status}</p>
+      {invite && <>
         <details><summary>История приглашения</summary>
           <ol>{invitationHistory(state,invite).map((status,i) => <li key={i}>{status}</li>)}</ol>
         </details></>}{response && <p>{response.status}</p>}
@@ -276,13 +281,21 @@ export function OrderFlow({screen}: {screen: string}) {
       field('letter', 'Сопроводительное письмо', {type: 'textarea'}),
       ...(publicCases.length ? [field('cases', 'Кейсы', {type: 'choices', options: publicCases.map(item => item.title)})] : []),
     ]} label="Отправить предложение" submit={v => {
+      if (![v.amount,v.weeks].every(value => Number.isSafeInteger(Number(value)) && Number(value) > 0))
+        return 'Укажите стоимость и срок целыми числами больше нуля'
+      const selected = Array.isArray(v.cases) ? v.cases : []
+      if (selected.some(title => !publicCases.some(c => c.title === title)))
+        return 'Обновите выбор кейсов. Один из них больше не опубликован.'
       update(draft => {
         if (!draft.active) return
         const target = draft.accounts[draft.active]
+        if (target.identity !== account?.identity || target.verification !== 'approved' ||
+          (target.responses[order.id] && target.responses[order.id].status !== 'Отозван') ||
+          (!catalog.some(item => item.id === order.id) && !mayDiscuss(draft,target,order.id))) return
         target.orders ??= {}
         target.orders[order.id] = order
         target.threads[order.id] ??= []
-        target.responses[order.id] = {fields: {...strings(v), cases: Array.isArray(v.cases) ? v.cases.join(', ') : ''}, status: 'Отправлен'}
+        target.responses[order.id] = {fields: {...strings(v), cases: selected.join(', ')}, status: 'Отправлен'}
         const entry = draft.invites.find(item => item.id === order.id && item.recipient === target.identity)
         if (entry) entry.status = 'Условия предложены'
       })
