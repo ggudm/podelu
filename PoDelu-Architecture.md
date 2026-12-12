@@ -59,8 +59,8 @@
 | [/contractor/chat](http://127.0.0.1:3000/contractor/chat) | [provider-chat](http://127.0.0.1:3000/viewer/provider-chat) | Исполнитель | Переписка и файлы IndexedDB | Написать, скачать вложение или перейти к формату сделки |
 | [/contractor/projects](http://127.0.0.1:3000/contractor/projects) | [provider-projects](http://127.0.0.1:3000/viewer/provider-projects) | Исполнитель | Проекты аккаунта | Выбрать → договорённость, оффер или этапы |
 | [/contractor/deal](http://127.0.0.1:3000/contractor/deal) | [provider-deal](http://127.0.0.1:3000/viewer/provider-deal) | Исполнитель | Активные переговоры | Выбрать формат или продолжить проект |
-| [/contractor/external](http://127.0.0.1:3000/contractor/external) | [provider-external](http://127.0.0.1:3000/viewer/provider-external) | Исполнитель | Согласованные условия | Завершить → коммерческий кейс |
-| [/contractor/offer](http://127.0.0.1:3000/contractor/offer) | [provider-offer](http://127.0.0.1:3000/viewer/provider-offer) | Исполнитель | Условия, критерии, показатели | Отправить версию → изменение или согласование |
+| [/contractor/external](http://127.0.0.1:3000/contractor/external) | [provider-external](http://127.0.0.1:3000/viewer/provider-external) | Исполнитель | Версии внешней сделки | Подтверждение обеих сторон → завершение → коммерческий кейс |
+| [/contractor/offer](http://127.0.0.1:3000/contractor/offer) | [provider-offer](http://127.0.0.1:3000/viewer/provider-offer) | Исполнитель | Условия, критерии, показатели | Отправить версию → ответ в /customer/exchange#replies → изменение, отказ или согласование |
 | [/contractor/work](http://127.0.0.1:3000/contractor/work) | [provider-work](http://127.0.0.1:3000/viewer/provider-work) | Исполнитель | Принятый оффер | Резервирование → сдача → доработка или приёмка |
 | [/contractor/results](http://127.0.0.1:3000/contractor/results) | [provider-results](http://127.0.0.1:3000/viewer/provider-results) | Исполнитель | Принятый результат и замеры | Проверка → публикация или снятие с публикации |
 

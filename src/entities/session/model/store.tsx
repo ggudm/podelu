@@ -18,6 +18,13 @@ export type Project = {
   terms: Record<string, string>
   versions: Record<string, string>[]
   events: string[]
+  agreement?: {
+    proposer: 'customer' | 'contractor'
+    revision: string
+    accepted?: number
+    completionBy?: 'customer' | 'contractor'
+    note?: string
+  }
   metrics?: Record<string, string>
   metricsStatus?: string
   published?: boolean
@@ -128,6 +135,16 @@ function createDemoStore(key: string) {
       }
       return state
     },
+    async updateAgreement(change: (draft: DemoState) => void) {
+      const commit = () => {
+        // Other tabs may have signed a version before their storage event arrives.
+        const saved = window.localStorage.getItem(key)
+        if (saved) state = {...initial,...JSON.parse(saved)}
+        this.update(change)
+      }
+      if (navigator.locks) await navigator.locks.request(key+':agreement',commit)
+      else commit()
+    },
     update(change: (draft: DemoState) => void) {
       const next = structuredClone(this.getSnapshot())
       change(next)
@@ -159,6 +176,6 @@ export function useDemo() {
   const store = useContext(DemoContext)
   if (!store) throw new Error('DemoProvider is missing')
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
-  return { state, account: state.active ? state.accounts[state.active] : undefined, update: store.update.bind(store) }
+  return { state, account: state.active ? state.accounts[state.active] : undefined, update: store.update.bind(store), updateAgreement:store.updateAgreement.bind(store) }
 }
 
