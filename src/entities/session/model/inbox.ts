@@ -81,8 +81,8 @@ export function alerts(state:DemoState,side:InboxSide) {
       const kind = project ? 'project' : 'reply'
       const status = project?.status || reply.status
       add({kind,id,key:[kind,team.identity,id,status,project?.events.length ?? reply.history?.length].join(':'),
-        title:(customer ? team.company : project ? 'Проект' : 'Отклик')+' · '+status,
-        detail:order.title,at:project?.terms.sentAt || reply.history?.at(-1)?.at})
+        title:(customer ? team.company : project ? 'Проект' : 'Отклик')+' · '+(project?.work?.request ? {delay:'Запрос переноса',cancel:'Запрос отмены',dispute:'Открыт спор'}[project.work.request.kind] : project?.work?.payment === 'paid' ? 'Расчёт выполнен' : status),
+        detail:order.title,at:project?.work?.records.at(-1)?.at || project?.terms.sentAt || reply.history?.at(-1)?.at})
     }
   }
   if (!customer && active) {

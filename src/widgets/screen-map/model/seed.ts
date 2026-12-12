@@ -402,6 +402,15 @@ export const screens = {
       ]
     ]
   },
+  "provider-curator": {
+    "name": "Куратор · безопасные сделки",
+    "short": "Сделки и споры",
+    "role": "curator",
+    "path": "куратор/сделки",
+    "description": "Журнал исполнения, материалы и мотивированное решение по спору.",
+    "elements": ["Проекты", "Споры", "История решений"],
+    "links": [["Этапы сделки", "provider-work"]]
+  },
   "provider-review": {
     "name": "Менеджер · проверка исполнителей",
     "short": "Допуск исполнителей",
@@ -775,6 +784,10 @@ export const groups = [
       "provider-case",
       "provider-public"
     ]
+  },
+  {
+    "title": "Куратор",
+    "ids": ["provider-curator"]
   },
   {
     "title": "Менеджер",

@@ -66,6 +66,7 @@
 | [/contractor/deal](http://127.0.0.1:3000/contractor/deal) | [provider-deal](http://127.0.0.1:3000/viewer/provider-deal) | Исполнитель | Активные переговоры | Выбрать формат или продолжить проект |
 | [/contractor/external](http://127.0.0.1:3000/contractor/external) | [provider-external](http://127.0.0.1:3000/viewer/provider-external) | Исполнитель | Версии внешней сделки | Подтверждение обеих сторон → завершение → коммерческий кейс |
 | [/contractor/offer](http://127.0.0.1:3000/contractor/offer) | [provider-offer](http://127.0.0.1:3000/viewer/provider-offer) | Исполнитель | Условия, критерии, показатели | Отправить версию → ответ в /customer/exchange#replies → изменение, отказ или согласование |
+| [/contractor/curator](http://127.0.0.1:3000/contractor/curator) | [provider-curator](http://127.0.0.1:3000/viewer/provider-curator) | Куратор | Споры и материалы | Продолжение, доработка или отмена с полным демовозвратом |
 | [/contractor/work](http://127.0.0.1:3000/contractor/work) | [provider-work](http://127.0.0.1:3000/viewer/provider-work) | Исполнитель | Принятый оффер | Резервирование → сдача → доработка или приёмка |
 | [/contractor/results](http://127.0.0.1:3000/contractor/results) | [provider-results](http://127.0.0.1:3000/viewer/provider-results) | Исполнитель | Принятый результат и замеры | Проверка → публикация или снятие с публикации |
 

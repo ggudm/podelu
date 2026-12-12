@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { addDemoContacts, showcase, showcaseClient, showcaseProvider } from './showcase'
+import type { WorkState } from './work'
 import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
@@ -19,6 +20,7 @@ export type Project = {
   terms: Record<string, string>
   versions: Record<string, string>[]
   events: string[]
+  work?:WorkState
   agreement?: {
     proposer: 'customer' | 'contractor'
     revision: string
