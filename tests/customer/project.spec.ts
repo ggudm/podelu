@@ -1,0 +1,111 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const key = 'podelu-product-demo-v1'
+async function start(page: Page, viewer = false) {
+  await page.goto('/customer')
+  await page.evaluate(({key, viewer}) => {
+    const customer = {draftId:'project-4', approval:'2', version:'2', confirmed:'yes',
+      problem:'Аналитика и отчёты', scope:'Свести данные в дашборд', goal:'Сократить время',
+      acceptance:'На пилоте', priceMin:'120000',priceMax:'200000', weeksMax:'6', notes:'Есть выгрузка'}
+    localStorage.setItem(viewer ? 'podelu-next-demo-v1' : key, JSON.stringify({customer}))
+  }, {key,viewer})
+  await page.goto(viewer ? '/viewer/client-match' : '/customer/match')
+  await expect(page.getByRole('checkbox',{name:'ООО «Метричное»'})).toBeVisible()
+}
+
+async function approval(page: Page, allowed: boolean) {
+  await page.evaluate(({key,allowed}) => {
+    const state = JSON.parse(localStorage.getItem(key)!)
+    state.accounts['79000000002'].verification = allowed ? 'approved' : 'pending'
+    localStorage.setItem(key,JSON.stringify(state))
+  },{key,allowed})
+  await page.reload()
+}
+
+test('рейтинг, профиль и кейс без потери выбора в просмотрщике', async ({page}) => {
+  await start(page,true)
+  const view = page.locator('#product')
+  const first = view.locator('article').first()
+  await expect(first).toContainText('Метричное')
+  await first.getByRole('checkbox').check()
+  await first.getByText('Открыть профиль').click()
+  const dialog = view.getByRole('dialog')
+  await dialog.getByText('Панель выручки для розничной сети').click()
+  await expect(dialog).toContainText('15 минут')
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeVisible()
+  await page.reload()
+  await expect(first.getByRole('checkbox')).toBeChecked()
+  await view.getByText('Продолжить на бирже').click()
+  await expect(page).toHaveURL(/viewer\/client-exchange$/)
+  await view.getByText('Отправить предложение',{exact:true}).click()
+  await expect(view.getByText('Предложение отправлено',{exact:true})).toBeVisible()
+  await view.getByText('Главная заказчика',{exact:true}).click()
+  await expect(page).toHaveURL(/viewer\/client-dashboard$/)
+  await view.getByText('Открыть биржу',{exact:true}).click()
+  await expect(page).toHaveURL(/viewer\/client-exchange$/)
+})
+
+test('частичная доставка, повтор только недоставленным и история каждого адресата', async ({page}) => {
+  await start(page)
+  await page.getByLabel('ООО «Контур Процессов»').check()
+  await page.getByLabel('ООО «Метричное»').check()
+  await page.getByText('Продолжить на бирже').click()
+  await page.getByLabel('Сопроводительное письмо').fill('Обсудим в четверг?')
+  await approval(page,false)
+  await page.getByText('Отправить предложение',{exact:true}).click()
+  await expect(page.locator('aside').getByRole('alert')).toContainText('Метричное')
+  await expect(page.getByText('Предложение отправлено',{exact:true})).toHaveCount(1)
+  await approval(page,true)
+  await page.getByText('Повторить для недоставленных').click()
+  await expect(page.getByText('Предложение отправлено',{exact:true})).toHaveCount(2)
+  await expect(page).toHaveURL(/customer\/exchange$/)
+  const invites = await page.evaluate(key => {
+    const state = JSON.parse(localStorage.getItem(key)!)
+    state.invites[0].status='В обсуждении'
+    state.invites[1].status='Отклонено'
+    localStorage.setItem(key,JSON.stringify(state))
+    return state.invites
+  },key)
+  expect(invites).toHaveLength(2)
+  expect(invites[0].recipient).not.toBe(invites[1].recipient)
+  for (const item of invites) {
+    expect(item.spec).toContain('версия 2')
+    expect(item.notes).toContain('Обсудим в четверг?')
+    expect(item.notes).toContain('Есть выгрузка')
+  }
+  await page.goto('/customer/dashboard')
+  await expect(page.getByText(/Отметить прочитанным/)).toHaveCount(2)
+  await page.getByText(/Отметить прочитанным/).first().click()
+  await page.reload()
+  await expect(page.getByText(/Отметить прочитанным/)).toHaveCount(1)
+  await page.getByText('История и отправленное ТЗ').first().click()
+  await expect(page.locator('ol').first()).toContainText('В обсуждении')
+  await expect(page.locator('ol').first()).toContainText('Новое')
+  await expect(page.getByText('Отклонено',{exact:true}).first()).toBeVisible()
+})
+
+test('скрытые кейсы и отсутствие допущенных команд',async ({page})=>{
+  await start(page)
+  await page.getByLabel('ООО «Метричное»').check()
+  await page.evaluate(key=>{
+    const state=JSON.parse(localStorage.getItem(key)!)
+    state.accounts['79000000002'].cases = [
+      {status:'Подтверждён',fields:{nda:'yes',title:'Закрытый проект'}},
+      {status:'Черновик',fields:{title:'Черновой проект'}},
+    ]
+    localStorage.setItem(key,JSON.stringify(state))
+  },key)
+  await page.reload()
+  await page.getByText('Открыть профиль').first().click()
+  await expect(page.getByRole('dialog')).not.toContainText(/Закрытый проект|Черновой проект/)
+  await page.evaluate(key=>{
+    const state=JSON.parse(localStorage.getItem(key)!)
+    state.accounts={}
+    localStorage.setItem(key,JSON.stringify(state))
+  },key)
+  await page.reload()
+  await expect(page.getByText('Проверенных команд пока нет')).toBeVisible()
+  await page.getByRole('link',{name:'Вернуться к требованиям'}).click()
+  await expect(page).toHaveURL(/customer\/review$/)
+})
