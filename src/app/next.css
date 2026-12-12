@@ -53,5 +53,6 @@
 .product.standalone:has([data-workspace]){overflow:clip}
 .next-viewer .product:has(.next-body){container-type:size}
 
-.next-inspector summary{display:flex;align-items:center;gap:5px;cursor:pointer}
-.next-inspector[open] summary svg{transform:rotate(180deg)}
+.product summary:has(> svg:first-child),.next-inspector summary{display:flex;align-items:center;gap:5px;cursor:pointer}
+.product details[open]>summary>svg:first-child,.next-inspector[open] summary svg{transform:rotate(180deg)}
+.product summary>svg:first-child{flex:none}

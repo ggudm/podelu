@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import { useScreenPath } from '@/shared/routing/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -42,7 +43,7 @@ export function Landing({role, children}: {role: keyof typeof landing; children:
       </section>
       <section className="section" id="steps"><h2>Как это работает</h2><Highlights items={content.steps} /></section>
       <section className="section" id="faq"><h2>Частые вопросы</h2><div className="faq">
-        {content.questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+        {content.questions.map(([question, answer]) => <details key={question}><summary><ChevronDown size={16}/>{question}</summary><p>{answer}</p></details>)}
       </div></section>
     </div>
     <footer className="product-footer"><span>ИТ-платформа для бизнеса и команд</span><a href="#start">Наверх</a></footer>
