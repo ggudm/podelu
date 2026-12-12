@@ -9,7 +9,7 @@ import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders } from '@/entities/order'
-import { publication, publicResult, visibleCase, useDemo, type Account } from '@/entities/session'
+import { publication, completed, reputation, publicResult, visibleCase, useDemo, type Account } from '@/entities/session'
 import { field, Form, str, strings } from '@/shared/ui/form'
 import { Action, Card, Frame } from './cabinet'
 import { Logo, LogoEditor } from './logo'
@@ -120,7 +120,8 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
     }
     default: {
       const publicMode = screen === 'provider-public'
-      const projects = Object.values(account.projects).filter(project => project.kind === 'safe' && project.status === 'Принят' && (!publicMode || publicResult(project)))
+      const stats = reputation(account,publicMode)
+      const projects = completed(account).filter(project => project.kind === 'safe' && project.status === 'Принят' && (!publicMode || publicResult(project)))
       const verified = projects.filter(project => project.metricsStatus === 'Проверено')
       return frame(publicMode ? 'Публичный профиль' : 'Профиль и портфолио', <>
         <Card title={account.company || account.name}>
@@ -144,7 +145,14 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
           </>}</div>
         </Card>
         <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => (publicMode ? visibleCase(item) : item.status === 'Подтверждён') && item.fields.type === 'Коммерческий').length}</p>
-          <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p></Card>
+          <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p>
+          <strong>{stats.level}</strong>
+          <p>Просрочки · {stats.late} · Споры · {stats.disputes} · Возвраты · {stats.refunds}</p>
+          <small>{publicMode ? 'Только опубликованные кейсы.' : 'Учтены завершённые сделки.'} Уровень в демо учитывает сроки, приёмку, расчёт и проверку. Продвижение на него не влияет.</small>
+          {!publicMode && !!stats.history.length && <details><summary>История уровня</summary>
+            {stats.history.map((row,i) => <p key={i}>{row.at && new Date(row.at).toLocaleDateString('ru-RU')} · {row.title} · {row.status} · {row.timing} · {row.disputed ? 'Был спор' : 'Без споров'} · {row.level}</p>)}
+          </details>}
+        </Card>
         <CaseList account={account} publicMode={publicMode}/>
         {verified.length > 0 ? <h2>Безопасные сделки</h2> : !publicMode &&
           <Card title="Безопасные сделки"><p>Здесь появятся результаты сделок после проверки замеров.</p></Card>}

@@ -1,7 +1,7 @@
 // @role исполнитель
 'use client'
 
-import { Agreement, Work } from '@/widgets/agreement'
+import { Agreement, Work, Results } from '@/widgets/agreement'
 import { Button } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
@@ -10,17 +10,13 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import type { Order } from '@/entities/order'
 import { negotiating, useDemo, type Project } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
-import { field, Form, strings } from '@/shared/ui/form'
+
 
 export function ProjectFlow({screen, order, project}: {screen: string; order: Order; project?: Project}) {
   const { update, account } = useDemo()
   const navigate = useNavigate()
   const go = (id: ContractorStep) => navigate(`provider-${id}`)
   const frame = (title: string, content: React.ReactNode) => <Frame title={title} intro={order.title}>{content}</Frame>
-  const change = (action: (project: Project) => void) => update(draft => {
-    const item = draft.active && draft.accounts[draft.active].projects[order.id]
-    if (item) action(item)
-  })
   const projectRoute = project?.kind === 'external' ? 'provider-external'
     : project && negotiating.includes(project.status) ? 'provider-offer' : 'provider-work'
   if (!account) return null
@@ -74,35 +70,11 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
     default: {
       if (project?.kind !== 'safe' || project.status !== 'Принят') return frame('Оценка эффективности',
         <Card title="Замеры доступны после приёмки"><Action to={projectRoute}>К проекту</Action></Card>)
-      const measured = project.metricsStatus === 'Проверено'
       return frame('Оценка эффективности', <>
-        <Card title={project.terms.metric}><p>Исходный замер: {project.terms.baseline || 'уточняется'} {project.terms.unit}</p><p>{project.terms.source}</p>
-          {project.terms.metric2 && <p>{project.terms.metric2} · исходный замер {project.terms.baseline2 || 'уточняется'} {project.terms.unit2}</p>}
-          {project.terms.metric3 && <p>{project.terms.metric3} · исходный замер {project.terms.baseline3 || 'уточняется'} {project.terms.unit3}</p>}
-          {measured && project.terms.metric3 && <p>Итог третьего показателя · {project.metrics?.measured3} {project.terms.unit3}</p>}
-          {measured && <p>Итог: {project.metrics?.measured} {project.terms.unit}{project.terms.metric2 && ' · ' + project.metrics?.measured2 + ' ' + project.terms.unit2}</p>}
-        </Card>
-        {!measured && <Form fields={[
-          field('measured', 'Итоговый замер, ' + project.terms.unit, {type: 'number', min: 0, required: true}),
-          ...(project.terms.metric2 ? [field('measured2', 'Второй итоговый замер, ' + project.terms.unit2, {type: 'number', min: 0, required: true})] : []),
-          ...(project.terms.metric3 ? [field('measured3', 'Третий итоговый замер, ' + project.terms.unit3, {type: 'number', min: 0, required: true})] : []),
-          field('evidence', 'Подтверждающий материал', {type: 'textarea', required: true}),
-        ]} defaults={project.metrics} label="Отправить на проверку" submit={v => change(item => {
-          item.metrics = strings(v); item.metricsStatus = 'На проверке'
-        })} />}
-        <Card title="Проверка данных"><p role="status">{project.metricsStatus || 'Ожидает замера'}</p>
-          {project.metricsStatus === 'На проверке' && <Button variant="outline" onClick={() => change(item => {
-            item.metricsStatus = 'Проверено'
-          })}>Подтвердить замер в демо</Button>}
-          {measured && <p>Публичными станут название показателя, единица, исходное и итоговое значения. Документы останутся закрытыми.</p>}
-          {measured && project.terms.nda !== 'yes' && project.metrics?.nda !== 'yes' && <div className={ui.actions}>
-            <Button variant="outline" onClick={() => change(item => { item.published = !item.published })}>
-              {project.published ? 'Снять замеры с публикации' : 'Опубликовать замеры'}
-            </Button><Action to="provider-public">Посмотреть репутацию</Action>
-          </div>}
-        </Card>
+        <Results team={account} id={order.id} role="contractor"/>
+        <div className={ui.actions}><Action to="provider-public">Посмотреть репутацию</Action>
+          <Action to="provider-work">К проекту</Action></div>
       </>)
     }
   }
 }
-
