@@ -1,4 +1,4 @@
-import type { Account, DemoState } from './store'
+import type { Account, DemoState, PortfolioCase } from './store'
 import { publicResult } from './exchange'
 
 type Invite = DemoState['invites'][number]
@@ -13,13 +13,17 @@ export function recordInvitationHistory(state:DemoState) {
   for (const invite of state.invites) invite.history = invitationHistory(state,invite)
 }
 
+export function visibleCase(item:PortfolioCase) {
+  return item.status === 'Подтверждён' && item.fields.nda !== 'yes'
+}
+
 // Only fields approved for customer-facing profiles leave the session model.
 export function publicProfile(account:Account) {
   if (account.verification !== 'approved' || !account.company) return
   const {profile} = account
   const skills = ['services','technologies','solutions'].flatMap(key => profile[key] || [])
   const cases = account.cases
-    .filter(item => item.status === 'Подтверждён' && item.fields.nda !== 'yes')
+    .filter(visibleCase)
     .map(({id,fields}) => ({id,title:fields.title,summary:fields.summary}))
   const projects = Object.values(account.projects).filter(p => p.kind === 'safe' && p.status === 'Принят')
   const results = projects.flatMap(p => {

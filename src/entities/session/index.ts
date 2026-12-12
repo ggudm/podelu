@@ -3,4 +3,4 @@ export type { Account, DemoState, Project, PortfolioCase } from './model/store'
 
 
 export { chooseTeam, mayDiscuss, publication, publicResult } from './model/exchange'
-export { publicProfile, invitationHistory } from './model/invitations'
+export { publicProfile, invitationHistory, visibleCase } from './model/invitations'

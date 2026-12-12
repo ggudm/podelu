@@ -5,7 +5,13 @@ import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
 
-export type PortfolioCase = { id: string; fields: Record<string, string>; status: string }
+export type PortfolioCase = {
+  id: string
+  fields: Record<string, string>
+  status: string
+  documents?: Partial<Record<'contract' | 'evidence', {id:string; name:string}>>
+  history?: {at:string; status:string; note:string}[]
+}
 export type Project = {
   kind: 'external' | 'safe'
   status: string
