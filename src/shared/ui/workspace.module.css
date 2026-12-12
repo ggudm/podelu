@@ -31,7 +31,7 @@
 .auth form:global(.customer-card){border:0;box-shadow:none;padding:0;display:grid;gap:24px;background:none}
 .auth :global(.field),.auth :global(.customer-choice){font-size:17px;line-height:1.45;gap:10px}
 .auth :global(.field) input{min-height:62px;border-radius:16px;padding:12px 18px;font-size:21px;background:#faf9fc;border:1px solid #d7d5df}
-.auth input[autocomplete=one-time-code]{letter-spacing:.42em;font-size:26px;font-variant-numeric:tabular-nums}
+
 .auth :global(.next-actions) :is(a,button){display:flex;justify-content:center;align-items:center;min-height:56px;padding:12px 22px;font-size:17px;border-radius:28px;flex:auto}
 .auth :global(.next-actions) button{background:#624dcc;color:white}
 .auth :global(.form-error){font-size:15px}
@@ -93,4 +93,8 @@
   .bar h1{font-size:17px;padding-left:8px}
   .shell[data-bar-title] .tools{gap:0}
   .shell[data-bar-title] :global(.next-body){width:calc(100% - 24px)}
+}
+
+@media(min-width:821px){
+  .shell[data-role=client]:not([data-bar-title]) :global(.next-body){width:calc(100% - 48px);max-width:1600px}
 }

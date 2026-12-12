@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { del, get, set } from 'idb-keyval'
 import { providerMarketOrders } from '@/entities/order'
@@ -125,7 +126,7 @@ export function ReplyHistory({reply}:{reply:Reply}) {
   const entries = reply.history
   if (!entries?.length) return null
   return <details className={s.history} onToggle={e => setExpanded(e.currentTarget.open)}>
-    <summary>История условий · {entries.length}</summary>
+    <summary><ChevronDown size={16}/>История условий · {entries.length}</summary>
     {expanded && <ol>{entries.slice().reverse().map(({at,status,fields,version},i) =>
       <li key={i}>
         <strong>Статус · {status}{version && ' · ТЗ №'+version}</strong>

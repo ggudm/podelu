@@ -1,6 +1,8 @@
 // @role заказчик, исполнитель, куратор
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
+import { SelectField } from '@/shared/ui/select-field'
 import {useState,type FormEvent} from 'react'
 import {providerMarketOrders} from '@/entities/order'
 import {applyWork,deadline,payment,useDemo,workActions,workLabels,workRoles,workVersion,
@@ -94,8 +96,8 @@ function Stage({team,id,role}:Props) {
       {labels[action] && <p>{labels[action]}</p>}
       {action === 'delay' && <div className={s.stats}>
         <label>Новая дата сдачи<input type="date" name="date" required/></label>
-        <label>Ответственная сторона<select name="responsible" required><option value="">Выберите сторону</option>
-          <option value="customer">Заказчик</option><option value="contractor">Исполнитель</option></select></label>
+        <label>Ответственная сторона<SelectField name="responsible" required><option value="">Выберите сторону</option>
+          <option value="customer">Заказчик</option><option value="contractor">Исполнитель</option></SelectField></label>
       </div>}
       {!['reserve','pay','approve','accept'].includes(action) &&
         <label>{['materials','deliver'].includes(action) ? 'Описание материалов' : 'Причина решения'}<textarea name="note" rows={3}/></label>}
@@ -106,7 +108,7 @@ function Stage({team,id,role}:Props) {
         <Button variant="outline" disabled={busy} onClick={() => {choose(undefined);setError('')}}>Назад</Button></div>
     </form>}
     <small>Деморежим · Деньги не переводятся. Файлы хранятся в этом браузере.</small>
-    <details><summary>Журнал проекта · {p.events.length}</summary>
+    <details><summary><ChevronDown size={16}/>Журнал проекта · {p.events.length}</summary>
       <ol>{p.events.slice(0,p.events.length-records.length).map((event,i) => <li key={i}>{event}</li>)}
         {records.map((r,i) => <li key={i}><small>{new Date(r.at).toLocaleString('ru-RU')} · {workRoles[r.actor]}</small>
           <p>{workLabels[r.action]} {r.note && '· '+r.note}</p>{r.file && <MaterialLink file={r.file}/>}</li>)}</ol>

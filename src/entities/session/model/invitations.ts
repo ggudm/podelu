@@ -22,7 +22,8 @@ export function visibleCase(item:PortfolioCase) {
 export function publicProfile(account:Account) {
   if (account.verification !== 'approved' || !account.company) return
   const {profile} = account
-  const skills = ['services','technologies','solutions'].flatMap(key => profile[key] || [])
+  const list = (key:string) => [profile[key] || []].flat()
+  const skills = ['services','technologies','solutions'].flatMap(list)
   const cases = account.cases
     .filter(visibleCase)
     .map(({id,fields}) => ({id,title:fields.title,summary:fields.summary}))
@@ -35,6 +36,8 @@ export function publicProfile(account:Account) {
     identity:account.identity, company:account.company, about:String(profile.about || ''),
     format:profile.format, region:profile.hideRegion === 'yes' ? '' : profile.region,
     workMode:profile.workMode, industries:profile.industries,
+    directions:[...new Set([...list('services'),...list('solutions')])],
+    technologies:list('technologies'),
     skills,cases,results,level:reputation(account,true).level,useExamples:!projects.length,
   }
 }

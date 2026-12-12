@@ -1,11 +1,32 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useSyncExternalStore, type ReactNode } from 'react'
+import { useState, useId, useSyncExternalStore, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { SelectField } from './select-field'
+import s from './fields.module.css'
 import { maskInput } from './mask'
 import { useDraft } from './use-draft'
 import { z } from 'zod'
+
+function CodeField({value,children}:{value:string; children:ReactNode}) {
+  const [cursor,setCursor] = useState(0)
+  return <span className={s.code} onInput={event => {
+    if (event.target instanceof HTMLInputElement) setCursor(event.target.selectionStart ?? 0)
+  }} onSelect={event => {
+    if (event.target instanceof HTMLInputElement) setCursor(event.target.selectionStart ?? 0)
+  }} onClick={event => {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement) || !event.detail) return
+    const box = input.getBoundingClientRect()
+    const i = Math.min(3,value.length,Math.floor(4*(event.clientX-box.left)/box.width))
+    input.setSelectionRange(i,i+1)
+    setCursor(i)
+  }}>
+    {children}
+    {[0,1,2,3].map(i => <span key={i} data-active={i === Math.min(cursor,3)} aria-hidden="true">{value[i]}</span>)}
+  </span>
+}
 
 export type Values = Record<string, string | string[] | boolean>
 export type Field = {
@@ -105,6 +126,15 @@ export function Form({ draftKey, fields, defaults, label, submit, children }: {
           </label>)}</div>{hint}
         </fieldset>
       }} />
+      if (input.type === 'otp') return <Controller key={id} name={input.name} control={formControl} render={({field}) =>
+        <label className="field" htmlFor={id}>
+          <span id={id+'-label'}>{input.label}</span>
+          <CodeField value={String(field.value)}>
+            <input {...field} id={id} type="text" value={String(field.value)} autoComplete={input.autoComplete}
+              inputMode="numeric" aria-labelledby={id+'-label'} aria-invalid={!!error} aria-describedby={describedBy}
+              onChange={e => {maskInput(e.currentTarget,'otp'); field.onChange(e.currentTarget.value)}}/>
+          </CodeField>{hint}
+        </label>}/>
       const props = {...register(input.name), id, 'aria-labelledby': id + '-label',
         'aria-invalid': Boolean(error), 'aria-describedby': describedBy}
       const initialValue = initialValues[input.name]
@@ -112,12 +142,11 @@ export function Form({ draftKey, fields, defaults, label, submit, children }: {
       const control = input.type === 'textarea'
         ? <textarea {...props} defaultValue={textValue} maxLength={input.max} />
         : input.type === 'select'
-          ? <select {...props} defaultValue={textValue}><option value="">Выберите вариант</option>{input.options?.map(option => <option key={option}>{option}</option>)}</select>
-          : <input {...props} type={input.type === 'check' ? 'checkbox' : input.type === 'otp' ? 'text' : input.type ?? 'text'}
-            inputMode={input.type === 'otp' ? 'numeric' : undefined}
-            placeholder={input.type === 'tel' ? '+7 (___) ___-__-__' : input.type === 'otp' ? '0000' : undefined}
+          ? <SelectField {...props} defaultValue={textValue}><option value="">Выберите вариант</option>{input.options?.map(option => <option key={option}>{option}</option>)}</SelectField>
+          : <input {...props} type={input.type === 'check' ? 'checkbox' : input.type ?? 'text'}
+            placeholder={input.type === 'tel' ? '+7 (___) ___-__-__' : undefined}
             onInput={event => {
-              if (input.type === 'tel' || input.type === 'otp') maskInput(event.currentTarget, input.type)
+              if (input.type === 'tel') maskInput(event.currentTarget, input.type)
             }} autoComplete={input.autoComplete}
             defaultChecked={input.type === 'check' ? initialValue === true : undefined}
             defaultValue={input.type === 'check' ? undefined : textValue} min={input.min ?? (input.type === 'number' ? 1 : undefined)} />

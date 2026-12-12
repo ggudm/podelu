@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель, куратор
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import {useState,type FormEvent} from 'react'
 import {providerMarketOrders} from '@/entities/order'
 import {applyResult,duplicateEvidence,decisions,indicators,resultActions,resultVersion,useDemo,workRoles,
@@ -68,7 +69,7 @@ function Review({team,id,role}:Props) {
     {role === 'customer' && <small>За подтверждённые данные возможен возврат части комиссии при любом результате. Условия уточняются. В демо начислений нет.</small>}
     {role === 'contractor' && <small>Подтверждённый кейс учитывается в рекомендациях после публикации. Количество оплат и продвижение на оценку не влияют.</small>}
     {p.metricsStatus === 'Нужны уточнения' && <div className={s.note}>Куратор · {a?.history.at(-1)?.note}</div>}
-    {m && !edit && <details open={role === 'curator'}><summary>Закрытые данные проверки</summary>
+    {m && !edit && <details open={role === 'curator'}><summary><ChevronDown size={16}/>Закрытые данные проверки</summary>
       <p>Период · {m.period || '—'} · Затраты · {m.cost || '—'} ₽</p>
       <p>Эффект · {m.effect || '—'}</p><p>Источник · {m.evidence || '—'}</p></details>}
     {a?.file && <MaterialLink file={a.file}/>}
@@ -93,7 +94,7 @@ function Review({team,id,role}:Props) {
       {error && <p role="alert">{error}</p>}
       <div className={s.actions}>{ops.map(op => <Button key={op} type="submit" value={op} disabled={busy}>{decisions[op]}</Button>)}</div>
     </form>}
-    {a && <details><summary>История проверки · {a.history.length}</summary><ol>
+    {a && <details><summary><ChevronDown size={16}/>История проверки · {a.history.length}</summary><ol>
       {a.history.map((r,i) => <li key={i}>{new Date(r.at).toLocaleString('ru-RU')} · {workRoles[r.role]} · {decisions[r.action]} {r.note}</li>)}
     </ol></details>}
   </>

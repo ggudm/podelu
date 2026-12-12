@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import { useState } from 'react'
 import { providerMarketOrders, type Order } from '@/entities/order'
 import { applyAgreement, completeTerms, negotiating, partyName, revision, useDemo, type Account, type Decision, type Party, type Project, type Terms } from '@/entities/session'
@@ -69,7 +70,7 @@ function Panel({team,order,side,kind}:Props) {
     <h3>{safe ? 'Безопасная сделка' : 'Внешняя сделка'} · ТЗ №{order.version || '1'}</h3>
     <p>{safe ? 'Куратор Елена помогает уточнить этапы и критерии приёмки. Резервирование и расчёты демонстрационные.'
       : 'Договор, приёмка и оплата проходят вне платформы. Сделка не влияет на транзакционную репутацию.'}</p>
-    <details><summary>Содержание ТЗ</summary><p>{order.spec}</p></details>
+    <details><summary><ChevronDown size={16}/>Содержание ТЗ</summary><p>{order.spec}</p></details>
     {project && <>
       <div className={s.status} role="status">
         <strong>Версия {project.versions.length} · {project.status}</strong>
@@ -96,8 +97,8 @@ function Panel({team,order,side,kind}:Props) {
         <p>Ожидаем подтверждения второй стороны.</p> : <Button disabled={busy} onClick={() => act('finish')}>Подтвердить завершение</Button>)}
       {safe && project.status === 'Ожидает резервирования' &&
         <Button disabled={busy} variant="outline" onClick={() => act('reopen')}>Пересогласовать условия</Button>}
-      <details><summary>История условий · {project.versions.length}</summary>
-        {project.versions.map((terms,i) => <details key={i}><summary>Версия {i+1} · {terms.author === 'customer' ? 'Заказчик' : 'Исполнитель'} · {terms.amount} ₽</summary>
+      <details><summary><ChevronDown size={16}/>История условий · {project.versions.length}</summary>
+        {project.versions.map((terms,i) => <details key={i}><summary><ChevronDown size={16}/>Версия {i+1} · {terms.author === 'customer' ? 'Заказчик' : 'Исполнитель'} · {terms.amount} ₽</summary>
           <TermsView terms={terms} safe={safe}/></details>)}
         <ol>{project.events.map((event,i) => <li key={i}>{event}</li>)}</ol>
       </details>

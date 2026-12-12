@@ -1,6 +1,7 @@
 // @role исполнитель, заказчик
 'use client'
 
+import { SelectField } from '@/shared/ui/select-field'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/shared/ui/kit'
@@ -81,7 +82,7 @@ export function Editor({defaults,safe,busy,label,save,cancel}:{defaults:Terms;sa
         const date = ['date','start'].includes(key)
         const props = {...register(name),required:key !== 'baseline','aria-label':title+(group.suffix ? ' '+group.suffix : '')}
         return <label key={name} className={text ? s.wide : undefined}><span>{title}</span>
-          {options[key] ? <select {...props}><option value="">Выберите вариант</option>{options[key].map(o => <option key={o}>{o}</option>)}</select>
+          {options[key] ? <SelectField {...props}><option value="">Выберите вариант</option>{options[key].map(o => <option key={o}>{o}</option>)}</SelectField>
             : text ? <textarea rows={2} {...props}/> :
             <input {...props} type={number ? 'number' : date ? 'date' : 'text'}
               min={number ? key === 'baseline' ? 0 : 1 : undefined} step={key === 'baseline' ? 'any' : undefined}/>}

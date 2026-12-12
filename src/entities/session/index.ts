@@ -17,3 +17,4 @@ export type { WorkRole, WorkAction, WorkInput, Material } from './model/work'
 
 export {applyResult, duplicateEvidence, decisions, due, indicators, resultActions, resultVersion} from './model/results'
 export {completed,reputation} from './model/reputation'
+export {examples as caseExamples} from './model/examples'
