@@ -1,5 +1,5 @@
-.tabs{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 24px;border-bottom:1px solid #dddce3;font:var(--pd-body)}
-.tabs a{padding:10px 0;color:#64616d;text-decoration:none;border-bottom:3px solid transparent}
+.tabs{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 16px;border-bottom:1px solid #dddce3;font:var(--pd-body)}
+.tabs a{padding:8px 0;color:#64616d;text-decoration:none;border-bottom:3px solid transparent}
 .tabs a[aria-current],.tabs a:hover{color:#17161b;border-color:#624dcc}
 .overlay{position:fixed;inset:0;background:#19162266;z-index:100}
 .modal{position:fixed;z-index:101;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,92vw);max-height:80vh;overflow:auto;background:white;padding:30px;border-radius:26px;display:grid;gap:18px;font:var(--pd-body);overflow-wrap:anywhere;color:#17161b}
@@ -9,6 +9,6 @@
 .modal label{display:flex;gap:12px;align-items:center}
 .modal input{width:20px;height:20px;accent-color:#624dcc}
 .modal a{color:#5240bd}
-.trail{display:flex;gap:10px;color:#696673;margin-bottom:14px;font-size:15px}
+.trail{display:flex;gap:10px;color:#696673;margin-bottom:6px;font-size:15px}
 .trail a{color:inherit;text-decoration:none}
 .trail a:hover{text-decoration:underline}
