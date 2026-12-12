@@ -4,6 +4,10 @@ import { useContext, useEffect, useState } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import { NavigationMode } from '../routing/navigation'
 
+export function clearDraft(mode:string,id:string) {
+  try { sessionStorage.removeItem('podelu:draft:v1:' + mode + ':' + id) } catch { /* Storage disabled. */ }
+}
+
 /** Opt in only for non-auth forms. Keep unfinished input local to this tab. */
 export function useDraft<T extends FieldValues>(id: string | undefined, form: UseFormReturn<T>) {
   const mode = useContext(NavigationMode)
@@ -33,7 +37,7 @@ export function useDraft<T extends FieldValues>(id: string | undefined, form: Us
     }})
   }, [key, subscribe, reset, getValues])
   return {warning, clear() {
-    if (key) try { sessionStorage.removeItem(key) } catch { /* Storage disabled. */ }
+    if (id) clearDraft(mode,id)
   }}
 }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
 
@@ -28,7 +29,17 @@ export type Account = {
   orders?: Record<string,Order>
   projects: Record<string, Project>
 }
+type Challenge = {
+  phone:string
+  code:string
+  request?:string
+  retryAt:number
+  expiresAt:number
+}
 export type DemoState = {
+  challenges?:Partial<Record<'client'|'provider',Challenge>>
+  pendingRequest?:Record<string,string> & {draftId:string}
+  savedCustomers?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   customer: Record<string, string | string[]>
   phone: {client?: string; provider?: string}
   confirmed: {client?: string; provider?: string}
@@ -39,7 +50,7 @@ export type DemoState = {
   editCase?: string
   publication?: Order
   selections?: Record<string,string>
-  invites: (Order & {recipient: string; status: string})[]
+  invites: (Order & {recipient: string; status: string; history?: string[]})[]
 }
 
 const initial: DemoState = {
@@ -86,6 +97,7 @@ function createDemoStore(key: string) {
     update(change: (draft: DemoState) => void) {
       const next = structuredClone(this.getSnapshot())
       change(next)
+      recordInvitationHistory(next)
       const c = next.customer
       if (next.publication && (c.draftId !== next.publication.id || !c.publishedAt ||
           (next.publication.version && next.publication.version !== c.version) ||
