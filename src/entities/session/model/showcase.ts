@@ -142,7 +142,7 @@ export function addDemoContacts(state:DemoState) {
   }
   const others = Object.values(state.accounts).filter(a => ['metric','studio','contour'].includes(a.identity))
   for (const [i,other] of others.entries()) {
-    const id = 'mayak-'+(i === 0 ? 11 : i === 1 ? 12 : 10)
+    const id = 'mayak-'+(10+i)
     const c = state.showcaseProjects[id]?.customer
     if (!c || state.invites.some(invite => invite.id === id && invite.recipient === other.identity)) continue
     c['team:'+other.identity] = other.company

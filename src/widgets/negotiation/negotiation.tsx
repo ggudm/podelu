@@ -42,7 +42,7 @@ function Download({file,prefix}:{file:Attachment;prefix:string}) {
   </>
 }
 
-export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
+export function Chat({team,id,side,peerName}:{team:Account;id:string;side:Side;peerName?:string}) {
   const {state,update} = useDemo()
   const mode = useContext(NavigationMode)
   const prefix = JSON.stringify(['podelu-chat',mode,team.identity,id])
@@ -51,7 +51,7 @@ export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
   const log = useRef<HTMLDivElement>(null)
   const messages = team.threads[id]
   const customer = side === 'customer'
-  const peer = customer ? team.company : 'Заказчик'
+  const peer = peerName || (customer ? team.company : 'Заказчик')
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   },[messages?.length])

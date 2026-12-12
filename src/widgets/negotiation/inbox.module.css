@@ -16,6 +16,8 @@
 .person[aria-current] .avatar,.head .avatar {background:#624dcc;color:white}
 .inbox small,.feed small,.notice time {font-size:14px;color:#676478;line-height:1.4}
 .person strong,.notice strong {font-size:16px;font-weight:600}
+.inbox a.person {display:flex;text-decoration:none;color:#211f2a}
+.inbox a.person[aria-current] {color:#473698}
 .thread {display:flex;flex-direction:column;gap:14px;min-width:0;padding:22px;min-height:min(680px,calc(100dvh - 145px));overflow-wrap:anywhere}
 .head {flex-wrap:wrap;border-bottom:1px solid #edebf3;padding-bottom:16px}
 .head h2,.empty h2 {font-size:20px;margin:0;letter-spacing:-.035em}
@@ -23,6 +25,7 @@
 .choose {font-size:14px;color:#676478}
 .choose select {max-width:100%;width:100%;min-width:0;flex:1;padding:10px 14px;border:1px solid #e6e4ee;background:#faf9fd;border-radius:14px;font:inherit;color:#211f2a}
 .thread>div:last-child {flex:1;grid-template-rows:1fr auto}
+.thread [role=log]>div {width:fit-content}
 .thread [role=log] {min-height:160px}
 .thread form[class],.thread>div form {gap:10px;border-radius:18px;padding:14px;background:#fbfaff;border:1px solid #e1dfea}
 .thread form textarea {resize:vertical}

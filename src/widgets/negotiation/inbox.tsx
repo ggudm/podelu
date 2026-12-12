@@ -33,7 +33,10 @@ function Threads({side}:{side:InboxSide}) {
   const base = path(customer ? 'client-chat' : 'provider-chat')
   const rows = conversations(state,side)
   const wanted = params.get('order') || (customer ? state.customer.draftId : state.orderId)
-  const active = rows.find(r => r.id === wanted && (!params.get('peer') || r.peer === params.get('peer'))) || rows[0]
+  const requested = params.get('peer')
+  const active = rows.find(r => r.id === wanted && (!requested || r.peer === requested)) || (!requested && rows[0])
+  if (!active && requested) return <section className={s.empty}><h2>Переписка недоступна</h2>
+    <Link href={base}>Все диалоги</Link></section>
   if (!active) return <section className={s.empty}><MessageCircle size={32}/><h2>Пока нет переписок</h2>
     <p>{customer ? 'Диалоги появятся, когда команды ответят на предложение.' : 'Откройте заказ и уточните детали у заказчика.'}</p>
     <Link href={path(customer ? 'client-exchange' : 'provider-market')}>Перейти на биржу</Link></section>
@@ -41,6 +44,7 @@ function Threads({side}:{side:InboxSide}) {
   const projects = rows.filter(r => r.peer === peer)
   const matches = rows.filter(r => [r.name,r.title,customer ? r.team.name : ''].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
   const contacts = matches.filter((row,i) => matches.findIndex(r => r.peer === row.peer) === i)
+    .map(row => row.peer === peer && !search.trim() ? active : row)
   const sample = providerMarketOrders.some(o => o.id === id)
   const writable = customer || sample || mayDiscuss(state,team,id)
   const start = sample || state.selections?.[id] === team.identity || !!team.projects[id]
@@ -75,7 +79,7 @@ function Threads({side}:{side:InboxSide}) {
         </select></label> : <strong>{active.title}</strong>}
       {response && <ReplyHistory key={id} reply={response}/>}
       {!writable && <p>Обсуждение закрыто. История доступна для чтения.</p>}
-      <Chat key={JSON.stringify([team.identity,id])} side={side} team={team} id={id}/>
+      <Chat key={JSON.stringify([team.identity,id])} side={side} team={team} id={id} peerName={name}/>
     </section>
   </div>
 }

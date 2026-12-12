@@ -32,9 +32,11 @@ export function conversations(state:DemoState,side:InboxSide) {
       const context = projectState(state,id)
       if (customer && (!context || !mayDiscuss(context,team,id))) return []
       const order = threadOrder(context || state,team,id)
-      const name = customer ? team.company || team.name : order?.customerName ||
-        (context?.showcaseProjects && context.customer.company ? String(context.customer.company) : 'Заказчик · '+(order?.industry || id))
-      const peer = customer ? team.identity : order?.customerName || (context?.showcaseProjects ? 'showcase-client' : id)
+      const invite = state.invites.find(i => i.id === id && i.recipient === team.identity)
+      const sender = order?.customerName || invite?.customerName ||
+        (invite && context?.customer.company ? String(context.customer.company) : '')
+      const name = customer ? team.company || team.name : sender || 'Заказчик · '+(order?.industry || id)
+      const peer = customer ? team.identity : sender || id
       const last = thread.at(-1)
       const preview = typeof last === 'string' ? last : last?.text || last?.file?.name || 'Начните обсуждение'
       const at = typeof last === 'object' ? last.at : undefined
