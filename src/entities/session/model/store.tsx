@@ -24,7 +24,8 @@ export type Account = {
   legal: Record<string, string>
   cases: PortfolioCase[]
   responses: Record<string, {fields: Record<string, string>; status: string}>
-  threads: Record<string, string[]>
+  threads: Record<string, (string | {author:'customer' | 'contractor'; text:string})[]>
+  orders?: Record<string,Order>
   projects: Record<string, Project>
 }
 export type DemoState = {
@@ -36,6 +37,8 @@ export type DemoState = {
   active?: string
   orderId?: string
   editCase?: string
+  publication?: Order
+  selections?: Record<string,string>
   invites: (Order & {recipient: string; status: string})[]
 }
 
@@ -70,6 +73,13 @@ function createDemoStore(key: string) {
     update(change: (draft: DemoState) => void) {
       const next = structuredClone(this.getSnapshot())
       change(next)
+      const c = next.customer
+      if (next.publication && (c.draftId !== next.publication.id || !c.publishedAt ||
+          ('approval' in c && (!c.approval || c.approval !== c.version)))) {
+        delete next.publication
+        c.publishedAt = ''
+        c.listing = ''
+      }
       state = next
       try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep the session in memory. */ }
       listeners.forEach(listener => listener())
