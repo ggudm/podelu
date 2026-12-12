@@ -1,5 +1,7 @@
 # ПоДелу
 
+**Работа вдвоём** · [Старт и границы](docs/parallel.md) · [План](PoDelu-Flow-Plan.md) · [A — заказчик](docs/customer/tasks.md) · [B — исполнитель](docs/contractor/tasks.md)
+
 Приложение и отдельный просмотровщик на Next.js App Router. [Карта 34 экранов и границы FSD](PoDelu-Architecture.md).
 
 ## Запуск
