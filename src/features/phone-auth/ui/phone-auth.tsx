@@ -46,6 +46,9 @@ export function PhoneAuth({role, stage, responseOrder}: {
     : provider
     ? 'Демовход +7 900 000-00-01, 02 или 03. Другой номер открывает регистрацию.'
     : 'Демовход +7 900 000-00-00. Другой номер открывает регистрацию.'}>
+    {mode === 'product' && <a className="primary" href={path(provider ? 'provider-portfolio' : 'client-dashboard')+'?demo=1'}>
+      {provider ? 'Войти в демо · 16 кейсов' : 'Войти в демо · 12 заказов'}
+    </a>}
     <Form fields={[field('phone', 'Номер телефона', {type: 'tel', required: true, autoComplete: 'tel', max: 24})]}
       label="Получить код" submit={v => {
         const digits = str(v, 'phone').replace(/\D/g, '')

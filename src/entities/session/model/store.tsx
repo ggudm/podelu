@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { showcase, showcaseClient, showcaseProvider } from './showcase'
 import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
@@ -65,6 +66,7 @@ type Challenge = {
 export type DemoState = {
   challenges?:Partial<Record<'client'|'provider',Challenge>>
   pendingRequest?:Record<string,string> & {draftId:string}
+  showcaseProjects?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   savedCustomers?:Record<string,{customer:DemoState['customer'];publication?:Order}>
   customer: Record<string, string | string[]>
   phone: {client?: string; provider?: string}
@@ -103,6 +105,7 @@ function recordReplyChanges(before:DemoState,after:DemoState) {
 }
 
 function createDemoStore(key: string) {
+  const empty = () => key.endsWith('-showcase') ? showcase(initial) : initial
   let state = initial
   let loaded = false
   const listeners = new Set<() => void>()
@@ -110,7 +113,7 @@ function createDemoStore(key: string) {
     if (event.storageArea !== window.localStorage || (event.key !== key && event.key !== null)) return
     try {
       const saved = window.localStorage.getItem(key)
-      state = saved ? {...initial,...JSON.parse(saved)} : initial
+      state = saved ? {...initial,...JSON.parse(saved)} : empty()
       loaded = true
       listeners.forEach(listener => listener())
     } catch { /* Keep the last readable snapshot. */ }
@@ -130,7 +133,17 @@ function createDemoStore(key: string) {
         loaded = true
         try {
           const saved = window.localStorage.getItem(key)
-          if (saved) state = {...initial, ...JSON.parse(saved)}
+          state = saved ? {...initial, ...JSON.parse(saved)} : empty()
+          if (state.showcaseProjects && new URLSearchParams(window.location.search).get('demo') === '1') {
+            state.active = showcaseProvider
+            state.phone.provider = showcaseProvider
+            if (state.phone.client !== showcaseClient) {
+              const first = Object.values(state.showcaseProjects)[0]
+              state.phone.client = showcaseClient
+              state.customer = first.customer
+              state.publication = first.publication
+            }
+          }
         } catch { /* Storage may be unavailable. */ }
       }
       return state
@@ -158,6 +171,8 @@ function createDemoStore(key: string) {
         c.publishedAt = ''
         c.listing = ''
       }
+      if (next.showcaseProjects && typeof c.draftId === 'string' && next.phone.client === showcaseClient)
+        next.showcaseProjects[c.draftId] = {customer:c,publication:next.publication}
       state = next
       try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep the session in memory. */ }
       listeners.forEach(listener => listener())

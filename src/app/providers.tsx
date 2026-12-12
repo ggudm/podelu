@@ -1,7 +1,7 @@
 'use client'
 
 import { configureStore } from '@reduxjs/toolkit'
-import { useState, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, useEffect, type ReactNode } from 'react'
 import { NavigationMode } from '@/shared/routing/navigation'
 import type { Environment } from '@/shared/routing/routes'
 import { Provider } from 'react-redux'
@@ -16,12 +16,28 @@ function createStore() {
   })
 }
 
+const subscribe = () => () => {}
+const sessionKey = 'podelu:showcase'
+function demoMode() {
+  const flag = new URLSearchParams(window.location.search).get('demo')
+  if (flag !== null) return flag === '1'
+  try {return sessionStorage.getItem(sessionKey) === '1'} catch {return false}
+}
+
 export function Providers({ children, mode }: { children: ReactNode; mode: Environment }) {
   const [store] = useState(createStore)
-  const storageKey = mode === 'viewer' ? 'podelu-next-demo-v1' : 'podelu-product-demo-v1'
+  const demo = useSyncExternalStore(subscribe,demoMode,() => false)
+  useEffect(() => {
+    if (mode !== 'product') return
+    const flag = new URLSearchParams(window.location.search).get('demo')
+    if (flag === '1' || flag === '0') {
+      try {sessionStorage.setItem(sessionKey,flag)} catch { /* Links still open the requested workspace. */ }
+    }
+  },[mode])
+  const storageKey = mode === 'viewer' ? 'podelu-next-demo-v1' : 'podelu-product-demo-v1'+(demo ? '-showcase' : '')
   return <NavigationMode.Provider value={mode}>
     <Provider store={store}>
-      <DemoProvider storageKey={storageKey}><WorkspaceMotion>{children}</WorkspaceMotion></DemoProvider>
+      <DemoProvider key={storageKey} storageKey={storageKey}><WorkspaceMotion>{children}</WorkspaceMotion></DemoProvider>
     </Provider>
   </NavigationMode.Provider>
 }

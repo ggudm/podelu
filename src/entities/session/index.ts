@@ -7,3 +7,5 @@ export { publicProfile, invitationHistory, visibleCase } from './model/invitatio
 
 export {applyAgreement, completeTerms, partyName, revision, negotiating} from './model/agreement'
 export type {Party, Terms, Decision} from './model/agreement'
+
+export { showcaseClient } from './model/showcase'
