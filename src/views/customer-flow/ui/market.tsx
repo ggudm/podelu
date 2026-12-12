@@ -107,7 +107,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
       {replies.map(({team,reply,account}) => {
         const fields = reply?.fields
         const version = account.orders?.[id]?.version
-        const outdated = version && version !== c.version
+        const outdated = version && version !== (c.version || '1')
         const active = mayDiscuss(state,account,id) && reply?.status !== 'Отозван'
         return <div key={team.id} className={s.sent}>
           <div className={s.row}><strong>{team.name}</strong>
