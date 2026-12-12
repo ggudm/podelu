@@ -8,6 +8,8 @@ import { providerCatalog } from '@/entities/order'
 import { useDemo, type Account } from '@/entities/session'
 import { field, Form, str, strings, type Values } from '@/shared/ui/form'
 import { Action, Card, Frame } from '@/shared/ui/flow'
+import { Logo, LogoEditor } from './logo'
+import styles from './profile.module.css'
 
 export const statuses: Record<string,string> = {
   none: 'Требуется верификация', pending: 'На проверке', revision: 'Нужны уточнения', approved: 'Допущен',
@@ -20,11 +22,27 @@ const catalogs = [
   field('technologies', 'Технологии', {type: 'choices', options: providerCatalog.technologies, required: true}),
   field('industries', 'Отрасли', {type: 'choices', options: providerCatalog.industries, required: true}),
 ]
+const profileFields = [
+  field('company', 'Имя или название', {required: true}),
+  field('format', 'Формат команды', {type: 'select', options: ['Индивидуальный специалист', 'Команда специалистов', 'ИТ-компания или студия'], required: true}),
+  field('about', 'О вашей работе', {type: 'textarea', required: true}), ...catalogs,
+  field('suggestion', 'Предложить значение для справочника (необязательно)'),
+  field('region', 'Город или регион', {required: true}),
+  field('workMode', 'Режим работы', {type: 'select', options: ['Удалённо', 'Очно', 'Оба варианта'], required: true}),
+  field('teamSize', 'Размер команды (необязательно)', {type: 'number'}),
+  field('minBudget', 'Минимальный бюджет, ₽ (необязательно)', {type: 'number'}),
+  field('website', 'Сайт (необязательно)', {type: 'url'}),
+  field('professionalLink', 'Профессиональный профиль (необязательно)', {type: 'url'}),
+  field('portfolioLink', 'Ссылка на портфолио (необязательно)', {type: 'url'}),
+  field('achievements', 'Достижения (необязательно)', {type: 'textarea'}),
+]
+
 export function Portfolio({screen, account}: {screen: string; account: Account}) {
   const { state, update } = useDemo()
   const navigate = useNavigate()
   const [legalType, setLegalType] = useState(account.legal.type ?? '')
   const [example, setExample] = useState(false)
+  const [saved, setSaved] = useState(false)
   const save = (change: (target: Account) => void) => update(draft => {
     if (draft.active) change(draft.accounts[draft.active])
   })
@@ -32,31 +50,51 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
   const frame = (title: string, body: React.ReactNode) => <Frame role="provider" title={title}>{body}</Frame>
   switch (screen) {
     case 'provider-profile':
-      return frame('Профессиональный профиль', <Form draftKey={account.identity + ':profile'} fields={[
-        field('company', 'Имя или название', {required: true}),
-        field('format', 'Организационный формат', {type: 'select', options: ['Индивидуальный специалист', 'Команда специалистов', 'ИТ-компания или студия'], required: true}),
-        field('about', 'О вашей работе', {type: 'textarea', required: true}), ...catalogs,
-        field('suggestion', 'Предложить значение для справочника'), field('region', 'Город или регион', {required: true}),
-        field('workMode', 'Режим работы', {type: 'select', options: ['Удалённо', 'Очно', 'Оба варианта'], required: true}),
-        field('teamSize', 'Размер команды', {type: 'number'}), field('website', 'Сайт', {type: 'url'}),
-      ]} defaults={{...account.profile, company: account.company || account.name}} label="Сохранить профиль" submit={v => {
-        save(target => {
-          target.company = str(v, 'company')
-          Object.assign(target.profile, strings(v))
-          for (const {name} of catalogs) if (Array.isArray(v[name])) target.profile[name] = v[name]
-        })
-        go(account.company ? 'portfolio' : 'market')
-      }} />)
+      return frame('Профессиональный профиль', <>
+        <Card title={statuses[account.verification]}>
+          <p>Формат команды видят заказчики. Юридический статус и реквизиты указываются отдельно в настройках.</p>
+          <div className="next-actions">
+            <Action to="provider-settings">Настройки проверки</Action>
+            <Action to="provider-portfolio">Профиль и портфолио</Action>
+          </div>
+        </Card>
+        <Card title="Представление команды">
+          <LogoEditor />
+          <p>Заполните основные поля и выберите хотя бы один вариант в каждом справочнике. Черновик останется в этой вкладке.</p>
+        </Card>
+        <div className={styles.editor}>
+          <Form draftKey={account.identity + ':profile'} fields={profileFields} defaults={{...account.profile, company: account.company || account.name}} label="Сохранить профиль" submit={v => {
+            save(target => {
+              target.company = str(v, 'company')
+              Object.assign(target.profile, strings(v))
+              for (const {name} of catalogs) if (Array.isArray(v[name])) target.profile[name] = v[name]
+            })
+            go(account.company ? 'portfolio' : 'market')
+          }} />
+        </div>
+      </>)
     case 'provider-settings':
       return frame('Настройки', <>
-        <Card title="Допуск к заказам"><p>{statuses[account.verification]}</p><Action to="provider-verification">Юридические данные</Action></Card>
-        <Form fields={[field('name', 'ФИО', {required: true}), field('email', 'Электронная почта', {type: 'email'}),
-          field('mail', 'Уведомлять по почте', {type: 'check'}), field('hideRegion', 'Скрыть регион в публичном профиле', {type: 'check'})]}
-          defaults={{name: account.name, email: account.profile.email, mail: account.profile.mail === 'yes', hideRegion: account.profile.hideRegion === 'yes'}}
-          label="Сохранить" submit={v => save(target => {
-            target.name = str(v, 'name')
-            Object.assign(target.profile, {email: str(v, 'email'), mail: v.mail ? 'yes' : '', hideRegion: v.hideRegion ? 'yes' : ''})
-          })} />
+        <Card title="Допуск к заказам"><p>{statuses[account.verification]}</p>
+          <p>Юридический статус — {account.legal.type || 'не указан'}. Реквизиты доступны только для проверки.</p>
+          <div className="next-actions"><Action to="provider-verification">Юридические данные</Action>
+            <Action to="provider-profile">{account.company ? 'Редактировать профиль' : 'Продолжить заполнение профиля'}</Action>
+          </div>
+        </Card>
+        <div onChange={() => setSaved(false)}>
+          <Form fields={[field('name', 'ФИО', {required: true}), field('email', 'Электронная почта', {type: 'email'}),
+            field('mail', 'Уведомлять по почте', {type: 'check'}), field('hideRegion', 'Скрыть регион в публичном профиле', {type: 'check'})]}
+            defaults={{name: account.name, email: account.profile.email, mail: account.profile.mail === 'yes', hideRegion: account.profile.hideRegion === 'yes'}}
+            label="Сохранить" submit={v => {
+              if (v.mail && !v.email) return {fields: {email: 'Укажите почту для уведомлений'}}
+              save(target => {
+                target.name = str(v, 'name')
+                Object.assign(target.profile, {email: str(v, 'email'), mail: v.mail ? 'yes' : '', hideRegion: v.hideRegion ? 'yes' : ''})
+              })
+              setSaved(true)
+            }} />
+          {saved && <p role="status">Настройки сохранены</p>}
+        </div>
         <button className="secondary" onClick={() => {
           update(draft => { delete draft.active; delete draft.orderId; delete draft.editCase })
           go('login')
@@ -123,9 +161,20 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
       const verified = projects.filter(project => project.metricsStatus === 'Проверено')
       return frame(publicMode ? 'Публичный профиль' : 'Профиль и портфолио', <>
         <Card title={account.company || account.name}>
+          <Logo value={account.profile.logo} />
+          <p>{[account.profile.format, account.profile.workMode, account.profile.teamSize && 'Человек в команде — ' + account.profile.teamSize].filter(Boolean).join(' · ')}</p>
           <p>{statuses[account.verification]}</p><p>{account.profile.about}</p>
           {(!publicMode || account.profile.hideRegion !== 'yes') && <p>{account.profile.region}</p>}
-          {catalogs.map(({name, label}) => <p key={name}><strong>{label} </strong>{Array.isArray(account.profile[name]) ? account.profile[name].join(', ') : ''}</p>)}
+          {catalogs.map(({name, label}) => Array.isArray(account.profile[name]) && <p key={name}><strong>{label} </strong>{account.profile[name].join(', ')}</p>)}
+          {account.profile.minBudget && <p>Проекты от {Number(account.profile.minBudget).toLocaleString('ru-RU')} ₽</p>}
+          {account.profile.achievements && <p className="preserve-lines"><strong>Достижения </strong>{account.profile.achievements}</p>}
+          <div className="next-actions">
+            {Object.entries({website: 'Сайт', professionalLink: 'Профессиональный профиль', portfolioLink: 'Портфолио команды'}).map(([key, label]) => {
+              const url = account.profile[key]
+              return typeof url === 'string' && /^https?:\/\//i.test(url) &&
+                <a key={key} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+            })}
+          </div>
           <div className="next-actions">{publicMode ? <Action to="provider-portfolio">К портфолио</Action> : <>
             <Action to="provider-profile">Редактировать профиль</Action><Action to="provider-public">Публичный профиль</Action>
             <button className="primary" onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</button>
