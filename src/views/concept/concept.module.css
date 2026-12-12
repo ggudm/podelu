@@ -27,7 +27,8 @@
 .login:hover,.page dialog a:hover{background:var(--purple)}
 .grid {display:grid;grid-template-columns:2.07fr 1fr;grid-template-rows:1.75fr 1fr;gap:clamp(14px,1.45vw,24px);height:clamp(420px,36vw,565px)}
 .grid>*{position:relative;border-radius:var(--radius);overflow:hidden;isolation:isolate}
-.hero{grid-row:span 2;color:white;padding:clamp(30px,3vw,50px);border-bottom-left-radius:0}
+.hero{grid-row:span 2;color:white;padding:clamp(30px,3vw,50px);border-bottom-left-radius:0;overflow:visible}
+.heroArt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
 .hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-bottom-left-radius:74px}
 .hero img,.sample img{position:absolute;height:auto;z-index:-1;pointer-events:none;transition:transform .65s cubic-bezier(.22,.68,.3,1)}
 .hero img{width:65%;right:-12%;top:-6%;transform:rotate(-18deg)}

@@ -69,7 +69,9 @@ export function Concept() {
       </header>
       <div className={s.grid}>
         <section className={s.hero}>
-          <Image src="/coil.webp" width={1250} height={1250} alt="" unoptimized preload />
+          <div className={s.heroArt}>
+            <Image src="/coil.webp" width={1250} height={1250} alt="" unoptimized preload />
+          </div>
           <h1>От задачи<br />бизнеса<br />к ИТ-решению</h1>
           <p>Поможем разобраться в задаче,<br />подготовить ТЗ и найти команду<br />для реализации проекта.</p>
           <div className={s.cut}><a href="#request">Описать задачу <ArrowDownRight /></a></div>
