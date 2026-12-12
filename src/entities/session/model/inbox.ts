@@ -1,3 +1,4 @@
+import {due} from './results'
 import { providerMarketOrders, type Order } from '@/entities/order'
 import type { Account, DemoState } from './store'
 import { mayDiscuss, publication } from './exchange'
@@ -45,7 +46,7 @@ export function conversations(state:DemoState,side:InboxSide) {
   }).sort((a,b) => (b.at || '').localeCompare(a.at || ''))
 }
 
-export type AlertItem = {key:string;title:string;detail:string;id:string;peer?:string;read:boolean;at?:string;recipient?:string;kind:'chat'|'invite'|'reply'|'project'|'case'|'verification'}
+export type AlertItem = {key:string;title:string;detail:string;id:string;peer?:string;read:boolean;at?:string;recipient?:string;kind:'result'|'chat'|'invite'|'reply'|'project'|'case'|'verification'}
 
 export function alerts(state:DemoState,side:InboxSide) {
   const customer = side === 'customer'
@@ -78,6 +79,16 @@ export function alerts(state:DemoState,side:InboxSide) {
       const order = threadOrder(state,team,id)
       if (!order) continue
       const project = team.projects[id]
+      if (project?.status === 'Принят' && project.kind === 'safe') {
+        const date = due(project)
+        const event = project.assessment?.history.at(-1)
+        if (date || event) add({kind:'result',id,key:['result',team.identity,id,event?.at || date].join(':'),
+          title:date ? 'Пора измерить результат' : project.published ? 'Кейс опубликован' :
+            event?.action === 'revoke' ? 'Разрешение на публикацию отозвано' :
+            event?.action === 'hide' ? 'Кейс снят с публикации' :
+            event?.action === 'allow' ? 'Заказчик разрешил публикацию' :
+            'Замеры · '+project.metricsStatus,detail:order.title,at:event?.at || date})
+      }
       const kind = project ? 'project' : 'reply'
       const status = project?.status || reply.status
       add({kind,id,key:[kind,team.identity,id,status,project?.events.length ?? reply.history?.length].join(':'),

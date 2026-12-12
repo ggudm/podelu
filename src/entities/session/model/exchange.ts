@@ -44,7 +44,7 @@ export function chooseTeam(state:DemoState, identity:string) {
 
 export function publicResult(project:Project) {
   const {terms,metrics} = project
-  if (project.kind !== 'safe' || project.status !== 'Принят' || !project.published ||
+  if (project.kind !== 'safe' || project.status !== 'Принят' || !project.published || (project.assessment && !project.assessment.consent) ||
       project.metricsStatus !== 'Проверено' || terms.nda === 'yes' || metrics?.nda === 'yes' ||
       !terms.metric || !terms.unit || !metrics?.measured?.trim() || !Number.isFinite(Number(metrics.measured))) return
   const baseline = terms.baseline?.trim()

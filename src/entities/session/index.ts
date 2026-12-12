@@ -14,3 +14,6 @@ export type { AlertItem, InboxSide } from './model/inbox'
 
 export { authorizedProject, applyWork, workVersion, workLabels, workRoles, workActions, deadline, payment } from './model/work'
 export type { WorkRole, WorkAction, WorkInput, Material } from './model/work'
+
+export {applyResult, duplicateEvidence, decisions, due, indicators, resultActions, resultVersion} from './model/results'
+export {completed,reputation} from './model/reputation'

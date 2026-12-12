@@ -3,7 +3,7 @@ import { negotiating, revision, type Party } from './agreement'
 import type { DemoState, Project } from './store'
 
 export type WorkRole = Party | 'curator'
-export type Material = {key:string; name:string}
+export type Material = {key:string; name:string; digest?:string}
 export type WorkState = {
   deadline?:string
   payment?:'paid'|'refunded'

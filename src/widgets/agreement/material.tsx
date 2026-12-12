@@ -12,7 +12,9 @@ export async function withMaterial(file:File | null,save:(material?:Material)=>P
   const key = 'podelu-material:'+crypto.randomUUID()
   await set(key,file)
   try {
-    const error = await save({key,name:file.name})
+    const bytes = await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+    const digest = Array.from(new Uint8Array(bytes),b => b.toString(16).padStart(2,'0')).join('')
+    const error = await save({key,name:file.name,digest})
     if (error) await del(key)
     return error
   } catch (error) {await del(key);throw error}

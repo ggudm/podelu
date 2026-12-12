@@ -93,6 +93,7 @@ export function Notifications({side}:{side:InboxSide}) {
   const unread = all.filter(item => !item.read)
   const list = onlyNew ? unread : all
   function href(item:AlertItem) {
+    if (item.kind === 'result') return path(customer ? 'client-dashboard' : 'provider-results')
     if (item.kind === 'chat') return path(customer ? 'client-chat' : 'provider-chat')+query(item.peer || '',item.id)
     if (customer) return path('client-exchange')+(item.kind === 'invite' ? '#sent' : '#replies')
     if (item.kind === 'verification') return path('provider-verification')

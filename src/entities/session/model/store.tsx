@@ -20,6 +20,7 @@ export type Project = {
   terms: Record<string, string>
   versions: Record<string, string>[]
   events: string[]
+  assessment?:import('./results').Assessment
   work?:WorkState
   agreement?: {
     proposer: 'customer' | 'contractor'

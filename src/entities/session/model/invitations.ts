@@ -1,3 +1,4 @@
+import {completed,reputation} from './reputation'
 import type { Account, DemoState, PortfolioCase } from './store'
 import { publicResult } from './exchange'
 
@@ -25,7 +26,7 @@ export function publicProfile(account:Account) {
   const cases = account.cases
     .filter(visibleCase)
     .map(({id,fields}) => ({id,title:fields.title,summary:fields.summary}))
-  const projects = Object.values(account.projects).filter(p => p.kind === 'safe' && p.status === 'Принят')
+  const projects = completed(account)
   const results = projects.flatMap(p => {
     const result = publicResult(p)
     return result ? [result] : []
@@ -34,6 +35,6 @@ export function publicProfile(account:Account) {
     identity:account.identity, company:account.company, about:String(profile.about || ''),
     format:profile.format, region:profile.hideRegion === 'yes' ? '' : profile.region,
     workMode:profile.workMode, industries:profile.industries,
-    skills,cases,results,useExamples:!projects.length,
+    skills,cases,results,level:reputation(account,true).level,useExamples:!projects.length,
   }
 }
