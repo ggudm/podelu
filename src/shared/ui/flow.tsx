@@ -4,7 +4,7 @@ import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
-import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react'
 import { FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from './icons'
 import s from './workspace.module.css'
 
@@ -13,22 +13,27 @@ export function Action({ to, children, primary = false }: { to: ScreenId; childr
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
 type Role = 'client' | 'provider'
-const LastSection = createContext<RefObject<string | null> | null>(null)
+const LastSection = createContext<((href:string | null) => string | null) | null>(null)
 
 export function WorkspaceMotion({children}: {children: ReactNode}) {
   const previous = useRef<string | null>(null)
-  return <LastSection.Provider value={previous}>{children}</LastSection.Provider>
+  const remember = useCallback((href:string | null) => {
+    const last = previous.current
+    previous.current = href
+    return last
+  }, [])
+  return <LastSection.Provider value={remember}>{children}</LastSection.Provider>
 }
 
 function useRailMotion() {
   const rail = useRef<HTMLElement>(null)
-  const previous = useContext(LastSection)
+  const remember = useContext(LastSection)
   useLayoutEffect(() => {
     const nav = rail.current
-    if (!nav || !previous) return
+    if (!nav || !remember) return
     const active = nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
-    const from = Array.from(nav.querySelectorAll('a')).find(link => link.href === previous.current)
-    previous.current = active?.href ?? null
+    const last = remember(active?.href ?? null)
+    const from = Array.from(nav.querySelectorAll('a')).find(link => link.href === last)
     if (!active) return
     if (nav.scrollWidth > nav.clientWidth) {
       nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
@@ -38,7 +43,7 @@ function useRailMotion() {
     active.style.setProperty('--shift-y', (from.offsetTop - active.offsetTop) + 'px')
     active.style.setProperty('--scale-x', String(from.offsetWidth / active.offsetWidth))
     active.classList.add(s.moving)
-  }, [previous])
+  }, [remember])
   return rail
 }
 
