@@ -10,27 +10,29 @@ import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, File
 import s from './concept.module.css'
 
 const choices = [
-  { title: 'Ищу решение', icon: CircleHelp, hint: 'Например, заявки теряются между почтой и мессенджерами…' },
-  { title: 'Знаю, что нужно', icon: Lightbulb, hint: 'Какое решение хотите внедрить и какую задачу оно закроет?' },
-  { title: 'Ищу точки роста', icon: TrendingUp, hint: 'Расскажите о компании и о том, что хотелось бы улучшить…' },
+  { title: 'Ищу решение', icon: CircleHelp },
+  { title: 'Знаю, что нужно', icon: Lightbulb },
+  { title: 'Ищу точки роста', icon: TrendingUp },
 ]
 function RequestForm() {
-  const {register, submit, errors, selected, disabled, attachmentField, segments} = useRequest()
-  return <form id="request" className={s.request} method="post" onSubmit={submit}>
+  const {register, submit, errors, selected, placeholder, disabled, submitting, attachmentField, segments} = useRequest()
+  return <form id="request" className={s.request} method="post" aria-busy={submitting} onSubmit={submit}>
     <h2>С чего начнём?</h2>
-    <fieldset aria-label="Выберите вашу ситуацию">
+    <fieldset aria-label="Выберите вашу ситуацию" disabled={submitting}
+      aria-invalid={!!errors.segment} aria-describedby={errors.segment ? 'segment-error' : undefined}>
       {choices.map(({title, icon: Icon}, i) => <label key={title}>
         <input type="radio" {...register('segment')} value={segments[i]} checked={selected === i} />
         <Icon />{title}
       </label>)}
     </fieldset>
+    {errors.segment && <p id="segment-error" className={s.error} role="alert">{errors.segment.message}</p>}
     <div className={s.editor}>
-      <textarea {...register('problem')} aria-label="Опишите задачу" placeholder={choices[selected].hint}
-        maxLength={3000} aria-invalid={Boolean(errors.problem)} aria-describedby="form-note" />
-      {attachmentField}
-      <div>
-        <span id="form-note" role="status">{errors.problem?.message || 'Начните без регистрации'}</span>
-        <button disabled={disabled}>Отправить <ArrowUp /></button>
+      <textarea {...register('problem')} aria-label="Опишите задачу" placeholder={placeholder} readOnly={submitting} rows={2}
+        maxLength={3000} aria-invalid={Boolean(errors.problem)} aria-describedby={errors.problem ? 'form-note' : undefined} />
+      {errors.problem && <p id="form-note" className={s.error} role="alert">{errors.problem.message}</p>}
+      <div className={s.actions}>
+        {attachmentField}
+        <button type="submit" disabled={disabled}>{submitting ? 'Отправляем…' : 'Отправить'} <ArrowUp /></button>
       </div>
     </div>
   </form>

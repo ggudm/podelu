@@ -11,7 +11,7 @@
 .wrap {width:var(--pd-container);margin:auto}
 .page :where(h1,h2,h3,p,fieldset){margin:0;padding:0;border:0}
 .page :where(a,button){color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:12px;border:0;background:none;padding:0;letter-spacing:inherit;transition:background .2s,color .2s}
-.header,.header nav,.request fieldset,.editor div,.page footer{display:flex;align-items:center}
+.header,.header nav,.request fieldset,.actions,.page footer{display:flex;align-items:center}
 .header {height:clamp(86px,7.7vw,116px);gap:22px;position:relative;z-index:3}
 .brand{overflow:hidden;width:154px;height:42px;margin-right:auto}
 .brand img{width:122%;height:auto;max-width:none;margin-left:-11%}
@@ -23,23 +23,25 @@
 .roles div {position:absolute;top:calc(100% + 14px);right:0;padding:8px;background:white;border-radius:16px;box-shadow:0 8px 36px #0002}
 .roles div>*{display:flex;width:100%;padding:12px;border-radius:10px;justify-content:space-between}
 .roles div>*:hover{background:#efedff}
-.login,.cut a,.editor > div button,.page dialog a{background:#0c0c0d;color:white;border-radius:99px;padding:14px 25px;gap:24px}
+.login,.cut a,.actions > button,.page dialog a{background:#0c0c0d;color:white;border-radius:99px;padding:14px 25px;gap:24px}
 .login:hover,.page dialog a:hover{background:var(--purple)}
 .grid {display:grid;grid-template-columns:2.07fr 1fr;grid-template-rows:1.75fr 1fr;gap:clamp(14px,1.45vw,24px);height:clamp(420px,36vw,565px)}
 .grid>*{position:relative;border-radius:var(--radius);overflow:hidden;isolation:isolate}
-.hero{grid-row:span 2;background:#09090a;color:white;padding:clamp(30px,3vw,50px);border-bottom-left-radius:0}
+.hero{grid-row:span 2;color:white;padding:clamp(30px,3vw,50px);border-bottom-left-radius:0}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-bottom-left-radius:74px}
 .hero img,.sample img{position:absolute;height:auto;z-index:-1;pointer-events:none;transition:transform .65s cubic-bezier(.22,.68,.3,1)}
 .hero img{width:65%;right:-12%;top:-6%;transform:rotate(-18deg)}
 .hero h1{font-size:clamp(52px,5.06vw,80px);font-weight:500;line-height:.99;letter-spacing:-.065em}
 .hero p{font-size:clamp(16px,1.29vw,21px);font-weight:400;color:#d4d4d7;margin-top:clamp(20px,2vw,34px);line-height:1.38}
 .cut{composes:cut from "../../shared/ui/kit/kit.module.css"}
-.cut a,.editor > div button{background:var(--purple)}
+.cut a,.actions > button{background:var(--purple)}
+.hero .cut::before{bottom:-1px;left:-1px}
 .cut a{font-size:18px;padding:18px 28px;gap:36px}
 .cut svg,.editor svg{width:22px;height:22px}
-.cut a:hover,.editor > div button:hover{background:#4a36ac}
+.cut a:hover,.actions > button:hover{background:#4a36ac}
 .sample,.how{display:flex;text-align:left;align-items:flex-start;justify-content:space-between;padding:clamp(24px,2.2vw,38px);font-size:clamp(30px,2.6vw,42px);font-weight:500;line-height:1.06;letter-spacing:-.05em}
 .sample{background:linear-gradient(126deg,#e1d8ff,#b4a0fa 90%)}
-.sample img{width:72%;bottom:-21%;right:-13%;filter:drop-shadow(0 10px 16px #3c209e44)}
+.sample img{width:66%;bottom:-21%;right:-15%;filter:drop-shadow(0 10px 16px #3c209e44)}
 .sample:hover img{transform:translateY(-7%) rotate(-5deg)}
 .grid i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--paper);transition:transform .25s}
 .grid i svg{width:25px;height:25px;stroke-width:1.7}
@@ -56,11 +58,20 @@
 .request label:has(:checked){background:#101011;color:white;border-color:#101011}
 .request label:has(:focus-visible){outline:3px solid #9987ee;outline-offset:3px}
 .editor{border:1px solid #dddde3;border-radius:26px;background:white;box-shadow:0 8px 30px #21153808;padding:20px 22px}
-.editor:focus-within{border-color:var(--purple)}
-.editor textarea{width:100%;font-size:18px;border:none;outline:none;resize:vertical;min-height:74px}
-.editor div,.page footer{justify-content:space-between}
-.editor span{font-size:14px;color:#66646d;text-align:left}
-.editor:has([aria-invalid=true]) span{color:#ac2441}
+.editor textarea{width:100%;font-size:18px;line-height:1.4;border:none;outline:none;resize:vertical;min-height:54px;background:transparent;padding:2px;color:var(--pd-ink)}
+.editor textarea::placeholder{color:#706d7b}
+.editor textarea:focus-visible{outline:none}
+.editor:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px #624dcc1a}
+.actions{gap:14px;margin-top:12px}
+.actions > section{margin:0;min-width:0}
+.actions > button{flex-shrink:0}
+.actions > button:disabled{opacity:.55;cursor:default}
+.request .error{font-size:14px;color:#ac2441;text-align:left;margin:6px 0}
+.request > .error{text-align:center;margin:-6px 0 10px}
+.request fieldset[aria-invalid=true] label{border-color:#c07485}
+.editor:has(textarea[aria-invalid=true]){border-color:#ac2441}
+.actions,.page footer{justify-content:space-between}
+
 .details,.faq{padding-top:100px}
 .route{
   display:grid;
@@ -117,18 +128,23 @@
   .hero img{right:-19%;top:-5%;width:64%}
   .hero h1{font-size:min(4.9vw,7.1vh,78px)}
   .hero p{margin-top:20px}
-  .grid{height:clamp(390px,min(36vw,52vh),560px)}
+  .grid{height:clamp(344px,min(36vw,50vh),560px)}
   .header{height:clamp(76px,10vh,110px)}
   .request{padding-top:clamp(30px,4.4vh,60px)}
   .request fieldset{margin:18px auto 16px}
   .request h2{font-size:clamp(36px,4.9vh,54px)}
 }
 @media(min-width:821px) and (max-height:820px){
+  .grid{height:clamp(344px,min(36vw,46vh),410px)}
   .hero{padding:28px 32px}
   .hero p{font-size:16px}
   .hero img{top:50%;transform:translateY(-50%) rotate(-18deg)}
   .cut a{padding:14px 24px}
-  .editor textarea{min-height:50px}
+  .editor textarea{min-height:48px;font-size:16px}
+  .actions{margin-top:6px}
+  .hero p{margin-top:14px}
+  .request{padding-top:24px}
+  .request fieldset{margin:14px auto}
   .editor{padding:14px 18px}
 }
 @media(max-width:1050px){
@@ -182,6 +198,8 @@
   .grid i svg{width:18px;height:18px}
   .request fieldset{align-items:stretch;flex-direction:column}
   .editor{padding:16px}
-  .editor > div button{padding:12px 16px;gap:8px}
+  .actions{flex-direction:column;align-items:stretch}
+  .actions > button{padding:12px 16px;gap:8px;justify-content:center}
+  .editor textarea{font-size:16px;min-height:74px}
   .details,.faq{padding-top:60px}
 }

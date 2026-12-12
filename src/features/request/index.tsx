@@ -13,6 +13,14 @@ import { NavigationMode, useNavigate } from '@/shared/routing/navigation'
 import s from './request.module.css'
 
 const segments = ['Есть боль, но нет решения', 'Есть боль, есть решение', 'Нет проблемы, ищу точки роста']
+const hints = [
+  'Например, заявки теряются между почтой и мессенджерами…',
+  'Какое решение хотите внедрить и какую задачу оно закроет?',
+  'Расскажите о компании и о том, что хотелось бы улучшить…',
+]
+
+type FileIssue = {message: string; retry?: () => void; missing?: boolean}
+
 const requestSchema = z.object({
   segment: z.string().refine(v => segments.includes(v), 'Выберите вашу ситуацию'),
   problem: z.string().trim().max(3000, 'Максимум 3000 символов'),
@@ -20,51 +28,58 @@ const requestSchema = z.object({
   fileName: z.string(),
 }).refine(v => v.problem || v.attachment, {path: ['problem'], message: 'Заполните поле или прикрепите ТЗ'})
 
-export function useRequest(viewer = false) {
+export function useRequest() {
   const navigate = useNavigate()
   const mode = useContext(NavigationMode)
   const { update } = useDemo()
   const form = useForm<z.infer<typeof requestSchema>>({
     resolver: zodResolver(requestSchema),
-    defaultValues: {segment: viewer ? '' : segments[0], problem: '', attachment: '', fileName: ''},
+    defaultValues: {segment: '', problem: '', attachment: '', fileName: ''},
   })
   const draft = useDraft('request', form)
   const fileInput = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
+  const [operation, setOperation] = useState('')
+  const [issue, setIssue] = useState<FileIssue>()
+  const [redirecting, setRedirecting] = useState(false)
   const {register, control, handleSubmit, setValue, setError, clearErrors, formState: {errors, isReady, isSubmitting}} = form
   const [segment, attachment, fileName] = useWatch({control, name: ['segment', 'attachment', 'fileName']})
-  const disabled = !isReady || busy || isSubmitting
-  const fail = (message: string) => setError('attachment', {message})
+  const submitting = isSubmitting || redirecting
+  const disabled = !isReady || !!operation || submitting
+  const selected = segments.indexOf(segment)
+  const placeholder = hints[selected] ?? 'Опишите задачу своими словами или прикрепите готовое ТЗ'
   async function replace(file?: File) {
-    clearErrors(['attachment', 'problem'])
-    if (file && !/\.(pdf|docx?|txt)$/i.test(file.name)) return fail('Выберите PDF, DOC, DOCX или TXT')
-    if (file && !file.size) return fail('Файл пуст')
-    if (file && file.size > 10 * 1024 * 1024) return fail('Размер файла превышает 10 МБ')
-    setBusy(true)
+    clearErrors('root')
+    setIssue(undefined)
+    if (file && !/\.(pdf|docx?|txt)$/i.test(file.name)) return setIssue({message: 'Выберите PDF, DOC, DOCX или TXT'})
+    if (file && !file.size) return setIssue({message: 'Файл пуст'})
+    if (file && file.size > 10 * 1024 * 1024) return setIssue({message: 'Размер файла превышает 10 МБ'})
+    setOperation(file ? 'Сохраняем…' : 'Удаляем…')
     try {
       const key = attachment || mode + ':' + crypto.randomUUID()
       if (file) await set(key, file)
       else await del(key)
+      if (file) clearErrors('problem')
       setValue('fileName', file?.name ?? '')
       setValue('attachment', file ? key : '')
     } catch {
-      fail('Не удалось обновить вложение в браузере. Попробуйте ещё раз.')
-    } finally { setBusy(false) }
+      setIssue({message: 'Не удалось обновить вложение в браузере.', retry: () => void replace(file)})
+    } finally { setOperation('') }
   }
   const submit = handleSubmit(async values => {
-    if (disabled) return
+    if (disabled || issue) return
     try {
-      if (values.attachment && !(await get(values.attachment))) return fail('Прикрепите файл повторно')
+      if (values.attachment && !(await get(values.attachment))) return setIssue({message: 'Файл недоступен. Замените или удалите его.', missing: true})
       update(state => {
         state.customer = {...values, draftId: crypto.randomUUID()}
       })
       draft.clear()
       navigate('client-login')
+      setRedirecting(true)
     } catch {
       setError('root', {message: 'Не удалось сохранить заявку. Повторите отправку.'})
     }
   })
-  const attachmentField = <section className={s.files} aria-busy={busy}>
+  const attachmentField = <section className={s.files} aria-label="Техническое задание" aria-busy={!!operation}>
     <input hidden type="file" ref={fileInput} disabled={disabled} accept=".pdf,.doc,.docx,.txt"
       aria-label="Прикрепить ТЗ" onChange={event => {
         const file = event.target.files?.[0]
@@ -72,19 +87,24 @@ export function useRequest(viewer = false) {
         if (file) void replace(file)
       }} />
     <button type="button" disabled={disabled} onClick={() => fileInput.current?.click()}>
-      <Paperclip size={17}/>{busy ? 'Сохраняем…' : fileName ? 'Заменить ТЗ' : 'Прикрепить ТЗ'}
+      <Paperclip size={17}/>{operation || (fileName ? 'Заменить ТЗ' : 'Прикрепить ТЗ')}
     </button>
-    {fileName ? <><strong title={fileName}>{fileName}</strong>
+    {fileName ? <><strong role="status" title={fileName}>{fileName}</strong>
       <button type="button" aria-label="Удалить ТЗ" disabled={disabled} onClick={() => void replace()}><X size={16}/></button></>
       : <small>PDF, DOC, DOCX, TXT до 10 МБ</small>}
     {draft.warning && <small role="status">{draft.warning}</small>}
-    {(errors.attachment || errors.root) && <small role="alert">{errors.attachment?.message || errors.root?.message}</small>}
+    {issue && <div className={s.issue}>
+      <small role="alert">{issue.message}</small>
+      {issue.retry && <button type="button" onClick={issue.retry}>Повторить</button>}
+      {!issue.missing && <button type="button" onClick={() => setIssue(undefined)}>{fileName ? 'Оставить прежний файл' : 'Продолжить без файла'}</button>}
+    </div>}
+    {errors.root && <small role="alert">{errors.root.message}</small>}
   </section>
-  return {register, submit, errors, selected: Math.max(0, segments.indexOf(segment)), disabled, attachmentField, segments}
+  return {register, submit, errors, selected, placeholder, disabled: disabled || !!issue, submitting, attachmentField, segments}
 }
 
 export function ViewerRequest() {
-  const {register, submit, errors, disabled, attachmentField} = useRequest(true)
+  const {register, submit, errors, disabled, submitting, placeholder, attachmentField} = useRequest()
   return <form className="fields customer-card" method="post" onSubmit={submit}>
     <label className="field">На каком этапе вы сейчас?
       <select aria-label="На каком этапе вы сейчас?" {...register('segment')} aria-invalid={!!errors.segment}>
@@ -94,11 +114,11 @@ export function ViewerRequest() {
       {errors.segment && <small className="form-error" role="alert">{errors.segment.message}</small>}
     </label>
     <label className="field">Опишите задачу
-      <textarea aria-label="Опишите задачу" {...register('problem')} maxLength={3000} aria-invalid={!!errors.problem}/>
+      <textarea aria-label="Опишите задачу" placeholder={placeholder} {...register('problem')} maxLength={3000} aria-invalid={!!errors.problem}/>
       {errors.problem && <small className="form-error" role="alert">{errors.problem.message}</small>}
     </label>
     {attachmentField}
-    <div className="next-actions"><button className="primary" disabled={disabled}>Отправить</button></div>
+    <div className="next-actions"><button className="primary" disabled={disabled}>{submitting ? 'Отправляем…' : 'Отправить'}</button></div>
   </form>
 }
 
