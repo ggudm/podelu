@@ -55,8 +55,8 @@
 | [/contractor/order](http://127.0.0.1:3000/contractor/order) | [provider-order](http://127.0.0.1:3000/viewer/provider-order) | Исполнитель | Текущий заказ и статус допуска | Откликнуться, обсудить, открыть проект или пройти проверку |
 | [/contractor/response](http://127.0.0.1:3000/contractor/response) | [provider-response](http://127.0.0.1:3000/viewer/provider-response) | Исполнитель | Условия и кейсы | Предложить → мои отклики либо уточнить → чат |
 | [/contractor/invites](http://127.0.0.1:3000/contractor/invites) | [provider-invites](http://127.0.0.1:3000/viewer/provider-invites) | Исполнитель | Адресные предложения | Выбрать → карточка приглашения |
-| [/contractor/replies](http://127.0.0.1:3000/contractor/replies) | [provider-replies](http://127.0.0.1:3000/viewer/provider-replies) | Исполнитель | Свои условия и статус | Открыть заказ или отозвать |
-| [/contractor/chat](http://127.0.0.1:3000/contractor/chat) | [provider-chat](http://127.0.0.1:3000/viewer/provider-chat) | Исполнитель | Переписка и заказ | Написать или перейти к формату сделки |
+| [/contractor/replies](http://127.0.0.1:3000/contractor/replies) | [provider-replies](http://127.0.0.1:3000/viewer/provider-replies) | Исполнитель | Свои условия, история версий и статус | Открыть заказ или отозвать |
+| [/contractor/chat](http://127.0.0.1:3000/contractor/chat) | [provider-chat](http://127.0.0.1:3000/viewer/provider-chat) | Исполнитель | Переписка и файлы IndexedDB | Написать, скачать вложение или перейти к формату сделки |
 | [/contractor/projects](http://127.0.0.1:3000/contractor/projects) | [provider-projects](http://127.0.0.1:3000/viewer/provider-projects) | Исполнитель | Проекты аккаунта | Выбрать → договорённость, оффер или этапы |
 | [/contractor/deal](http://127.0.0.1:3000/contractor/deal) | [provider-deal](http://127.0.0.1:3000/viewer/provider-deal) | Исполнитель | Активные переговоры | Выбрать формат или продолжить проект |
 | [/contractor/external](http://127.0.0.1:3000/contractor/external) | [provider-external](http://127.0.0.1:3000/viewer/provider-external) | Исполнитель | Согласованные условия | Завершить → коммерческий кейс |

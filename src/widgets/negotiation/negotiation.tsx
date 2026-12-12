@@ -1,0 +1,131 @@
+// @role заказчик, исполнитель
+'use client'
+
+import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
+import { del, get, set } from 'idb-keyval'
+import { providerMarketOrders } from '@/entities/order'
+import { mayDiscuss, useDemo, type Account, type DemoState, type Message, type Reply } from '@/entities/session'
+import { NavigationMode } from '@/shared/routing/navigation'
+import { Button } from '@/shared/ui/kit'
+import s from './negotiation.module.css'
+
+type Side = 'customer' | 'contractor'
+type Attachment = NonNullable<Exclude<Message,string>['file']>
+
+function allowed(state:DemoState,team:Account,id:string,side:Side) {
+  if (team.verification !== 'approved' || !team.threads[id]) return false
+  if (side === 'customer') return state.customer.draftId === id && mayDiscuss(state,team,id)
+  return !!state.active && state.accounts[state.active]?.identity === team.identity &&
+    (providerMarketOrders.some(order => order.id === id) || mayDiscuss(state,team,id))
+}
+
+function Download({file,prefix}:{file:Attachment;prefix:string}) {
+  const [failed,setFailed] = useState(false)
+  async function download() {
+    try {
+      const data = await get<File>(prefix+file.id)
+      if (!data) throw new Error()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(data)
+      link.download = file.name
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href),30000)
+      setFailed(false)
+    } catch { setFailed(true) }
+  }
+  return <>
+    <button className={s.download} type="button" onClick={download}>Скачать {file.name} · {Math.ceil(file.size/1024)} КБ</button>
+    {failed && <span role="alert">Файл недоступен в этом браузере.</span>}
+  </>
+}
+
+export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
+  const {state,update} = useDemo()
+  const mode = useContext(NavigationMode)
+  const prefix = JSON.stringify(['podelu-chat',mode,team.identity,id])
+  const [error,setError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const log = useRef<HTMLDivElement>(null)
+  const messages = team.threads[id]
+  const customer = side === 'customer'
+  const peer = customer ? team.company : 'Заказчик'
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight
+  },[messages?.length])
+  if (!allowed(state,team,id,side)) return null
+
+  async function send(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const values = new FormData(form)
+    const text = String(values.get('message') ?? '').trim()
+    const upload = values.get('attachment')
+    const file = upload instanceof File && upload.name ? upload : null
+    if (!file && !text) return setError('Напишите сообщение или выберите файл')
+    if (file && (!file.size || file.size > 10*1024*1024 || !/\.(pdf|docx|xlsx|png|jpe?g|txt)$/i.test(file.name)))
+      return setError('Выберите непустой PDF, DOCX, XLSX, PNG, JPEG или TXT до 10 МБ')
+    const attachment = file ? {id:crypto.randomUUID(),name:file.name,size:file.size} : undefined
+    setBusy(true)
+    setError('')
+    try {
+      if (attachment) await set(prefix+attachment.id,file)
+      let sent = false
+      update(draft => {
+        const target = Object.values(draft.accounts).find(a => a.identity === team.identity)
+        if (!target || !allowed(draft,target,id,side)) return
+        target.threads[id].push({author:side,text,file:attachment,at:new Date().toISOString()})
+        const reply = target.responses[id]
+        if (reply && ['Отправлен','На рассмотрении'].includes(reply.status)) reply.status = 'В обсуждении'
+        sent = true
+      })
+      if (!sent) {
+        if (attachment) await del(prefix+attachment.id)
+        setError('Переписка больше недоступна')
+        return
+      }
+      form.reset()
+    } catch { setError('Не удалось сохранить сообщение. Проверьте хранилище браузера.') }
+    finally { setBusy(false) }
+  }
+
+  return <div className={s.chat}>
+    <div ref={log} className={s.log} role="log" aria-label={'Переписка · '+peer}>
+      {!messages.length && <span>Начните обсуждение проекта.</span>}
+      {messages.map((entry,i) => {
+        const message:Exclude<Message,string> = typeof entry === 'string' ? {author:'contractor',text:entry} : entry
+        const mine = message.author === side
+        return <div key={i} className={s.bubble} data-mine={mine}>
+          <small>{mine ? 'Вы' : peer} {message.at && <time dateTime={message.at}>{new Date(message.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</time>}</small>
+          {message.text && <span>{message.text}</span>}
+          {message.file && <Download file={message.file} prefix={prefix}/>}
+        </div>
+      })}
+    </div>
+    <form onSubmit={send}>
+      <textarea disabled={busy} name="message" rows={2} maxLength={3000} aria-label={customer ? 'Сообщение для '+peer : 'Сообщение'} placeholder="Напишите сообщение"/>
+      <div className={s.actions}>
+        <input disabled={busy} aria-label="Прикрепить файл" type="file" name="attachment" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt" onChange={() => setError('')}/>
+        <Button disabled={busy} type="submit">{customer ? 'Отправить сообщение' : 'Отправить'}</Button>
+      </div>
+      <small>До 10 МБ · только тестовые файлы. Хранятся в этом браузере.</small>
+      {error && <span role="alert">{error}</span>}
+    </form>
+  </div>
+}
+
+export function ReplyHistory({reply}:{reply:Reply}) {
+  const entries = reply.history
+  if (!entries?.length) return null
+  return <details className={s.history}>
+    <summary>История условий · {entries.length}</summary>
+    <ol>{entries.slice().reverse().map(({at,status,fields,version},i) =>
+      <li key={i}>
+        <strong>Статус · {status}{version && ' · ТЗ №'+version}</strong>
+        {at && <small>{new Date(at).toLocaleString('ru-RU')}</small>}
+        <span>{fields.amount} ₽ · {fields.weeks} нед. · {fields.pricing}</span>
+        {fields.letter && <span>{fields.letter}</span>}
+        {fields.cases && <span>Кейсы · {fields.cases}</span>}
+      </li>)}</ol>
+  </details>
+}

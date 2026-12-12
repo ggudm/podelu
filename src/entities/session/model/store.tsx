@@ -22,6 +22,17 @@ export type Project = {
   metricsStatus?: string
   published?: boolean
 }
+export type Reply = {
+  fields: Record<string,string>
+  status: string
+  history?: {status:string; at:string; fields:Record<string,string>; version?:string}[]
+}
+export type Message = string | {
+  author:'customer'|'contractor'
+  text:string
+  at?:string
+  file?:{id:string; name:string; size:number}
+}
 export type Account = {
   name: string
   company: string
@@ -32,8 +43,8 @@ export type Account = {
   profile: Record<string, string | string[]>
   legal: Record<string, string>
   cases: PortfolioCase[]
-  responses: Record<string, {fields: Record<string, string>; status: string}>
-  threads: Record<string, (string | {author:'customer' | 'contractor'; text:string})[]>
+  responses: Record<string, Reply>
+  threads: Record<string, Message[]>
   orders?: Record<string,Order>
   projects: Record<string, Project>
 }
@@ -67,6 +78,21 @@ const initial: DemoState = {
     ...account, profile: {}, legal: {}, cases: [], responses: {}, threads: {}, projects: {},
   }])),
   invites: [],
+}
+
+function recordReplyChanges(before:DemoState,after:DemoState) {
+  for (const [key,team] of Object.entries(after.accounts)) {
+    for (const [id,reply] of Object.entries(team.responses ?? {})) {
+      const old = before.accounts[key]?.responses?.[id]
+      if (old?.status === reply.status) continue
+      const previous = old?.history ?? (old ? [{
+        status:old.status, fields:old.fields, at:'', version:before.accounts[key]?.orders?.[id]?.version,
+      }] : [])
+      reply.history = [...previous,{
+        status:reply.status, at:new Date().toISOString(), fields:{...reply.fields}, version:team.orders?.[id]?.version,
+      }]
+    }
+  }
 }
 
 function createDemoStore(key: string) {
@@ -106,6 +132,7 @@ function createDemoStore(key: string) {
       const next = structuredClone(this.getSnapshot())
       change(next)
       recordInvitationHistory(next)
+      recordReplyChanges(state,next)
       const c = next.customer
       if (next.publication && (c.draftId !== next.publication.id || !c.publishedAt ||
           (next.publication.version && next.publication.version !== c.version) ||
