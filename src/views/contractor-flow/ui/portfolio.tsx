@@ -5,7 +5,7 @@ import { useNavigate } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog } from '@/entities/order'
-import { useDemo, type Account } from '@/entities/session'
+import { publicResult, useDemo, type Account } from '@/entities/session'
 import { field, Form, str, strings, type Values } from '@/shared/ui/form'
 import { Action, Card, Frame } from '@/shared/ui/flow'
 
@@ -133,7 +133,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
         </Card>
         <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && item.fields.type === 'Коммерческий').length}</p>
           <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p></Card>
-        {account.cases.filter(item => !publicMode || item.status === 'Подтверждён').map(item => <Card key={item.id}
+        {account.cases.filter(item => !publicMode || (item.status === 'Подтверждён' && item.fields.nda !== 'yes')).map(item => <Card key={item.id}
           title={item.fields.nda === 'yes' ? (item.fields.industry || 'Проект') + ' · кейс под NDA' : item.fields.title}>
           <p>{item.status}</p><p>{item.fields.summary}</p>
           {!publicMode && <div className="next-actions">
@@ -144,10 +144,10 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             })}>Подтвердить кейс в демо</button>}
           </div>}
         </Card>)}
-        {verified.filter(item => !publicMode || item.published).map((item, index) =>
+        {verified.filter(item => !publicMode || publicResult(item)).map((item, index) =>
           <Card key={index} title="Подтверждённый результат безопасной сделки">
             <p>{item.terms.metric} · {item.terms.baseline ? item.terms.baseline + ' → ' : ''}{item.metrics?.measured} {item.terms.unit}</p>
-            {item.terms.metric2 && <p>{item.terms.metric2} · {item.terms.baseline2 ? item.terms.baseline2 + ' → ' : ''}{item.metrics?.measured2} {item.terms.unit2}</p>}
+            {!publicMode && item.terms.metric2 && <p>{item.terms.metric2} · {item.terms.baseline2 ? item.terms.baseline2 + ' → ' : ''}{item.metrics?.measured2} {item.terms.unit2}</p>}
           </Card>)}
       </>)
     }

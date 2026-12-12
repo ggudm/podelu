@@ -6,7 +6,7 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders, type Order } from '@/entities/order'
 import { useGetOrdersQuery } from '@/entities/order/client'
-import { useDemo, type Account } from '@/entities/session'
+import { mayDiscuss, publication, useDemo, type Account } from '@/entities/session'
 import { Action, Card, Frame } from '@/shared/ui/flow'
 import { field, Form, strings, str } from '@/shared/ui/form'
 import { ProjectFlow } from './project-flow'
@@ -19,10 +19,14 @@ export function OrderFlow({screen}: {screen: string}) {
   const [messageKey, setMessageKey] = useState(0)
   const approved = account?.verification === 'approved'
   const invites = state.invites.filter(invite => invite.recipient === account?.identity)
-  const available: readonly Order[] = data ?? providerMarketOrders
-  const find = (id: string) => invites.find(order => order.id === id) ?? available.find(order => order.id === id)
+  const published = publication(state)
+  const catalog = data ?? providerMarketOrders
+  const available: readonly Order[] = published ? [published,...catalog] : catalog
+  const find = (id: string) => invites.find(order => order.id === id) ?? available.find(order => order.id === id) ?? account?.orders?.[id]
   const order = find(state.orderId ?? available[0]?.id ?? '')
   const invite = invites.find(item => item.id === order?.id)
+  const canDiscuss = !!(account && order && (catalog.some(o => o.id === order.id) || mayDiscuss(state,account,order.id)))
+  const canStart = order && (catalog.some(o => o.id === order.id) || state.selections?.[order.id] === account?.identity || account?.projects[order.id])
   const project = order && account?.projects[order.id]
   const response = order && account?.responses[order.id]
   const thread = order && account?.threads[order.id]
@@ -38,6 +42,8 @@ export function OrderFlow({screen}: {screen: string}) {
     update(draft => {
       if (!draft.active) return
       const a = draft.accounts[draft.active]
+      a.orders ??= {}
+      a.orders[target.id] = target
       a.threads[target.id] ??= []
       const entry = a.responses[target.id]
       if (entry?.status === 'Отправлен') entry.status = 'В обсуждении'
@@ -68,7 +74,7 @@ export function OrderFlow({screen}: {screen: string}) {
       })
       return frame('Биржа заказов', <>{tabs}
         <Form key={JSON.stringify(filters)} fields={[
-          field('query', 'Поиск по заказам'), field('industry', 'Отрасль', {type: 'select', options: providerCatalog.industries}),
+          field('query', 'Поиск по заказам'), field('industry', 'Отрасль', {type: 'select', options: [...new Set([...providerCatalog.industries,...available.map(o => o.industry).filter(Boolean)])]}),
           field('solution', 'Тип решения', {type: 'select', options: providerCatalog.solutions}),
           field('service', 'Услуга', {type: 'select', options: providerCatalog.services}),
           field('technology', 'Технология', {type: 'select', options: providerCatalog.technologies}),
@@ -85,6 +91,7 @@ export function OrderFlow({screen}: {screen: string}) {
       return frame('Предложения сотрудничества', <>{tabs}{!approved ? access : invites.length ? invites.map(item =>
         row(item, 'Открыть приглашение', () => go('order', item), item.status)) : <Card title="Пока нет предложений" />}</>)
     case 'provider-replies':
+      if (!approved) return frame('Мои отклики', access)
       return frame('Мои отклики', <>{tabs}{Object.entries(account?.responses ?? {}).map(([id, reply]) => {
         const item = find(id)
         if (!item) return null
@@ -107,36 +114,41 @@ export function OrderFlow({screen}: {screen: string}) {
           : ['Оффер отправлен', 'Требуются изменения'].includes(item.status) ? 'offer' : 'work', target), item.status)
       })}{!Object.keys(account?.projects ?? {}).length && <Card title="Проектов пока нет" />}</>)
     case 'provider-chat':
+      if (!approved) return frame('Сообщения', access)
       return frame('Сообщения', <>
         <nav className="next-actions" aria-label="Переписки">{Object.keys(account?.threads ?? {}).map(id => {
           const target = find(id)
           return target && <button key={id} className="secondary" onClick={() => go('chat', target)}>{target.title}</button>
         })}</nav>
         {thread && order ? <Card title={order.title}>
-          <div role="log" className="provider-messages"><p><strong>Заказчик</strong> Готовы обсудить ТЗ. Какие детали помогут точнее оценить проект?</p>
-            {thread.map((message, i) => <p key={i}><strong>Вы</strong> {message}</p>)}</div>
-          {approved && invite?.status !== 'Отклонено' && <>
+          <div role="log" className="provider-messages">{!thread.length && <p>Начните обсуждение проекта.</p>}
+            {thread.map((message, i) => <p key={i}>
+              <strong>{typeof message !== 'string' && message.author === 'customer' ? 'Заказчик' : 'Вы'}</strong>{' '}
+              {typeof message === 'string' ? message : message.text}</p>)}</div>
+          {canDiscuss && <>
             <Form key={order.id + messageKey} fields={[field('message', 'Сообщение', {required: true, type: 'textarea'})]} label="Отправить" submit={v => {
-              save(target => target.threads[order.id].push(str(v, 'message')))
+              save(target => target.threads[order.id].push({author:'contractor',text:str(v, 'message')}))
               setMessageKey(messageKey + 1)
             }} />
-            <Action to="provider-deal">Согласовать формат сделки</Action>
+            {canStart ? <Action to="provider-deal">Согласовать формат сделки</Action> :
+              !response || response.status === 'Отозван' ? <Action to="provider-response">Предложить условия</Action> :
+              <p>Ожидаем выбора заказчика.</p>}
           </>}
         </Card> : <Card title="Выберите переписку"><Action to="provider-market">К заказам</Action></Card>}
       </>)
   }
-  if (!order) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)
+  if (!order || (!approved && (invite || account?.orders?.[order.id]))) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)
   if (screen === 'provider-order') return frame(order.title, <>
     <Card title="Бизнес-задача"><p>{order.problem}</p><h3>Предлагаемое решение</h3><p>{order.summary}</p>
       {approved && <><h3>Утверждённое ТЗ</h3><p className="preserve-lines">{order.spec}</p>{order.notes && <p>{order.notes}</p>}</>}</Card>
     <Card title="Желаемые условия"><p>Бюджет: {order.budget ? order.budget.toLocaleString('ru-RU') + ' ₽' : 'по договорённости'} · срок: {order.weeks ? order.weeks + ' нед.' : 'по договорённости'}</p>
       {invite && <p>{invite.status}</p>}{response && <p>{response.status}</p>}
       {project ? <Action to={project.kind === 'external' ? 'provider-external' : 'provider-offer'}>Открыть проект</Action>
-        : approved && invite?.status !== 'Отклонено' && <div className="next-actions">
+        : response?.status === 'Отклонён' ? <p>Выбрана другая команда</p> : approved && canDiscuss && <div className="next-actions">
           {response && response.status !== 'Отозван' ? <Action to="provider-replies">Мои отклики</Action>
             : <Action primary to="provider-response">{invite ? 'Предложить свои условия' : 'Откликнуться'}</Action>}
           <button className="secondary" onClick={() => openThread(order)}>{invite ? 'Обсудить предложение' : 'Уточнить детали перед оценкой'}</button>
-          {invite && <button className="secondary" onClick={() => {
+          {invite && !state.selections?.[order.id] && <button className="secondary" onClick={() => {
             update(draft => {
               const entry = draft.invites.find(item => item.id === invite.id && item.recipient === invite.recipient)
               if (entry) entry.status = 'Отклонено'
@@ -152,17 +164,20 @@ export function OrderFlow({screen}: {screen: string}) {
   </>)
   if (screen === 'provider-response') {
     if (!approved) return frame('Отклик на заказ', access)
-    if (project || invite?.status === 'Отклонено' || (response && response.status !== 'Отозван')) return frame('Отклик недоступен', <Action to="provider-order">К заказу</Action>)
+    if (!canDiscuss || project || invite?.status === 'Отклонено' || (response && response.status !== 'Отозван')) return frame('Отклик недоступен', <Action to="provider-order">К заказу</Action>)
     return frame('Отклик на заказ', <Form draftKey={state.active + ':response:' + order.id} fields={[
       field('pricing', 'Тип стоимости', {type: 'select', options: ['Фиксированная', 'Предварительная'], required: true}),
       field('amount', 'Стоимость, ₽', {type: 'number', required: true}),
       field('weeks', 'Срок реализации, недель', {type: 'number', required: true}),
       field('letter', 'Сопроводительное письмо', {type: 'textarea'}),
-      ...(account?.cases.length ? [field('cases', 'Кейсы', {type: 'choices', options: account.cases.filter(item => item.status === 'Подтверждён').map(item => item.fields.title)})] : []),
+      ...(account?.cases.length ? [field('cases', 'Кейсы', {type: 'choices', options: account.cases.filter(item => item.status === 'Подтверждён' && item.fields.nda !== 'yes').map(item => item.fields.title)})] : []),
     ]} label="Отправить предложение" submit={v => {
       update(draft => {
         if (!draft.active) return
         const target = draft.accounts[draft.active]
+        target.orders ??= {}
+        target.orders[order.id] = order
+        target.threads[order.id] ??= []
         target.responses[order.id] = {fields: {...strings(v), cases: Array.isArray(v.cases) ? v.cases.join(', ') : ''}, status: 'Отправлен'}
         const entry = draft.invites.find(item => item.id === order.id && item.recipient === target.identity)
         if (entry) entry.status = 'Условия предложены'
@@ -170,7 +185,7 @@ export function OrderFlow({screen}: {screen: string}) {
       go('replies')
     }}><button type="button" className="secondary" onClick={() => openThread(order)}>Уточнить детали перед оценкой</button></Form>)
   }
-  if (!account || !approved || !thread || invite?.status === 'Отклонено') return frame('Согласование недоступно', <Action to="provider-chat">К переговорам</Action>)
+  if (!account || !approved || !thread || !canStart || !canDiscuss) return frame('Согласование недоступно', <Action to="provider-chat">К переговорам</Action>)
   return <ProjectFlow screen={screen} order={order} project={project} />
 }
 

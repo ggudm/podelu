@@ -82,6 +82,7 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
         <Form fields={[...terms, field('acceptance', 'Критерии приёмки', {type: 'textarea', required: true}),
           field('payment', 'Условия расчёта', {type: 'select', options: ['По приёмке', 'По этапам'], required: true}),
           field('metric', 'Показатель эффективности', {required: true}), field('unit', 'Единица измерения', {required: true}),
+          field('direction', 'Какой результат лучше', {type:'select',options:['Рост','Снижение'], required:true}),
           field('baseline', 'Исходное значение', {type: 'number', min: 0}),
           field('source', 'Источник и период исходного замера', {required: true}),
           field('metric2', 'Название второго показателя'), field('unit2', 'Единица измерения второго показателя'),
@@ -159,7 +160,8 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
           {project.metricsStatus === 'На проверке' && <button className="secondary" onClick={() => change(item => {
             item.metricsStatus = 'Проверено'
           })}>Подтвердить замер в демо</button>}
-          {measured && <div className="next-actions">
+          {measured && <p>Публичными станут название показателя, единица, исходное и итоговое значения. Документы останутся закрытыми.</p>}
+          {measured && project.terms.nda !== 'yes' && project.metrics?.nda !== 'yes' && <div className="next-actions">
             <button className="secondary" onClick={() => change(item => { item.published = !item.published })}>
               {project.published ? 'Снять замеры с публикации' : 'Опубликовать замеры'}
             </button><Action to="provider-public">Посмотреть репутацию</Action>
