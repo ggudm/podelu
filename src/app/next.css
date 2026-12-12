@@ -56,3 +56,18 @@
 .product summary:has(> svg:first-child),.next-inspector summary{display:flex;align-items:center;gap:5px;cursor:pointer}
 .product details[open]>summary>svg:first-child,.next-inspector[open] summary svg{transform:rotate(180deg)}
 .product summary>svg:first-child{flex:none}
+
+.next-viewer .viewer-brand .map-logo{background:url(/podelu.svg) left center / contain no-repeat;width:126px;height:37px;overflow:hidden;text-indent:-999px;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.next-viewer .filters{display:flex;flex-wrap:wrap;gap:3px}
+.next-viewer .filters button{flex:1 0 auto;font-size:11px;padding:7px 6px}
+
+@media(min-width:761px) {
+  .next-viewer #product:has(> #top) {container-type:inline-size}
+  .next-viewer #product > #top {zoom:.8}
+}
+@media(min-width:1550px) {
+  .next-viewer #product > #top {zoom:.9}
+}
+@media(min-width:1800px) {
+  .next-viewer #product > #top {zoom:1}
+}

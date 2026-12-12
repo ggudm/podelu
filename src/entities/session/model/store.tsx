@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { addDemoContacts, showcase, showcaseClient, showcaseProvider } from './showcase'
+import { addDemoContacts, preparePreview, showcase, showcaseClient, showcaseProvider } from './showcase'
 import type { WorkState } from './work'
 import { recordInvitationHistory } from './invitations'
 import type { Order } from '@/entities/order'
@@ -146,6 +146,8 @@ function createDemoStore(key: string) {
           const saved = window.localStorage.getItem(key)
           state = load(saved)
           if (state.showcaseProjects && new URLSearchParams(window.location.search).get('demo') === '1') {
+            if (key === 'podelu-next-demo-v1-showcase' && new URLSearchParams(window.location.search).get('preview') === '1')
+              preparePreview(state,window.location.pathname.split('/').at(-1) || '')
             state.active = showcaseProvider
             state.phone.provider = showcaseProvider
             if (state.phone.client !== showcaseClient) {

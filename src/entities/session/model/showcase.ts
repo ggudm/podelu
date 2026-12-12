@@ -155,3 +155,31 @@ export function addDemoContacts(state:DemoState) {
     ][i]}]
   }
 }
+
+// Used only by the isolated viewer when a screen is picked from the map.
+export function preparePreview(state:DemoState,screen:string) {
+  const orders:Record<string,string> = {
+    'provider-order':'demo-crm','provider-response':'demo-crm','provider-deal':'demo-crm',
+    'provider-offer':'mayak-2','provider-external':'mayak-7','provider-work':'mayak-4',
+    'provider-results':'mayak-6',
+  }
+  const order = orders[screen]
+  if (order && state.accounts[showcaseProvider]?.orders?.[order]) state.orderId = order
+  if (screen === 'provider-case') delete state.editCase
+  const role = screen.startsWith('client-') ? 'client' : 'provider'
+  const users = role === 'client' ? state.clients : state.accounts
+  let suffix = 999
+  while (users['7900'+String(suffix).padStart(7,'0')]) suffix++
+  const phone = '7900'+String(suffix).padStart(7,'0')
+  if (screen === 'client-code' || screen === 'provider-code') {
+    state.challenges ??= {}
+    const now = Date.now()
+    state.challenges[role] = {phone,code:'1234',retryAt:now+30000,expiresAt:now+180000,
+      request:role === 'client' ? state.pendingRequest?.draftId : undefined}
+    delete state.confirmed[role]
+  }
+  if (screen === 'client-name' || screen === 'provider-register') {
+    state.confirmed[role] = phone
+    delete state.challenges?.[role]
+  }
+}

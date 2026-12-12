@@ -67,7 +67,7 @@ test('отдельные черновики просмотрщика и прод
   const view = page.locator('#product')
   await expect(view.getByText('Прикрепить ТЗ')).toBeEnabled()
   await expect(view.locator('textarea')).toHaveValue('')
-  await view.locator('select[name=segment]').selectOption({index:2})
+  await view.getByText('Знаю, что нужно',{exact:true}).click()
   await view.locator('textarea').fill('Заявка')
   await view.locator('input[type=file]').setInputFiles(file)
   await expect(view.getByText(file.name)).toBeVisible()
