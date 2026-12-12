@@ -69,7 +69,7 @@ test('после сбоя записи можно повторить прикр�
   await page.goto('/viewer/home-client')
   const view = page.locator('#product')
   await expect(view.getByText('Прикрепить ТЗ')).toBeEnabled()
-  await view.locator('select[name=segment]').selectOption({index:3})
+  await view.getByText('Ищу точки роста',{exact:true}).click()
   await view.locator('input[type=file]').setInputFiles(brief)
   await expect(view.getByText(/Не удалось обновить вложение/)).toBeVisible()
   await view.getByRole('button', {name:'Повторить'}).click()

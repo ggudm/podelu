@@ -5,11 +5,9 @@ import { useDemo } from '@/entities/session'
 import { Workspace } from './workspace'
 import { CustomerProject } from './project'
 import { PhoneAuth } from '@/features/phone-auth'
-import { Landing } from '@/widgets/landing'
 
 import { Analysis, Brief, CompanyContext } from './diagnosis'
 import { Review, Specification } from './review'
-import { ViewerRequest } from '@/features/request'
 
 export function CustomerFlow({screen}: {screen: string}) {
   const {state} = useDemo()
@@ -20,10 +18,6 @@ export function CustomerFlow({screen}: {screen: string}) {
   if (screen === 'client-name') return <PhoneAuth role="client" stage="register" />
   const frame = (title: string, children: React.ReactNode, intro?: string) => <Workspace screen={screen} title={title} intro={intro}>{children}</Workspace>
   switch (screen) {
-    case 'home-client':
-      return <Landing role="client">
-        <ViewerRequest />
-      </Landing>
     case 'client-chat': return frame('Сообщения',null)
     case 'client-favorites': return frame('Избранное',null)
     case 'client-notifications': return frame('Уведомления',null)

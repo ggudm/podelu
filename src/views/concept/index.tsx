@@ -3,7 +3,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { productRoutes } from '@/shared/routing/routes'
+import { useScreenPath } from '@/shared/routing/navigation'
 import { useRef, useState } from 'react'
 import { useRequest } from '@/features/request'
 import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, FileText, ScanSearch, Users, Lightbulb, TrendingUp, CircleHelp } from '@/shared/ui/icons'
@@ -51,6 +51,7 @@ const questions = [
 ]
 
 export function Concept() {
+  const path = useScreenPath()
   const example = useRef<HTMLDialogElement>(null)
   const [menu, setMenu] = useState(false)
   return <main className={s.page} id="top">
@@ -63,9 +64,9 @@ export function Concept() {
         }}>Пример ТЗ</a><a href="#faq">Вопросы</a></nav>
         <div className={s.roles}>
           <button aria-expanded={menu} onClick={() => setMenu(!menu)} onKeyDown={e => {if (e.key === 'Escape') setMenu(false)}}>Заказчику <Plus /></button>
-          {menu && <div><button onClick={() => setMenu(false)}>Заказчику <Check /></button><Link href={productRoutes['home-provider']}>Исполнителю <ArrowUpRight /></Link></div>}
+          {menu && <div><button onClick={() => setMenu(false)}>Заказчику <Check /></button><Link href={path('home-provider')}>Исполнителю <ArrowUpRight /></Link></div>}
         </div>
-        <Link className={s.login} href={productRoutes['client-login']}>Войти <ArrowUpRight /></Link>
+        <Link className={s.login} href={path('client-login')}>Войти <ArrowUpRight /></Link>
       </header>
       <div className={s.grid}>
         <section className={s.hero}>
@@ -102,7 +103,7 @@ export function Concept() {
       <section id="faq" className={s.faq}><h2>Частые вопросы</h2>
         {questions.map(([title, text]) => <details key={title}><summary>{title}<Plus /></summary><p>{text}</p></details>)}
       </section>
-      <footer><a href="#top">Наверх <ArrowUp size={18}/></a><Link href={productRoutes['home-provider']}>Стать исполнителем <ArrowUpRight size={18}/></Link></footer>
+      <footer><a href="#top">Наверх <ArrowUp size={18}/></a><Link href={path('home-provider')}>Стать исполнителем <ArrowUpRight size={18}/></Link></footer>
       <dialog ref={example} id="example" aria-labelledby="example-title" onClick={event => {
         if (event.target === event.currentTarget) example.current?.close()
       }}>

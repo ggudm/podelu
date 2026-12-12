@@ -104,25 +104,6 @@ export function useRequest() {
   return {register, submit, errors, selected, placeholder, disabled: disabled || !!issue, submitting, attachmentField, segments}
 }
 
-export function ViewerRequest() {
-  const {register, submit, errors, disabled, submitting, placeholder, attachmentField} = useRequest()
-  return <form className="fields customer-card" method="post" onSubmit={submit}>
-    <label className="field">На каком этапе вы сейчас?
-      <select aria-label="На каком этапе вы сейчас?" {...register('segment')} aria-invalid={!!errors.segment}>
-        <option value="">Выберите вариант</option>
-        {segments.map(value => <option key={value}>{value}</option>)}
-      </select>
-      {errors.segment && <small className="form-error" role="alert">{errors.segment.message}</small>}
-    </label>
-    <label className="field">Опишите задачу
-      <textarea aria-label="Опишите задачу" placeholder={placeholder} {...register('problem')} maxLength={3000} aria-invalid={!!errors.problem}/>
-      {errors.problem && <small className="form-error" role="alert">{errors.problem.message}</small>}
-    </label>
-    {attachmentField}
-    <div className="next-actions"><button className="primary" disabled={disabled}>{submitting ? 'Отправляем…' : 'Отправить'}</button></div>
-  </form>
-}
-
 export function AttachedBrief({storageKey, name}: {storageKey: string; name: string}) {
   const [error, setError] = useState(false)
   async function download() {

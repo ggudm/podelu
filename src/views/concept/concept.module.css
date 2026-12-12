@@ -23,13 +23,13 @@
 .roles div {position:absolute;top:calc(100% + 14px);right:0;padding:8px;background:white;border-radius:16px;box-shadow:0 8px 36px #0002}
 .roles div>*{display:flex;width:100%;padding:12px;border-radius:10px;justify-content:space-between}
 .roles div>*:hover{background:#efedff}
-.login,.cut a,.actions > button,.page dialog a{background:#0c0c0d;color:white;border-radius:99px;padding:14px 25px;gap:24px}
-.login:hover,.page dialog a:hover{background:var(--purple)}
+.header .login,.cut a,.actions > button,.page dialog a{background:#0c0c0d;color:white;border-radius:99px;padding:14px 25px;gap:24px}
+.header .login:hover,.page dialog a:hover{background:var(--purple)}
 .grid {display:grid;grid-template-columns:2.07fr 1fr;grid-template-rows:1.75fr 1fr;gap:clamp(14px,1.45vw,24px);height:clamp(420px,36vw,565px)}
 .grid>*{position:relative;border-radius:var(--radius);overflow:hidden;isolation:isolate}
 .hero{grid-row:span 2;color:white;padding:clamp(30px,3vw,50px);border-bottom-left-radius:0;overflow:visible}
 .heroArt{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
-.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-bottom-left-radius:74px}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:#09090a;border-radius:inherit;border-bottom-left-radius:74px}
 .hero img,.sample img{position:absolute;height:auto;z-index:-1;pointer-events:none;transition:transform .65s cubic-bezier(.22,.68,.3,1)}
 .hero img{width:65%;right:-12%;top:-6%;transform:rotate(-18deg)}
 .hero h1{font-size:clamp(52px,5.06vw,80px);font-weight:500;line-height:.99;letter-spacing:-.065em}
@@ -44,7 +44,7 @@
 .sample{background:linear-gradient(126deg,#e1d8ff,#b4a0fa 90%)}
 .sample img{width:66%;bottom:-21%;right:-15%;filter:drop-shadow(0 10px 16px #3c209e44)}
 .sample:hover img{transform:translateY(-7%) rotate(-5deg)}
-.grid i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--paper);transition:transform .25s}
+.grid i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--paper);transition:transform .25s}
 .grid i svg{width:25px;height:25px;stroke-width:1.7}
 .grid :is(a,button):hover i{transform:rotate(12deg)}
 .how{background:#eeeeef;align-items:center}
