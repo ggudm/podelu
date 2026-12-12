@@ -63,3 +63,12 @@
 .filters small{grid-column:1/-1}
 .visibility svg{color:#624dcc}
 .listing{white-space:pre-wrap;background:#f6f5fb;padding:16px;border-radius:16px;line-height:1.5}
+
+.compare,.position{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.compare{background:#f1f0f5;border-radius:22px;padding:4px}
+.compare button{padding:8px 12px;color:#514e5b;background:none;font-size:14px}
+.compare button[aria-pressed=true]{background:#19181d;color:white}
+.position{margin-top:10px;gap:12px}
+.position span{font-size:14px;color:#62578e}
+.reason button.link{margin-top:8px;text-decoration:underline;text-underline-offset:3px;max-width:100%}
+.reason button.link svg{flex:none}

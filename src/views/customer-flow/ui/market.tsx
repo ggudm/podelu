@@ -12,7 +12,7 @@ import { text } from '../model/specification'
 import type { Candidate } from '../model/project'
 import s from './project.module.css'
 
-export function Catalog({teams,children,sidebar}:{teams:Candidate[];sidebar?:ReactNode;children:(team:Candidate)=>ReactNode}) {
+export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[];sidebar?:ReactNode;children:(team:T)=>ReactNode}) {
   const [filters,set] = useState(emptyFilters)
   const [expanded,toggle] = useState(false)
   const results = teams.filter(team => matches(team,filters))

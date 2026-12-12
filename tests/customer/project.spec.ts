@@ -228,3 +228,58 @@ test('личное приглашение не публикует ТЗ, нова
   await page.getByRole('link',{name:'Мои приглашения'}).click()
   await expect(page.getByText('Предложение отправлено',{exact:true})).toBeVisible()
 })
+
+for (const viewer of [false,true]) {
+  test('A6 · повторный подбор и публичный кейс — ' + (viewer ? 'карта' : 'продукт'), async ({page}) => {
+    await start(page,viewer)
+    // Persist the seeded accounts before inserting a private measurement.
+    await page.getByRole('checkbox',{name:'ООО «Метричное»'}).check()
+    await page.evaluate(key => {
+      const data = JSON.parse(localStorage.getItem(key)!)
+      Object.assign(data.customer,{problem:'Заявки, аналитика и сайт',scope:'',notes:''})
+      data.accounts['79000000002'].projects.secret = {
+        published:false,metricsStatus:'Проверено',terms:{metric:'Внутренний замер'},metrics:{measured:'Скрытая сумма'}
+      }
+      localStorage.setItem(key,JSON.stringify(data))
+    },viewer ? 'podelu-next-demo-v1' : key)
+    await page.reload()
+    const view = page.locator('#team-metric')
+    const cards = page.locator('article')
+    await expect(cards.first()).toContainText('Метричное')
+    await expect(view).toContainText('Без истории · №2')
+    await expect(page.locator('#team-contour')).toContainText('Нет истории для сравнения')
+    await expect(page.locator('#team-studio')).toContainText('показатель ухудшился')
+    await view.getByRole('checkbox').check()
+    await view.getByText(/Демокейс ·/).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('20 минут вместо 90')
+    await dialog.getByText('К профилю').click()
+    await expect(dialog).not.toContainText(/Внутренний замер|Скрытая сумма/)
+    await page.keyboard.press('Escape')
+    for (let i=0;i<2;i++) {
+      await page.getByText('Только по задаче',{exact:true}).click()
+      await expect(cards.first()).toContainText('Контур Процессов')
+      await expect(view).toContainText('Место №2')
+      await page.getByText('С учётом истории',{exact:true}).click()
+      await expect(cards.first()).toContainText('Метричное')
+      await expect(view.getByRole('checkbox')).toBeChecked()
+      await expect(view.getByText(/Демокейс ·/)).toHaveCount(1)
+    }
+  })
+}
+
+test('A6 · отрицательный результат снижает место, отсутствие истории не штрафует',async ({page})=>{
+  await start(page)
+  await page.evaluate(key=>{
+    const data = JSON.parse(localStorage.getItem(key)!)
+    Object.assign(data.customer,{problem:'Кабинет и заявки',scope:'',notes:''})
+    localStorage.setItem(key,JSON.stringify(data))
+  },key)
+  await page.reload()
+  const studio = page.locator('#team-studio')
+  await expect(studio).toContainText('Место №2')
+  await expect(studio).toContainText('Без истории · №1')
+  await expect(page.locator('#team-contour')).toContainText('Место №1')
+  await studio.getByText(/Демокейс ·/).click()
+  await expect(page.getByRole('dialog')).toContainText('выросло с 4 до 6 минут')
+})
