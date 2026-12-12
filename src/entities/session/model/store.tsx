@@ -77,6 +77,13 @@ export type DemoState = {
   customer: Record<string, string | string[]>
   phone: {client?: string; provider?: string}
   confirmed: {client?: string; provider?: string}
+  customerAccounts?:Record<string,{
+    email?:string
+    position?:string
+    business?:Partial<Record<'company'|'industry'|'business'|'website'|'scale'|'software',string>>
+    muted?:boolean
+    prefill?:boolean
+  }>
   clients: Record<string, string>
   accounts: Record<string, Account>
   active?: string

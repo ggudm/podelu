@@ -26,7 +26,8 @@ export function signIn(state:DemoState,role:Role,phone:string) {
       state.savedCustomers[previous] = {customer:state.customer,publication:state.publication}
     }
     if (state.pendingRequest) {
-      state.customer = state.pendingRequest
+      const account = state.customerAccounts?.[phone]
+      state.customer = {...(account?.prefill === false ? {} : account?.business),...state.pendingRequest}
       delete state.pendingRequest
       delete state.publication
     } else if (previous !== phone) {

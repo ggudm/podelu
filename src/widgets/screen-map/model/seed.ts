@@ -278,6 +278,16 @@ export const screens = {
       ]
     ]
   },
+  "client-profile": {
+    "name": "Профиль заказчика", "short": "Профиль заказчика", "role": "client", "path": "заказчик/профиль",
+    "description": "Контакты представителя и данные компании для новых заявок.",
+    "elements": ["Личные данные", "Компания"], "links": [["Настройки", "client-settings"]]
+  },
+  "client-settings": {
+    "name": "Настройки заказчика", "short": "Настройки заказчика", "role": "client", "path": "заказчик/настройки",
+    "description": "Счётчик уведомлений, заполнение новых заявок и управление деморежимом.",
+    "elements": ["Уведомления", "Новые проекты", "Деморежим"], "links": [["Профиль", "client-profile"]]
+  },
   "client-dashboard": {
     "name": "Главная заказчика после входа",
     "short": "Главная после входа",
@@ -769,6 +779,8 @@ export const groups = [
       "client-notifications",
       "client-favorites",
       "client-chat",
+      "client-profile",
+      "client-settings",
       "client-dashboard"
     ]
   },

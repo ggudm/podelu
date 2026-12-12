@@ -14,6 +14,8 @@ export const productRoutes = {
   'client-chat': '/customer/chat',
   'client-favorites': '/customer/favorites',
   'client-notifications': '/customer/notifications',
+  'client-profile': '/customer/profile',
+  'client-settings': '/customer/settings',
   'client-dashboard': '/customer/dashboard',
   'provider-login': '/contractor/login',
   'provider-code': '/contractor/code',

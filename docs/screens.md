@@ -1,4 +1,4 @@
-# ПоДелу · 41 экран
+# ПоДелу · 43 экрана
 
 [Открыть карту](http://127.0.0.1:3000/viewer/home-client) · [Компоненты](http://127.0.0.1:3000/ui-kit)
 
@@ -38,6 +38,8 @@
 | Уведомления · заказчик | [Открыть](http://127.0.0.1:3000/viewer/client-notifications?demo=1&preview=1) | [/customer/notifications](http://127.0.0.1:3000/customer/notifications) |
 | Избранное · заказчик | [Открыть](http://127.0.0.1:3000/viewer/client-favorites?demo=1&preview=1) | [/customer/favorites](http://127.0.0.1:3000/customer/favorites) |
 | Сообщения · заказчик | [Открыть](http://127.0.0.1:3000/viewer/client-chat?demo=1&preview=1) | [/customer/chat](http://127.0.0.1:3000/customer/chat) |
+| Профиль заказчика | [Открыть](http://127.0.0.1:3000/viewer/client-profile?demo=1&preview=1) | [/customer/profile](http://127.0.0.1:3000/customer/profile) |
+| Настройки заказчика | [Открыть](http://127.0.0.1:3000/viewer/client-settings?demo=1&preview=1) | [/customer/settings](http://127.0.0.1:3000/customer/settings) |
 | Главная заказчика после входа | [Открыть](http://127.0.0.1:3000/viewer/client-dashboard?demo=1&preview=1) | [/customer/dashboard](http://127.0.0.1:3000/customer/dashboard) |
 
 ## Исполнитель · вход и профиль
