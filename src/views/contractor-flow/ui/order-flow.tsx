@@ -11,7 +11,7 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders, type Order } from '@/entities/order'
 import { useGetOrdersQuery } from '@/entities/order/client'
-import { invitationHistory, mayDiscuss, publicProfile, publication, useDemo } from '@/entities/session'
+import { negotiating, invitationHistory, mayDiscuss, publicProfile, publication, useDemo } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
 import { field, Form, strings } from '@/shared/ui/form'
 import { Chat, ReplyHistory } from '@/widgets/negotiation'
@@ -212,7 +212,7 @@ export function OrderFlow({screen}: {screen: string}) {
       return frame('Мои проекты', <>{Object.entries(account?.projects ?? {}).map(([id, item]) => {
         const target = find(id)
         return target && row(target, 'Открыть проект', () => go(item.kind === 'external' ? 'external'
-          : ['Оффер отправлен', 'Требуются изменения'].includes(item.status) ? 'offer' : 'work', target), item.status)
+          : negotiating.includes(item.status) ? 'offer' : 'work', target), item.status)
       })}{!Object.keys(account?.projects ?? {}).length && <Card title="Проектов пока нет" />}</>)
     case 'provider-chat':
       if (!approved) return frame('Сообщения', access)
