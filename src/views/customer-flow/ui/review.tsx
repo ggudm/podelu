@@ -90,10 +90,14 @@ export function Review() {
       <Deadline c={c} save={revise} cancel={() => setEdit(null)}/>
     </section>}
     {message && <p role="status">{message}</p>}
-    {!ready && <p>Для каждой задачи укажите проблему и желаемый результат.</p>}
-    <div className={s.buttons}>
+    <div className={s.confirmBar}>
       {!edit && <Action to="client-brief">Вернуться к вопросам</Action>}
-      <button className={s.primary} disabled={!ready || !!edit} onClick={() => {
+      {(edit || !ready) && <span id="confirm-hint" role="status">{edit === 'chat'
+        ? 'Примените изменения или закройте чат, чтобы перейти к ТЗ.'
+        : edit ? 'Сохраните изменения или отмените редактирование.'
+        : 'Для каждой задачи укажите проблему и желаемый результат.'}</span>}
+      <button className={s.primary} disabled={!ready || !!edit}
+        aria-describedby={edit || !ready ? 'confirm-hint' : undefined} onClick={() => {
         if (!c.confirmed) save({...documentFields(c), confirmed:'yes', version:String(Number(c.version || 0) + 1), approval:''})
         navigate('client-spec')
       }}>{c.confirmed ? 'Открыть ТЗ' : 'Подтвердить и сформировать ТЗ'}<ArrowRight/></button>
