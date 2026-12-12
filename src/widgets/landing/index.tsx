@@ -19,7 +19,7 @@ export function Landing({role, children}: {role: keyof typeof landing; children:
   return <>
     <header className="product-header">
       <a href="#start" className="product-brand" aria-label="ПоДелу, начало страницы">
-        <Image src="/assets/brand.png" width={106} height={35} alt="ПоДелу" />
+        <Image src="/podelu.svg" width={146} height={48} unoptimized alt="ПоДелу" />
       </a>
       <nav className="page-nav" aria-label="Навигация по странице">
         <a href="#advantages">О платформе</a><a href="#steps">Как это работает</a><a href="#faq">Вопросы</a>

@@ -4,33 +4,48 @@ import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { PanelLeft, FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from 'lucide-react'
+import s from './workspace.module.css'
 
 export function Action({ to, children, primary = false }: { to: ScreenId; children: ReactNode; primary?: boolean }) {
   const path = useScreenPath()
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
-export function Frame({ role, title, intro, children, hero }: {
+export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs }: {
   role: 'client' | 'provider'; title: string; intro?: string; children: ReactNode; hero?: boolean
+  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode
 }) {
   const path = useScreenPath()
-  return <>
-    <header className="next-app-nav">
-      <Link href={path(role === 'client' ? 'home-client' : 'home-provider')}><Image src="/assets/brand.png" width={112} height={37} alt="ПоДелу" /></Link>
-      <nav aria-label="Разделы продукта">
-        {role === 'client' ? <>
-          <Action to="client-exchange">Биржа</Action><Action to="client-dashboard">Кабинет</Action><Action to="home-provider">Исполнителям</Action>
-        </> : <>
-          <Action to="provider-market">Заказы</Action><Action to="provider-chat">Сообщения</Action><Action to="provider-projects">Проекты</Action>
-          <Action to="provider-portfolio">Портфолио</Action><Action to="provider-settings">Настройки</Action><Action to="home-client">Заказчикам</Action>
-        </>}
-      </nav>
+  const [collapsed, collapse] = useState(false)
+  const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
+    <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
+  </Link>
+  const content = <section className="next-body">
+    <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>
+    {tabs}
+    <div className="next-stack">{children}</div>
+  </section>
+  if (auth) return <div className={s.auth}>{logo}{content}</div>
+  return <div className={s.shell} data-compact={collapsed}>
+    <header className={s.bar}>
+      <button aria-expanded={!collapsed} aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
+        onClick={() => collapse(!collapsed)}><PanelLeft size={21}/></button>
+      {logo}
+      <div className={s.tools}>{toolbar}</div>
     </header>
-    <section className="next-body">
-      <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>
-      <div className="next-stack">{children}</div>
-    </section>
-  </>
+    <nav className={s.rail} aria-label="Разделы продукта">
+      {navigation ?? <>
+        <Link href={path('provider-market')}><Briefcase/>Заказы</Link>
+        <Link href={path('provider-chat')}><MessageCircle/>Сообщения</Link>
+        <Link href={path('provider-projects')}><FolderOpen/>Проекты</Link>
+        <Link href={path('provider-portfolio')}><Images/>Портфолио</Link>
+        <Link href={path('provider-settings')}><Settings/>Настройки</Link>
+        <Link href={path('home-client')}><ArrowLeftRight/>Заказчикам</Link>
+      </>}
+    </nav>
+    {content}
+  </div>
 }
 export function Card({ title, children }: { title?: string; children?: ReactNode }) {
   return <section className="customer-card">{title && <h2>{title}</h2>}{children}</section>
