@@ -115,17 +115,18 @@ export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
 }
 
 export function ReplyHistory({reply}:{reply:Reply}) {
+  const [expanded,setExpanded] = useState(false)
   const entries = reply.history
   if (!entries?.length) return null
-  return <details className={s.history}>
+  return <details className={s.history} onToggle={e => setExpanded(e.currentTarget.open)}>
     <summary>История условий · {entries.length}</summary>
-    <ol>{entries.slice().reverse().map(({at,status,fields,version},i) =>
+    {expanded && <ol>{entries.slice().reverse().map(({at,status,fields,version},i) =>
       <li key={i}>
         <strong>Статус · {status}{version && ' · ТЗ №'+version}</strong>
         {at && <small>{new Date(at).toLocaleString('ru-RU')}</small>}
-        <span>{fields.amount} ₽ · {fields.weeks} нед. · {fields.pricing}</span>
+        <span>{Number(fields.amount).toLocaleString('ru-RU')} ₽ · {fields.weeks} нед. · {fields.pricing}</span>
         {fields.letter && <span>{fields.letter}</span>}
         {fields.cases && <span>Кейсы · {fields.cases}</span>}
-      </li>)}</ol>
+      </li>)}</ol>}
   </details>
 }
