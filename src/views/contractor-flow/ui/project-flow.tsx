@@ -1,30 +1,20 @@
 // @role исполнитель
 'use client'
 
-import { Agreement } from '@/widgets/agreement'
+import { Agreement, Work } from '@/widgets/agreement'
 import { Button } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
-import { useState } from 'react'
 import { useNavigate } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import type { Order } from '@/entities/order'
-import { negotiating, revision, useDemo, type Project } from '@/entities/session'
+import { negotiating, useDemo, type Project } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
 import { field, Form, strings } from '@/shared/ui/form'
 
-const workStages: Record<string, {label: string; next: string}> = {
-  'Ожидает резервирования': {label: 'Отметить резервирование в демо', next: 'В работе'},
-  'В работе': {label: 'Передать результат на приёмку', next: 'На приёмке'},
-  'На приёмке': {label: 'Принять результат в демо', next: 'Принят'},
-  'Нужна доработка': {label: 'Повторно передать результат', next: 'На приёмке'},
-}
-
-
 export function ProjectFlow({screen, order, project}: {screen: string; order: Order; project?: Project}) {
-  const { update, updateAgreement, account } = useDemo()
+  const { update, account } = useDemo()
   const navigate = useNavigate()
-  const [stageError,setStageError] = useState('')
   const go = (id: ContractorStep) => navigate(`provider-${id}`)
   const frame = (title: string, content: React.ReactNode) => <Frame title={title} intro={order.title}>{content}</Frame>
   const change = (action: (project: Project) => void) => update(draft => {
@@ -72,39 +62,13 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
     case 'provider-work': {
       if (!project || project.kind !== 'safe' || negotiating.includes(project.status)) return frame('Безопасная сделка',
         <Action to={project?.kind === 'external' ? projectRoute : 'provider-offer'}>К условиям сделки</Action>)
-      const step = workStages[project.status]
       return frame('Безопасная сделка', <>
-        <Card title="Условия и этапы"><p role="status">{project.status}</p>
-          <p>{project.terms.amount} ₽ · {project.terms.weeks} нед.</p><p>{project.terms.acceptance}</p>
-          <ol>{project.events.map((event, i) => <li key={i}>{event}</li>)}</ol>
-          <div className={ui.actions}>
-            {stageError && <p role="alert">{stageError}</p>}
-            {step && <Button onClick={async () => {
-              setStageError('')
-              try {
-                await updateAgreement(draft => {
-                  const actor = draft.active && draft.accounts[draft.active]
-                  if (!actor || actor.identity !== account.identity || actor.verification !== 'approved') return
-                  const item = actor.projects[order.id]
-                  if (!item || item.status !== project.status || revision(item) !== revision(project)) return
-                  item.status = step.next
-                  item.events.push(step.next)
-                })
-              } catch {setStageError('Не удалось сохранить этап. Проверьте хранилище браузера.')}
-            }}>{step.label}</Button>}
-            <Action to="provider-offer">Условия и история версий</Action>
-            {project.status === 'На приёмке' && <Button variant="outline" onClick={() => change(item => {
-              item.status = 'Нужна доработка'; item.events.push('Результат возвращён на доработку.')
-            })}>Запросить доработку</Button>}
-            {project.status === 'Принят' && <>
-              {!project.events.includes('Расчёт зафиксирован в демо.') && <Button variant="outline" onClick={() => change(item => {
-                item.events.push('Расчёт зафиксирован в демо.')
-              })}>Отметить расчёт в демо</Button>}
-              <Action primary to="provider-results">К оценке результата</Action>
-            </>}
-          </div>
-        </Card>
-        <Card title="Куратор"><p>Елена помогает уточнять критерии и согласовывать изменения в демопроекте.</p><Action to="provider-chat">К переписке</Action></Card>
+        <Work team={account} id={order.id} role="contractor"/>
+        <div className={ui.actions}>
+          {project.status === 'Принят' && <Action primary to="provider-results">К оценке результата</Action>}
+          <Action to="provider-offer">Условия и история версий</Action>
+          <Action to="provider-chat">К переписке</Action>
+        </div>
       </>)
     }
     default: {
