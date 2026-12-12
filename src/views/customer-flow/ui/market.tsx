@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
+import { Chat, ReplyHistory } from '@/widgets/negotiation'
 import { chooseTeam, mayDiscuss, useDemo } from '@/entities/session'
 import e from './exchange.module.css'
 import { emptyFilters, isPublished, listing, matches, offers, winner } from '../model/market'
@@ -120,8 +121,14 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
           </>}
           <div className={s.row}>
             <button className={s.link} onClick={() => open(team)}>Профиль команды</button>
+            {active && !chosen && !outdated && reply?.status === 'Отправлен' && <button onClick={() => update(d => {
+              const target = Object.values(d.accounts).find(a => a.identity === team.id)
+              if (target && mayDiscuss(d,target,id) && target.responses[id]?.status === 'Отправлен')
+                target.responses[id].status = 'На рассмотрении'
+            })}>Взять на рассмотрение</button>}
             {active && !outdated && !chosen && fields && <button onClick={() => show(team)}>Выбрать исполнителя</button>}
           </div>
+          {reply && <ReplyHistory reply={reply}/>}
           {active && <Conversation identity={team.id}/>}
         </div>
       })}
@@ -148,7 +155,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
               else {
                 current.draftId ||= crypto.randomUUID()
                 d.publication = {
-                  id:text(current,'draftId'),version:text(c,'version'), title:(text(c,'problem') || 'Проект').slice(0,100),
+                  id:text(current,'draftId'),createdAt:new Date().toISOString(),scale:text(c,'scale'),version:text(c,'version'), title:(text(c,'problem') || 'Проект').slice(0,100),
                   industry:text(c,'industry'), problem:text(c,'problem'), summary:text(c,'scope'),
                   spec:listing(c),budget:Number(c.priceMax || c.priceMin) || undefined,
                   weeks:Number(c.weeksMax || c.weeksMin) || undefined,
@@ -166,32 +173,9 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
 }
 
 export function Conversation({identity}:{identity:string}) {
-  const {state,update} = useDemo()
+  const {state} = useDemo()
   const id = text(state.customer,'draftId')
   const team = Object.values(state.accounts).find(a => a.identity === identity)
   if (!team || !mayDiscuss(state,team,id) || !team.threads[id]) return null
-  return <div className={e.conversation}>
-    <div role="log" aria-label={'Переписка · '+team.company}>
-      {team.threads[id].map((message,i) => <p key={i}>
-        <strong>{typeof message !== 'string' && message.author === 'customer' ? 'Вы' : team.company}</strong>{' '}
-        {typeof message === 'string' ? message : message.text}
-      </p>)}
-    </div>
-    <form onSubmit={event => {
-      event.preventDefault()
-      const form = event.currentTarget
-      const content = String(new FormData(form).get('message')).trim()
-      if (!content) return
-      update(d => {
-        const target = Object.values(d.accounts).find(a => a.identity === identity)
-        if (!target || !mayDiscuss(d,target,id)) return
-        target.threads[id].push({author:'customer',text:content})
-        if (target.responses[id]?.status === 'Отправлен') target.responses[id].status = 'В обсуждении'
-      })
-      form.reset()
-    }}>
-      <textarea name="message" required maxLength={3000} aria-label={'Сообщение для '+team.company} placeholder="Напишите сообщение"/>
-      <button type="submit">Отправить сообщение</button>
-    </form>
-  </div>
+  return <Chat key={JSON.stringify([identity,id])} team={team} id={id} side="customer"/>
 }

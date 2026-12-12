@@ -41,7 +41,3 @@
   .page .tabs{gap:16px}
 }
 
-.conversation,.conversation form{display:grid;gap:10px}
-.conversation [role=log]{max-height:240px;overflow:auto;white-space:pre-wrap}
-.conversation textarea{width:100%;border-radius:12px;border:1px solid #dedce8;padding:12px;font:inherit;resize:vertical}
-.conversation form button{position:static;justify-self:start;background:#624dcc;color:white;border-radius:24px;padding:10px 16px;cursor:pointer}
