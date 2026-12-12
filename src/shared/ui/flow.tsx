@@ -4,7 +4,7 @@ import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from './icons'
 import s from './workspace.module.css'
 
@@ -13,28 +13,59 @@ export function Action({ to, children, primary = false }: { to: ScreenId; childr
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
 type Role = 'client' | 'provider'
-export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb, titleInBar }: {
-  role: Role; title: string; intro?: string; children: ReactNode; hero?: boolean
-  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode; titleInBar?: boolean
+const LastSection = createContext<RefObject<string | null> | null>(null)
+
+export function WorkspaceMotion({children}: {children: ReactNode}) {
+  const previous = useRef<string | null>(null)
+  return <LastSection.Provider value={previous}>{children}</LastSection.Provider>
+}
+
+function useRailMotion() {
+  const rail = useRef<HTMLElement>(null)
+  const previous = useContext(LastSection)
+  useLayoutEffect(() => {
+    const nav = rail.current
+    if (!nav || !previous) return
+    const active = nav.querySelector<HTMLAnchorElement>('a[aria-current="page"]')
+    const from = Array.from(nav.querySelectorAll('a')).find(link => link.href === previous.current)
+    previous.current = active?.href ?? null
+    if (!active) return
+    if (nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
+    }
+    if (!from || from === active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    active.style.setProperty('--shift-x', (from.offsetLeft - active.offsetLeft) + 'px')
+    active.style.setProperty('--shift-y', (from.offsetTop - active.offsetTop) + 'px')
+    active.style.setProperty('--scale-x', String(from.offsetWidth / active.offsetWidth))
+    active.classList.add(s.moving)
+  }, [previous])
+  return rail
+}
+
+export function Frame({ role, title, intro, children, auth, navigation, toolbar, tabs, breadcrumb }: {
+  role: Role; title: string; intro?: string; children: ReactNode
+  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
+  const rail = useRailMotion()
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
   const content = <section className="next-body">
     {breadcrumb}
-    {!titleInBar && <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>}
+    {intro && <p className="next-intro">{intro}</p>}
     {tabs}
     <div className="next-stack">{children}</div>
   </section>
-  if (auth) return <div className={s.auth}>{logo}{content}</div>
+  const header = <header className={s.bar}>
+    {logo}
+    <h1 className={s.barTitle} title={title}>{title}</h1>
+    {toolbar && <div className={s.tools}>{toolbar}</div>}
+  </header>
+  if (auth) return <div className={s.auth}>{header}{content}</div>
   return <div className={s.shell} data-workspace data-role={role}>
-    <header className={s.bar}>
-      {logo}
-      {titleInBar && <h1 className={s.barTitle}>{title}</h1>}
-      <div className={s.tools}>{toolbar}</div>
-    </header>
-    <nav className={s.rail} aria-label="Разделы продукта">
+    {header}
+    <nav ref={rail} className={s.rail} aria-label="Разделы продукта">
       {navigation ?? <>
         <Link href={path('provider-market')}><Briefcase/>Заказы</Link>
         <Link href={path('provider-chat')}><MessageCircle/>Сообщения</Link>
