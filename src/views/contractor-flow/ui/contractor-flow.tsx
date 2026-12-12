@@ -9,6 +9,7 @@ import { Action, Frame } from './cabinet'
 import { PhoneAuth } from '@/features/phone-auth'
 import { ContractorHome } from './home'
 import styles from './cabinet.module.css'
+import { ManagerReview } from './manager-review'
 import { Portfolio } from './portfolio'
 import { OrderFlow } from './order-flow'
 
@@ -36,6 +37,7 @@ function ContractorAuth({screen}: {screen: string}) {
 
 function CabinetScreen({screen}: {screen: string}) {
   const {account} = useDemo()
+  if (screen === 'provider-review') return <ManagerReview />
   if (profileScreens.includes(screen)) {
     if (!account) return <Frame title="Профиль исполнителя"><Action primary to="provider-login">Войти по телефону</Action></Frame>
     return <Portfolio key={account.identity + screen} screen={screen} account={account} />

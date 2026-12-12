@@ -1,8 +1,8 @@
 // @role исполнитель
 'use client'
 
-import { Badge, Button } from '@/shared/ui/kit'
-import { ArrowUpRight, BadgeCheck } from '@/shared/ui/icons'
+import { Button } from '@/shared/ui/kit'
+import { ArrowUpRight } from '@/shared/ui/icons'
 import ui from './cabinet.module.css'
 
 import { useNavigate } from '@/shared/routing/navigation'
@@ -10,16 +10,13 @@ import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders } from '@/entities/order'
 import { publication, publicResult, useDemo, type Account } from '@/entities/session'
-import { field, Form, str, strings, type Values } from '@/shared/ui/form'
+import { field, Form, str, strings } from '@/shared/ui/form'
 import { Action, Card, Frame } from './cabinet'
 import { Logo, LogoEditor } from './logo'
 import styles from './profile.module.css'
+import { statuses } from '../model/verification'
+import { Verification } from './verification'
 
-export const statuses: Record<string,string> = {
-  none: 'Требуется верификация', pending: 'На проверке', revision: 'Нужны уточнения', approved: 'Допущен',
-  rejected: 'Отклонён', unresolved: 'Допуск к оплачиваемым заказам пока не определён',
-}
-const legalTypes = ['Юридическое лицо', 'ИП', 'Самозанятый', 'Физлицо без специального статуса']
 const catalogs = [
   field('services', 'Услуги', {type: 'choices', options: providerCatalog.services, required: true}),
   field('solutions', 'Типы решений', {type: 'choices', options: providerCatalog.solutions, required: true}),
@@ -46,9 +43,6 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
   const published = publication(state)
   const selectedOrder = published && published.id === state.orderId ? published : providerMarketOrders.find(order => order.id === state.orderId)
   const navigate = useNavigate()
-  const [legalType, setLegalType] = useState(account.legal.type ?? '')
-  const [example, setExample] = useState(false)
-  const [editingLegal, setEditingLegal] = useState(false)
   const [saved, setSaved] = useState(false)
   const save = (change: (target: Account) => void) => update(draft => {
     if (draft.active) change(draft.accounts[draft.active])
@@ -110,79 +104,9 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
         }}>Выйти</Button>
       </>)
     case 'provider-verification': {
-      const entity = legalType === legalTypes[0]
-      const entrepreneur = legalType === legalTypes[1]
-      const requiresLegal = Boolean(legalType && legalType !== legalTypes[3])
-      const exampleValues: Values = example ? {inn: entity ? '7701234567' : '770123456789', legalName: entity ? 'ООО Пример' : account.name,
-        registrationId: entity ? '1237700123456' : '323770012345678', representative: account.name, role: 'Руководитель', selfStatus: true} : {}
-      const pending = account.verification === 'pending'
-      const approved = account.verification === 'approved'
-      const unresolved = account.verification === 'unresolved'
       const canRespond = selectedOrder && !account.projects[selectedOrder.id] &&
         (!account.responses[selectedOrder.id] || account.responses[selectedOrder.id].status === 'Отозван')
-      if (!editingLegal && (pending || approved || unresolved)) {
-        return frame('Юридические данные', <section className={ui.receipt}>
-          <div role="status">
-            <Badge tone={approved ? 'success' : pending ? 'info' : 'warning'}>{statuses[account.verification]}</Badge>
-            <h2>{pending ? 'Анкета отправлена на проверку' : approved ? 'Проверка пройдена' : 'Данные сохранены'}</h2>
-            <p>{pending ? 'Проверяем ваши реквизиты. Статус можно посмотреть в настройках.'
-              : approved ? 'Теперь вы можете отправлять отклики и обсуждать проекты с заказчиками.'
-              : 'Для откликов на оплачиваемые заказы выберите другой юридический статус и подтвердите реквизиты.'}</p>
-          </div>
-          {canRespond && <div className={ui.orderNote}>
-            <strong>{selectedOrder.title}</strong>
-            <p>{approved ? 'Осталось указать стоимость и срок выполнения.' : 'Отклик ещё не отправлен. После проверки вы сможете указать стоимость и срок.'}</p>
-          </div>}
-          <div className={ui.actions}>
-            {approved && canRespond && <Action primary to="provider-response">Перейти к отклику</Action>}
-            <Action primary={!approved || !canRespond} to="provider-market">К заказам</Action>
-            {!pending && <Button variant="outline" onClick={() => setEditingLegal(true)}>Изменить данные</Button>}
-          </div>
-          {pending && <details className={ui.demo}>
-            <summary>Деморежим · результат проверки</summary>
-            <p>В демоверсии можно выбрать результат, чтобы продолжить без ожидания.</p>
-            <div className={ui.actions}>
-              <Button onClick={() => save(target => { target.verification = 'approved' })}>
-                <BadgeCheck size={18}/>Проверка пройдена
-              </Button>
-              <Button variant="outline" onClick={() => save(target => { target.verification = 'revision' })}>Нужны уточнения</Button>
-              <Button variant="outline" onClick={() => save(target => { target.verification = 'rejected' })}>Отказ</Button>
-            </div>
-          </details>}
-        </section>)
-      }
-      return frame('Юридические данные', <>
-        <div className={ui.legalIntro}>
-          <h2>{account.verification === 'revision' ? 'Уточните реквизиты' : 'Подтвердите данные для откликов'}</h2>
-          {account.verification === 'revision' ? <p>Проверьте реквизиты и полномочия представителя, затем отправьте анкету повторно.</p>
-            : account.verification === 'rejected' ? <p>Анкету отклонили. Уточните полномочия представителя и отправьте данные повторно.</p>
-            : <p>Выберите, от чьего имени будете работать. Реквизиты нужны для проверки и не видны в публичном профиле.</p>}
-          {canRespond && <p>После проверки вы сможете откликнуться на заказ «{selectedOrder.title}».</p>}
-          {editingLegal && <Button variant="outline" onClick={() => setEditingLegal(false)}>Отменить изменения</Button>}
-        </div>
-        <Card><label className="field"><span id="legal-type-label">Юридический статус</span>
-          <select aria-labelledby="legal-type-label" value={legalType} onChange={e => { setLegalType(e.target.value); setExample(false) }}>
-          <option value="">Выберите вариант</option>{legalTypes.map(type => <option key={type}>{type}</option>)}
-        </select></label></Card>
-        {legalType && <Form key={legalType} fields={[
-          ...(requiresLegal ? [
-            field('inn', 'ИНН', {required: true, pattern: entity ? /^\d{10}$/ : /^\d{12}$/}),
-            field('legalName', entity ? 'Юридическое наименование' : 'ФИО', {required: true}),
-            ...(entity || entrepreneur ? [field('registrationId', entity ? 'ОГРН' : 'ОГРНИП',
-              {required: true, pattern: entity ? /^\d{13}$/ : /^\d{15}$/})] : [field('selfStatus', 'Подтверждаю статус самозанятого', {type: 'check', required: true})]),
-            ...(entity ? [field('representative', 'ФИО представителя', {required: true}), field('role', 'Должность', {required: true})] : []),
-          ] : []), field('comment', 'Комментарий менеджеру', {type: 'textarea'}),
-        ]} defaults={{...(account.legal.type === legalType ? account.legal : {}), selfStatus: account.legal.selfStatus === 'yes', ...exampleValues}}
-          label={requiresLegal ? 'Отправить на проверку' : 'Сохранить данные'} submit={v => {
-            save(target => {
-              target.verification = requiresLegal ? 'pending' : 'unresolved'
-              target.legal = {...strings(v), type: legalType, selfStatus: v.selfStatus ? 'yes' : ''}
-            })
-            setEditingLegal(false)
-          }}>
-          {requiresLegal && <Button type="button" variant="outline" onClick={() => setExample(true)}>Подставить пример по ИНН</Button>}
-        </Form>}
-      </>)
+      return <Verification key={account.verification} account={account} order={canRespond ? selectedOrder.title : undefined}/>
     }
     case 'provider-case': {
       const existing = account.cases.find(item => item.id === state.editCase)

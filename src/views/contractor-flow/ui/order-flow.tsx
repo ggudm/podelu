@@ -125,7 +125,9 @@ export function OrderFlow({screen}: {screen: string}) {
     if (account.projects[item.id] || (sent && sent.status !== 'Отозван')) return null
     return <Button onClick={() => go(!account.company ? 'profile' : approved ? 'response' : 'verification', item)}>{account.verification === 'pending' ? 'Статус проверки' : 'Откликнуться'}</Button>
   }
-  const access = account?.verification === 'pending'
+  const access = account?.verification === 'suspended'
+    ? <Card title="Допуск приостановлен"><Action to="provider-verification">Посмотреть причину</Action></Card>
+    : account?.verification === 'pending'
     ? <Card title="Анкета на проверке">
       <p>После проверки реквизитов вы сможете отправлять отклики и обсуждать заказы.</p>
       <Action to="provider-verification">Посмотреть статус</Action>
