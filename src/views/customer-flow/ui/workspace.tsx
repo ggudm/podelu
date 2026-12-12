@@ -45,7 +45,7 @@ export function Workspace({screen,title,intro,children}: {
   const projectPage = tabs.some(([id]) => id === screen) && !!project
   const heading = projectPage && screen !== 'client-spec' ? (text(c,'problem') || text(c,'goal') || title) : title
   const trail = projectPage && <div className={s.trail}>
-    <Link href={path('client-dashboard')}>Мои проекты</Link><span>/</span>Проект №1
+    <Link href={path('client-dashboard')}>Мои проекты</Link><span>/</span>{tabs.find(([id]) => id === screen)?.[1]}
   </div>
   const tabsBar = projectPage && <nav className={s.tabs} aria-label="Разделы проекта">
     {tabs.map(([id,label]) => <Link href={path(id)} key={id} aria-current={id === screen ? 'page' : undefined}>{label}</Link>)}

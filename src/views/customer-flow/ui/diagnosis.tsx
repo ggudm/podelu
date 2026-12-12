@@ -138,7 +138,8 @@ export function Brief() {
   return <div className={s.layout}>
     <form className={s.panel} noValidate method="post" onSubmit={handleSubmit(answers => {
       const context = ['problem', 'fileName', 'website', 'business', 'profileIndustry'].filter(field => value(field))
-      save({...results(value('problem'), answers), contextSources: context,
+      const resetChats = Object.fromEntries(Object.keys(customer).filter(id => id.startsWith('chat:')).map(id => [id, []]))
+      save({...resetChats, ...results(value('problem'), answers), contextSources: context,
         confirmed:'', approval:'', causes:[], targets:[], reasons:[], aiNeeds:[], picked:[],
         industrySource: answers.industry === value('profileIndustry') ? 'Профиль' : 'Анкета'})
       try { if (key) sessionStorage.setItem(key, answers.industry) } catch { /* Optional in demo. */ }
