@@ -1,7 +1,8 @@
 // @role исполнитель
 'use client'
 
-import { Button, Tag, Badge } from '@/shared/ui/kit'
+import { ChevronDown, Search } from 'lucide-react'
+import { Button, Badge } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
 import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
@@ -14,6 +15,37 @@ import { useDemo, type Account } from '@/entities/session'
 import { Action, Card, Frame } from './cabinet'
 import { field, Form, strings, str } from '@/shared/ui/form'
 import { ProjectFlow } from './project-flow'
+
+type Filters = Record<string, string>
+
+function MarketFilters({values, change}: {values: Filters; change: (next: Filters) => void}) {
+  const bind = (name: string) => ({
+    name, value: values[name] ?? '',
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      change({...values, [name]: event.target.value}),
+  })
+  const select = (name: string, label: string, options: readonly string[], all: string) =>
+    <label>{label}<select {...bind(name)}>
+      <option value="">{all}</option>
+      {options.map(option => <option key={option}>{option}</option>)}
+    </select></label>
+  const count = ['solution', 'service', 'budget', 'weeks'].filter(key => values[key]).length
+  return <form className={ui.filters} aria-label="Фильтры заказов" onSubmit={event => event.preventDefault()}>
+    <label className={ui.search}><Search size={20} aria-hidden />
+      <input type="search" aria-label="Поиск по заказам" placeholder="Поиск по заказам" {...bind('query')} />
+    </label>
+    {select('industry', 'Отрасль', providerCatalog.industries, 'Все отрасли')}
+    {select('technology', 'Технология', providerCatalog.technologies, 'Все технологии')}
+    <details>
+      <summary>Ещё фильтры{count > 0 && ' · ' + count}<ChevronDown size={18}/></summary>
+      {select('solution', 'Тип решения', providerCatalog.solutions, 'Все решения')}
+      {select('service', 'Услуга', providerCatalog.services, 'Все услуги')}
+      <label>Бюджет до, ₽<input type="number" min="1" placeholder="Без ограничений" {...bind('budget')} /></label>
+      <label>Срок до, недель<input type="number" min="1" placeholder="Без ограничений" {...bind('weeks')} /></label>
+    </details>
+    {Object.values(values).some(Boolean) && <Button variant="ghost" size="sm" onClick={() => change({})}>Сбросить фильтры</Button>}
+  </form>
+}
 
 export function OrderFlow({screen}: {screen: string}) {
   const {state, account, update} = useDemo()
@@ -52,7 +84,7 @@ export function OrderFlow({screen}: {screen: string}) {
     })
     go('chat')
   }
-  const tabs = <nav className={ui.actions} aria-label="Источники заказов">
+  const tabs = <nav className={ui.tabs} aria-label="Источники заказов">
     <Action to="provider-market">Открытая биржа</Action><Action to="provider-invites">Предложения сотрудничества{invites.filter(item => item.status === 'Новое').length ? ' · ' + invites.filter(item => item.status === 'Новое').length : ''}</Action>
     <Action to="provider-replies">Мои отклики</Action>
   </nav>
@@ -68,46 +100,38 @@ export function OrderFlow({screen}: {screen: string}) {
   const row = (item: Order, label: string, action: () => void, status?: string, extra?: React.ReactNode) =>
     <Card key={item.id}>
       <div className={ui.tags}>
-        <Tag>{item.industry}</Tag>
-        {item.solution && <Tag>{item.solution}</Tag>}
-        {item.technology && <Tag>{item.technology}</Tag>}
+        {[item.industry, item.solution, item.technology].filter(Boolean).join(' · ')}
         {status && <Badge tone="info">{status}</Badge>}
       </div>
       <h2>{item.title}</h2>
       <p>{item.problem}</p>
+      <div className={ui.orderFooter}>
       <div className={ui.conditions}>
         <strong>{item.budget == null ? 'Бюджет обсуждается' : item.budget.toLocaleString('ru-RU') + ' ₽'}</strong>
         {item.weeks && <span>{item.weeks} нед.</span>}
       </div>
       <div className={ui.actions}>
         {screen === 'provider-market' && respond(item)}
-        <Button variant={screen === 'provider-market' ? 'outline' : 'primary'} onClick={action}>{label}</Button>{extra}
+        <Button variant={screen === 'provider-market' ? 'ghost' : 'primary'} onClick={action}>{label}</Button>{extra}
+      </div>
       </div>
     </Card>
   switch (screen) {
     case 'provider-market': {
       const matches = available.filter(item => {
-        const q = filters.query?.toLowerCase()
+        const q = filters.query?.trim().toLowerCase()
         return (!q || [item.title, item.problem, item.technology].join(' ').toLowerCase().includes(q))
           && (['industry', 'solution', 'service', 'technology'] as const).every(key => !filters[key] || filters[key] === item[key])
           && (!filters.budget || (item.budget ?? Infinity) <= Number(filters.budget))
           && (!filters.weeks || (item.weeks ?? Infinity) <= Number(filters.weeks))
       })
       return frame('Биржа заказов', <>{tabs}
+        <div className={ui.market}>
+        <MarketFilters values={filters} change={setFilters} />
+        <div className={ui.stack} role="region" aria-label="Список заказов" tabIndex={0} key={'results-' + JSON.stringify(filters)}>
         {account && !account.company && <Card title="Профиль ещё не заполнен">
           <Action to="provider-profile">Продолжить заполнение профиля</Action>
         </Card>}
-        <div className={ui.market}>
-        <Form key={JSON.stringify(filters)} fields={[
-          field('query', 'Поиск по заказам'), field('industry', 'Отрасль', {type: 'select', options: providerCatalog.industries}),
-          field('solution', 'Тип решения', {type: 'select', options: providerCatalog.solutions}),
-          field('service', 'Услуга', {type: 'select', options: providerCatalog.services}),
-          field('technology', 'Технология', {type: 'select', options: providerCatalog.technologies}),
-          field('budget', 'Бюджет до, ₽', {type: 'number'}), field('weeks', 'Срок до, недель', {type: 'number'}),
-        ]} defaults={filters} label="Найти" submit={v => setFilters(strings(v))}>
-          <Button type="button" variant="outline" onClick={() => setFilters({})}>Сбросить фильтры</Button>
-        </Form>
-        <div className={ui.stack}>
         {isFetching && <p role="status">Обновляем заказы…</p>}
         {isError && <Card><p>Обновление не удалось. Показаны исходные демозаказы.</p><Button variant="outline" onClick={refetch}>Повторить</Button></Card>}
         {matches.length ? matches.map(item => row(item, 'Смотреть заказ', () => go('order', item))) : <Card title="Заказы не найдены" />}

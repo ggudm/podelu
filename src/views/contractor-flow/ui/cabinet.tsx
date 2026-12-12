@@ -25,7 +25,8 @@ export function Frame({title, intro, children}: {title: string; intro?: string; 
     <Link key={id} href={path(id)} aria-current={current === path(id) ? 'page' : undefined}>
       <Icon />{label}
     </Link>)
-  return <Workspace role="provider" title={title} intro={intro} navigation={navigation}>
+  return <Workspace role="provider" title={title} intro={intro} navigation={navigation}
+    titleInBar={current === path('provider-market')}>
     <div className={s.stack}>{children}</div>
   </Workspace>
 }

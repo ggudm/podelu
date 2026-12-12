@@ -26,29 +26,31 @@ export function MenuProvider({children}: {children: ReactNode}) {
   return <MenuContext.Provider value={{compact, toggle}}>{children}</MenuContext.Provider>
 }
 
-export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb }: {
+export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb, titleInBar }: {
   role: Role; title: string; intro?: string; children: ReactNode; hero?: boolean
-  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
+  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode; titleInBar?: boolean
 }) {
   const path = useScreenPath()
   const menu = useContext(MenuContext)
   if (!menu) throw new Error('Frame requires MenuProvider')
-  const collapsed = menu.compact[role]
+  const collapsed = role === 'client' && menu.compact[role]
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
   const content = <section className="next-body">
     {breadcrumb}
-    <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>
+    {!titleInBar && <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>}
     {tabs}
     <div className="next-stack">{children}</div>
   </section>
   if (auth) return <div className={s.auth}>{logo}{content}</div>
-  return <div className={s.shell} data-compact={collapsed}>
+  const toggleLabel = collapsed ? 'Развернуть меню' : 'Свернуть меню'
+  return <div className={s.shell} data-compact={collapsed} data-role={role}>
     <header className={s.bar}>
-      <button aria-expanded={!collapsed} aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
-        onClick={() => menu.toggle(role)}><PanelLeft size={21}/></button>
+      {role === 'client' && <button aria-expanded={!collapsed} aria-label={toggleLabel} title={toggleLabel}
+        onClick={() => menu.toggle(role)}><PanelLeft size={21}/></button>}
       {logo}
+      {titleInBar && <h1 className={s.barTitle}>{title}</h1>}
       <div className={s.tools}>{toolbar}</div>
     </header>
     <nav className={s.rail} aria-label="Разделы продукта">
