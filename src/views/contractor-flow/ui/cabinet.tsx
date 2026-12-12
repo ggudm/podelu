@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { ArrowLeftRight, Briefcase, FolderOpen, Images, MessageCircle, Settings, CircleUserRound } from '@/shared/ui/icons'
 import { Frame as Workspace } from '@/shared/ui/flow'
 import type { ReactNode } from 'react'
+import { useDemo } from '@/entities/session'
 import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import { Card as Surface } from '@/shared/ui/kit'
@@ -21,7 +22,10 @@ const sections = [
 export function Frame({title, intro, children}: {title: string; intro?: string; children: ReactNode}) {
   const path = useScreenPath()
   const current = usePathname()
+  const {state} = useDemo()
   const navigation = sections.map(([id, label, Icon]) =>
+    id === 'home-client' && state.showcaseProjects
+      ? <a key={id} href={path('client-dashboard')+'?demo=1'}><Icon/>Демо заказчика</a> :
     <Link key={id} href={path(id)} aria-current={current === path(id) ? 'page' : undefined}>
       <Icon />{label}
     </Link>)

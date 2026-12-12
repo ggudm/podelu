@@ -5,7 +5,7 @@ import { Button } from '@/shared/ui/kit'
 import { ArrowUpRight } from '@/shared/ui/icons'
 import ui from './cabinet.module.css'
 
-import { useNavigate } from '@/shared/routing/navigation'
+import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders } from '@/entities/order'
@@ -45,6 +45,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
   const published = publication(state)
   const selectedOrder = published && published.id === state.orderId ? published : providerMarketOrders.find(order => order.id === state.orderId)
   const navigate = useNavigate()
+  const path = useScreenPath()
   const [saved, setSaved] = useState(false)
   const save = (change: (target: Account) => void) => update(draft => {
     if (draft.active) change(draft.accounts[draft.active])
@@ -57,6 +58,8 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
         <Card title={statuses[account.verification]}>
           <p>Формат команды видят заказчики. Юридический статус и реквизиты указываются отдельно в настройках.</p>
           <div className={ui.actions}>
+            {path('provider-portfolio').startsWith('/contractor/') && !state.showcaseProjects &&
+              <a className={ui.mainLink} href={path('provider-portfolio')+'?demo=1'}>Открыть демо · 16 кейсов</a>}
             <Action to="provider-settings">Настройки проверки</Action>
             <Action to="provider-portfolio">Профиль и портфолио</Action>
           </div>
@@ -100,10 +103,11 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             }} />
           {saved && <p role="status">Настройки сохранены</p>}
         </div>
+        {state.showcaseProjects ? <a className={ui.link} href={path('provider-profile')+'?demo=0'}>Выйти из деморежима</a> :
         <Button variant="outline" onClick={() => {
           update(draft => { delete draft.active; delete draft.orderId; delete draft.editCase })
           go('login')
-        }}>Выйти</Button>
+        }}>Выйти</Button>}
       </>)
     case 'provider-verification': {
       const canRespond = selectedOrder && !account.projects[selectedOrder.id] &&
