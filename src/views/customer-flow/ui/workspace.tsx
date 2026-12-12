@@ -56,7 +56,7 @@ export function Workspace({screen,title,intro,children}: {
     <button onClick={() => show('Настройки')}><Settings/>Настройки</button>
   </>
   const toolbar = <>
-    <Link aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{c.muted !== 'yes' && unread.length > 0 && <b>{unread.length}</b>}</Link>
+    <Link className={s.bell} aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{c.muted !== 'yes' && unread.length > 0 && <b>{unread.length}</b>}</Link>
     <button aria-label="Профиль" onClick={() => show('Профиль')}><CircleUserRound size={24}/></button>
   </>
   const content = screen === 'client-chat' ? <Inbox side="customer"/> :

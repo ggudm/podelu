@@ -29,3 +29,6 @@
 .saved footer {margin-top:auto;justify-content:space-between;padding-top:12px}
 .saved a {color:#5442bd;font-weight:550}
 .saved button {cursor:pointer;background:none;border:0;color:#5e5c69;font:inherit;font-size:14px}
+
+.bell {position:relative;text-decoration:none}
+.bell b {position:absolute;top:0;right:-4px;padding:2px 5px;border-radius:16px;background:#624dcc;color:white;font-size:11px;line-height:1.25;font-weight:600}

@@ -95,7 +95,7 @@ export function send(state: DemoState, ids: string[]) {
     const team = available.find(team => team.id === recipient)
     if (!team) { failed.push(recipient); continue }
     const invite: Invitation = {
-      id, recipient, createdAt:new Date().toISOString(), scale:text(c,'scale'), version:text(c,'version') || '1', status:'Новое', title:(text(c,'problem') || 'Новый проект').slice(0,100),
+      id, recipient, customerName:text(c,'company'), createdAt:new Date().toISOString(), scale:text(c,'scale'), version:text(c,'version') || '1', status:'Новое', title:(text(c,'problem') || 'Новый проект').slice(0,100),
       industry:text(c,'industry'), problem:text(c,'problem'), summary:text(c,'scope'), notes:text(c,'notes'),letter,
       spec:snapshot(c) + '\n\nЖелаемые условия\nБюджет — ' + price + '\nСрок — ' + time,
       budget:Number(c.priceMax || c.priceMin) || undefined,
