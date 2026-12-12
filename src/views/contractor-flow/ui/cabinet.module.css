@@ -175,8 +175,8 @@
 .demo summary{cursor:pointer}
 .demo p{margin:14px 0}
 
-.cabinet nav[aria-label] a:has(.unread) {white-space:nowrap;gap:8px;padding-inline:12px;font-size:16px}
-.unread {flex:none;white-space:nowrap;font-size:12px;font-weight:600;background:#624dcc;color:white;border-radius:18px;padding:3px 6px;margin-left:auto}
+.bell {position:relative;text-decoration:none}
+.bell b {position:absolute;top:0;right:-4px;padding:2px 5px;border-radius:16px;background:#624dcc;color:white;font-size:11px;line-height:1.25;font-weight:600}
 .tags .bookmark {display:grid;place-items:center;margin-left:auto;width:36px;height:36px;border:none;border-radius:50%;background:#f4f3f9;cursor:pointer;color:#625e75}
 .tags .bookmark:hover,.tags .bookmark[aria-pressed=true] {background:#ede9ff;color:#604acb}
 .tags .bookmark[aria-pressed=true] svg {fill:currentColor}
