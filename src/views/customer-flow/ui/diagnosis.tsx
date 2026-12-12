@@ -50,7 +50,7 @@ export function CompanyContext() {
       ]} defaults={customer} label="Отправить заявку" submit={values => {
         let known = value('industry')
         try { if (!known && key) known = sessionStorage.getItem(key) || '' } catch { /* Optional in demo. */ }
-        save({...strings(values), profileIndustry: known})
+        save({...strings(values), profileIndustry: known, approval:'', confirmed:''})
         navigate('client-done')
       }} />
       <p>Если сайта нет или он недоступен, оставьте поле пустым. В демоверсии мы не открываем ссылки и не читаем содержимое файлов.</p>
@@ -139,6 +139,7 @@ export function Brief() {
     <form className={s.panel} noValidate method="post" onSubmit={handleSubmit(answers => {
       const context = ['problem', 'fileName', 'website', 'business', 'profileIndustry'].filter(field => value(field))
       save({...results(value('problem'), answers), contextSources: context,
+        confirmed:'', approval:'', causes:[], targets:[], reasons:[], aiNeeds:[], picked:[],
         industrySource: answers.industry === value('profileIndustry') ? 'Профиль' : 'Анкета'})
       try { if (key) sessionStorage.setItem(key, answers.industry) } catch { /* Optional in demo. */ }
       draft.clear()

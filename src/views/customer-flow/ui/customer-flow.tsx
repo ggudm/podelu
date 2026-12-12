@@ -1,18 +1,18 @@
 // @role заказчик
 'use client'
 
-import { useState } from 'react'
 import { useNavigate } from '@/shared/routing/navigation'
 import type { CustomerStep } from '@/shared/routing/routes'
 import { useDemo } from '@/entities/session'
 import { providerDemoAccounts } from '@/entities/account'
-import { field, Form, str, strings } from '@/shared/ui/form'
+import { field, Form } from '@/shared/ui/form'
 import { Action, Card, Frame } from '@/shared/ui/flow'
 import { PhoneAuth } from '@/features/phone-auth'
 import { Landing } from '@/widgets/landing'
 
 import { Analysis, Brief, CompanyContext } from './diagnosis'
-import { recommend } from '../model/diagnosis'
+import { approved, snapshot } from '../model/specification'
+import { Review, Specification } from './review'
 import { ViewerRequest } from '@/features/request'
 
 const contractors = [
@@ -20,25 +20,16 @@ const contractors = [
   {id: 'metric', name: providerDemoAccounts['79000000002'].company, words: /отч[её]т|данн|аналит|дашборд/gi, reason: 'Объединяет источники данных и автоматизирует отчётность.'},
   {id: 'studio', name: providerDemoAccounts['79000000003'].company, words: /портал|сайт|кабинет|поставщик/gi, reason: 'Проектирует порталы и личные кабинеты.'},
 ]
-const specification = [
-  field('goal', 'Цель проекта', {type: 'textarea', required: true}),
-  field('scope', 'Объём работ', {type: 'textarea', required: true}),
-  field('acceptance', 'Критерии приёмки', {type: 'textarea', required: true}),
-]
 export function CustomerFlow({screen}: {screen: string}) {
   const {state, update} = useDemo()
   const navigate = useNavigate()
-  const [pair, setPair] = useState(0)
   const c = state.customer
   const value = (key: string) => typeof c[key] === 'string' ? c[key] : ''
-  const draftKey = (step: string) => value('draftId') && value('draftId') + ':' + step
   const save = (values: typeof c) => update(draft => { Object.assign(draft.customer, values) })
   const go = (id: CustomerStep) => navigate(`client-${id}`)
   if (screen === 'client-login') return <PhoneAuth role="client" stage="phone" />
   if (screen === 'client-code') return <PhoneAuth role="client" stage="code" />
   if (screen === 'client-name') return <PhoneAuth role="client" stage="register" />
-  const problems = Array.isArray(c.problems) ? c.problems : [value('problem') || 'Опишите задачу бизнеса']
-  const solutions = Array.isArray(c.solutions) ? c.solutions : problems.map(recommend)
   const frame = (title: string, children: React.ReactNode, intro?: string) => <Frame role="client" title={title} intro={intro}>{children}</Frame>
   switch (screen) {
     case 'home-client':
@@ -52,54 +43,14 @@ export function CustomerFlow({screen}: {screen: string}) {
     case 'client-brief':
       return frame('Вопросы о бизнесе', <Brief key={value('draftId')} />, 'Ответы помогут уточнить задачу и подобрать решение.')
     case 'client-review':
-      return frame('Профиль бизнеса и решения', <>
-        <Card title="Профиль бизнеса">
-          <Form draftKey={draftKey('profile')} fields={[field('business', 'Описание бизнеса', {type: 'textarea'}), field('industry', 'Отрасль'),
-            field('expected', 'Желаемый результат', {type: 'textarea'})]} defaults={c} label="Сохранить профиль" submit={v => save(strings(v))} />
-        </Card>
-        <Card title="Проблема и решение">
-          {problems.length > 1 && <div className="next-actions">{problems.map((_, i) =>
-            <button type="button" className="secondary" aria-pressed={i === pair} key={i} onClick={() => setPair(i)}>Проблема {i + 1}</button>)}</div>}
-          <Form draftKey={draftKey('solution' + pair)} key={pair} fields={[field('problem', 'Проблема', {type: 'textarea', required: true}),
-            field('solution', 'Решение', {type: 'textarea', required: true})]} defaults={{problem: problems[pair], solution: solutions[pair]}}
-            label="Сохранить решение" submit={v => {
-              const nextProblems = [...problems]; const nextSolutions = [...solutions]
-              nextProblems[pair] = str(v, 'problem'); nextSolutions[pair] = str(v, 'solution')
-              save({problems: nextProblems, solutions: nextSolutions})
-            }} />
-        </Card>
-        <button type="button" className="primary" onClick={() => {
-          save({goal: value('expected') || problems.join('\n'), scope: solutions.join('\n'), acceptance: 'Проверить согласованные сценарии на пилоте и зафиксировать результат.'})
-          go('spec')
-        }}>Утвердить и сформировать ТЗ</button>
-      </>)
+      return frame('Профиль бизнеса и решения', <Review key={value('draftId')}/>, 'Сверьте данные перед формированием ТЗ. Рекомендации и оценка рассчитаны по демоправилам.')
     case 'client-spec':
-      return frame('Техническое задание', <>
-        <Form draftKey={draftKey('spec')} fields={[...specification, field('notes', 'Примечания', {type: 'textarea'}),
-          field('priceMin', 'Бюджет от, ₽', {type: 'number'}), field('priceMax', 'Бюджет до, ₽', {type: 'number'}),
-          field('weeksMin', 'Срок от, недель', {type: 'number'}), field('weeksMax', 'Срок до, недель', {type: 'number'}),
-          field('message', 'Что уточнить в ТЗ?', {type: 'textarea'})]}
-          defaults={{...c, message: ''}} label="Подобрать подрядчиков" submit={(v, intent) => {
-            for (const [min, max] of [['priceMin', 'priceMax'], ['weeksMin', 'weeksMax']]) {
-              if (v[min] && v[max] && Number(v[min]) > Number(v[max])) return {fields: {[max]: 'Верхняя граница должна быть не меньше нижней'}}
-            }
-            const {message, ...draft} = strings(v)
-            if (intent === 'chat') {
-              if (!message) return {fields: {message: 'Напишите, что нужно уточнить'}}
-              save({...draft, scope: draft.scope + '\n\nУточнение: ' + message,
-                messages: [...(Array.isArray(c.messages) ? c.messages : []), message]})
-              return
-            }
-            save(draft)
-            go('match')
-          }}><button className="secondary" type="submit" value="chat">Добавить уточнение</button></Form>
-        <Card title="Пожелания к условиям"><p>Ориентир для демопроекта — 350–780 тыс. ₽ и 6–12 недель. Бюджет и сроки обсуждаются с исполнителем.</p></Card>
-        {Array.isArray(c.messages) && c.messages.length > 0 && <Card title="История уточнений">
-          <ul>{c.messages.map((message, index) => <li key={index}>{message}</li>)}</ul>
-        </Card>}
-      </>)
+      return frame('Техническое задание', <Specification/>, 'Чтобы изменить требования, вернитесь к диагностике. Примечания хранятся отдельно.')
     case 'client-match':
     case 'client-exchange': {
+      if (!approved(c)) return frame('Подбор подрядчиков', <Card title="Сначала утвердите актуальную версию ТЗ">
+        <Action primary to={c.confirmed ? 'client-spec' : 'client-review'}>{c.confirmed ? 'Проверить ТЗ' : 'К диагностике'}</Action>
+      </Card>)
       const exchange = screen === 'client-exchange'
       const query = [value('problem'), value('scope'), value('notes')].join(' ')
       const ranked = contractors.filter(company => Object.values(state.accounts).some(account =>
@@ -123,7 +74,7 @@ export function CustomerFlow({screen}: {screen: string}) {
               for (const company of recipients) if (!draft.invites.some(item => item.id === id && item.recipient === company.id)) {
                 draft.invites.push({id, recipient: company.id, status: 'Новое', title: (value('problem') || 'Новый проект').slice(0, 100),
                   problem: value('problem'), industry: value('industry'), summary: value('scope'),
-                  spec: specification.map(section => value(section.name)).join('\n\n'), notes: value('notes'),
+                  spec: snapshot(c), notes: value('notes'),
                   budget: Number(value('priceMax') || value('priceMin')) || undefined,
                   weeks: Number(value('weeksMax') || value('weeksMin')) || undefined})
               }
