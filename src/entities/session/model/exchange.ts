@@ -21,7 +21,7 @@ export function chooseTeam(state:DemoState, identity:string) {
   const team = Object.values(state.accounts).find(a => a.identity === identity)
   if (!team || typeof id !== 'string' || state.selections?.[id] || !mayDiscuss(state,team,id)) return
   const version = team.orders?.[id]?.version
-  if (version && version !== c.version) return
+  if (version && version !== (c.version || '1')) return
   const reply = team.responses[id]
   if (!reply || !['Отправлен','В обсуждении','На рассмотрении'].includes(reply.status) ||
       !reply.fields.amount || !reply.fields.weeks) return

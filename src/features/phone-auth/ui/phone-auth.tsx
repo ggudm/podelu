@@ -46,9 +46,8 @@ export function PhoneAuth({role, stage}: {role: 'client' | 'provider'; stage: 'p
       {login}
     </Frame>
     const {phone,expiresAt,retryAt,code} = challenge
-    const current = now
-    const wait = Math.max(0,Math.ceil((retryAt-current)/1000))
-    const expired = current >= expiresAt
+    const wait = Math.max(0,Math.ceil((retryAt-now)/1000))
+    const expired = now >= expiresAt
     return <Frame auth role={role} title="Подтвердите телефон" intro={'Номер +' + phone + '. SMS в деморежиме не отправляется.'}>
       <div className={s.status}>
         <strong role="status">{expired ? 'Срок действия кода истёк' : 'Демокод ' + code + ' · действует 3 минуты'}</strong>
