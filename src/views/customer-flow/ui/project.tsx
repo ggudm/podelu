@@ -45,7 +45,7 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
       {entry.demo && <p>Пример кейса и результата для демонстрации.</p>}
       <button onClick={() => setIndex(undefined)}>К профилю</button>
     </> : <>
-      <p>{team.about}</p>{team.details && <p>{team.details}</p>}<p>{team.skills.join(' · ')}</p>
+      <p>{team.about}</p><p>{team.level}</p>{team.details && <p>{team.details}</p>}<p>{team.skills.join(' · ')}</p>
       <h3>Подтверждённые кейсы</h3>
       {team.entries.length ? team.entries.map((item,i) =>
         <button key={i} onClick={() => setIndex(i)}>{item.title}<ArrowRight size={16}/></button>) : <p>Пока нет открытых кейсов.</p>}
@@ -108,8 +108,8 @@ function TeamCard({team, checked, toggle, open}: {
       {team.featured.outcome && <p>{team.featured.outcome}</p>}
     </div>}
     <div className={s.stats}>
-      <span>Профессиональный опыт<b>Подтверждено кейсов · {team.entries.length}</b></span>
-      <span>Надёжность по сделкам<b>{result ? result.delivery : 'Пока нет данных'}</b></span>
+      <span>Профессиональный опыт<b>Подтверждено кейсов · {team.entries.filter(entry => !entry.demo).length}</b></span>
+      <span>Надёжность по сделкам<b>{team.useExamples && result ? result.delivery : team.level}</b></span>
     </div>
     <button onClick={() => open({team,result})}>Открыть профиль</button>
   </article>
@@ -164,7 +164,7 @@ export function CustomerProject({screen}: {screen: string}) {
   const directory = <Catalog teams={teams}>{team =>
     <article key={team.id} className={s.team}>
       <div className={s.row}><h3>{team.name}</h3><button onClick={() => open({team})}>Открыть профиль</button></div>
-      <p>{team.about}</p>
+      <p>{team.about}</p><p>{team.level}</p>
       <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     </article>}
   </Catalog>

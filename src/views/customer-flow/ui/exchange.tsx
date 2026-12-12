@@ -84,6 +84,7 @@ export function Exchange({teams,delivery,open}:{
           </button>
         </div>
         <h2>{team.name}</h2>
+        <small>{team.level}</small>
         <p>{team.about || team.skills.join(' · ')}</p>
         <div className={e.actions}>
           <div>{quote ? <><strong>{quote.price.toLocaleString('ru-RU')} ₽</strong> {quote.weeks} нед.</> : 'По договорённости'}</div>

@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
-import { Agreement, Work } from '@/widgets/agreement'
+import { Agreement, Work, Results } from '@/widgets/agreement'
 import { Chat, ReplyHistory } from '@/widgets/negotiation'
 import { negotiating, chooseTeam, mayDiscuss, useDemo } from '@/entities/session'
 import e from './exchange.module.css'
@@ -106,6 +106,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
     {selected && order && selected.verification === 'approved' && state.selections?.[id] === selected.identity &&
       (execution ? <>
         <Work team={selected} id={id} role="customer"/>
+        <Results team={selected} id={id} role="customer"/>
         <details open={project.status === 'Ожидает резервирования'}><summary>Условия и история версий</summary>
           <Agreement team={selected} order={order} side="customer"/></details>
       </> : <Agreement team={selected} order={order} side="customer"/>)}

@@ -56,7 +56,7 @@ function profile(account: NonNullable<ReturnType<typeof publicProfile>>, c: Cust
   const details = [account.format, account.workMode, account.region, account.industries].flat().filter(Boolean).join(' · ')
   return {id:account.identity, name:account.company, about:account.about || sample?.about || '', details,
     score:hits * 3 + matches.length * 2 + Number(!!related), reasons, skills, entries, featured,
-    results:account.results, useExamples:account.useExamples}
+    level:account.level,results:account.results, useExamples:account.useExamples}
 }
 
 export type Candidate = ReturnType<typeof profile>
