@@ -1,14 +1,16 @@
-.shell,.auth{font:var(--pd-body);color:#17161b;min-height:100dvh;background:#fcfcfc}
+.shell,.auth{font:var(--pd-body);color:#17161b;--workspace-height:100dvh;min-height:var(--workspace-height);background:#fcfcfc}
+:global(.next-viewer) :is(.shell,.auth){--workspace-height:100cqh}
+.shell :global(.next-body) :focus{scroll-margin-top:90px}
 .shell{display:grid;grid-template-columns:clamp(218px,18vw,268px) minmax(0,1fr);grid-template-rows:72px 1fr;align-items:start}
 .shell[data-compact=true]{grid-template-columns:0 minmax(0,1fr)}
 .shell[data-compact=true] .rail{display:none}
 .bar{background:#fcfcfc;display:flex;align-items:center;gap:14px;grid-column:1/-1;height:72px;padding:0 24px;position:sticky;top:0;z-index:12;border-bottom:1px solid #e9e8ee}
 .logo{display:block;width:148px;overflow:hidden;flex:none}
-.logo img{display:block;width:122%;height:auto;margin:-5% -11%;mix-blend-mode:multiply}
+.logo img{display:block;width:122%;height:auto;margin:-5% -11%}
 .tools{display:flex;align-items:center;gap:10px;margin-left:auto}
 .bar button,.bar .tools a{display:inline-flex;align-items:center;justify-content:center;color:#211f27;border:none;background:none;border-radius:12px;width:40px;height:40px;cursor:pointer}
 .bar button:hover,.bar .tools a:hover{background:#eeedf3}
-.rail{position:sticky;top:72px;display:flex;flex-direction:column;gap:5px;padding:22px 14px 42px;height:calc(100dvh - 72px);overflow:auto;background:#f3f3f6;border-right:1px solid #e7e6ec}
+.rail{position:sticky;top:72px;display:flex;flex-direction:column;gap:5px;padding:22px 14px 18px;height:calc(var(--workspace-height) - 72px);overflow:auto;background:#f3f3f6;border-right:1px solid #e7e6ec}
 .rail :is(a,button){display:flex;align-items:center;gap:12px;text-decoration:none;color:#2d2b34;font:inherit;font-size:16px;padding:14px;border:0;background:none;border-radius:14px;cursor:pointer;line-height:1.25}
 .rail svg{width:20px;height:20px;flex:none;stroke-width:1.8}
 .rail :is(a,button):hover,.rail [aria-current=page]{background:#e6e5ec}

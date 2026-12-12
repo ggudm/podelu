@@ -4,7 +4,7 @@ import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, type ReactNode } from 'react'
 import { PanelLeft, FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from 'lucide-react'
 import s from './workspace.module.css'
 
@@ -12,12 +12,28 @@ export function Action({ to, children, primary = false }: { to: ScreenId; childr
   const path = useScreenPath()
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
+type Role = 'client' | 'provider'
+const MenuContext = createContext<{
+  compact: Record<Role, boolean>
+  toggle: (role: Role) => void
+} | null>(null)
+
+export function MenuProvider({children}: {children: ReactNode}) {
+  const [compact, setCompact] = useState({client:false, provider:false})
+  function toggle(role: Role) {
+    setCompact(current => ({...current, [role]: !current[role]}))
+  }
+  return <MenuContext.Provider value={{compact, toggle}}>{children}</MenuContext.Provider>
+}
+
 export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb }: {
-  role: 'client' | 'provider'; title: string; intro?: string; children: ReactNode; hero?: boolean
+  role: Role; title: string; intro?: string; children: ReactNode; hero?: boolean
   auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
-  const [collapsed, collapse] = useState(false)
+  const menu = useContext(MenuContext)
+  if (!menu) throw new Error('Frame requires MenuProvider')
+  const collapsed = menu.compact[role]
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
@@ -31,7 +47,7 @@ export function Frame({ role, title, intro, children, hero, auth, navigation, to
   return <div className={s.shell} data-compact={collapsed}>
     <header className={s.bar}>
       <button aria-expanded={!collapsed} aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
-        onClick={() => collapse(!collapsed)}><PanelLeft size={21}/></button>
+        onClick={() => menu.toggle(role)}><PanelLeft size={21}/></button>
       {logo}
       <div className={s.tools}>{toolbar}</div>
     </header>

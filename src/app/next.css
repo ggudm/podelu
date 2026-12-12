@@ -48,3 +48,7 @@
   select option:checked{color:#503aba;background:#efebff;font-weight:550}
   select option::checkmark{order:1;margin-left:auto}
 }
+
+/* The document scrolls in product mode. The viewer has its own scrollport. */
+.product.standalone:has([data-compact]){overflow:clip}
+.next-viewer .product:has([data-compact],.next-body){container-type:size}
