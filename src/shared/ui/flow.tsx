@@ -5,7 +5,7 @@ import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from 'lucide-react'
+import { FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from './icons'
 import s from './workspace.module.css'
 
 export function Action({ to, children, primary = false }: { to: ScreenId; children: ReactNode; primary?: boolean }) {

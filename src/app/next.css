@@ -52,3 +52,6 @@
 /* The document scrolls in product mode. The viewer has its own scrollport. */
 .product.standalone:has([data-workspace]){overflow:clip}
 .next-viewer .product:has(.next-body){container-type:size}
+
+.next-inspector summary{display:flex;align-items:center;gap:5px;cursor:pointer}
+.next-inspector[open] summary svg{transform:rotate(180deg)}

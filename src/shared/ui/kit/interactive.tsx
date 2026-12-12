@@ -1,7 +1,7 @@
 'use client'
 
 import { Accordion as A, Dialog, Popover as P, Tabs as T, Toast as Notice, Tooltip as Tip } from 'radix-ui'
-import { ChevronDown, X } from 'lucide-react'
+import { ChevronDown, X } from '../icons'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { IconButton } from './base'

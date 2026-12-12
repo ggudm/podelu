@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ArrowUpRight, Info } from 'lucide-react'
+import { ArrowUpRight, Info } from '../icons'
 import { Accordion, Alert, Avatar, AvatarGroup, Badge, BentoCard, Button, Card, Chip, Divider,
   Drawer, Icon, IconButton, Link, Logo, Modal, Popover, Skeleton, Spinner, Tabs, Tag, Toast, Tooltip, Typography } from './index'
 

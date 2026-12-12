@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import clsx from 'clsx'
 import type { ComponentProps, ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import { LoaderCircle, type InterfaceIcon } from '../icons'
 import s from './kit.module.css'
 
 const button = cva(s.button, {
@@ -20,11 +20,11 @@ export function Button({variant, size, loading, disabled, children, className, t
   </button>
 }
 
-export function IconButton({label, icon, className, ...props}: Omit<ButtonProps,'children'> & {label: string; icon: LucideIcon}) {
+export function IconButton({label, icon, className, ...props}: Omit<ButtonProps,'children'> & {label: string; icon: InterfaceIcon}) {
   return <Button aria-label={label} className={clsx(s.iconButton, className)} {...props}><Icon icon={icon} /></Button>
 }
 
-export function Icon({icon: Glyph, size = 20}: {icon: LucideIcon; size?: number}) {
+export function Icon({icon: Glyph, size = 20}: {icon: InterfaceIcon; size?: number}) {
   return <Glyph aria-hidden="true" style={{width: size, height: size}} strokeWidth={1.75} />
 }
 
@@ -76,7 +76,7 @@ export function BentoCard({children, action}: {children: ReactNode; action?: Rea
 }
 
 export function Divider() { return <hr className={s.divider} /> }
-export function Spinner() { return <span aria-hidden="true" className={s.spinner} /> }
+export function Spinner() { return <LoaderCircle className={s.spinner} /> }
 export function Skeleton({width = '100%'}: {width?: string}) {
   return <span aria-hidden="true" className={s.skeleton} style={{width}} />
 }
