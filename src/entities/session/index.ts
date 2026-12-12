@@ -5,5 +5,5 @@ export type { Account, DemoState, Project, PortfolioCase, Reply, Message } from 
 export { chooseTeam, mayDiscuss, publication, publicResult } from './model/exchange'
 export { publicProfile, invitationHistory, visibleCase } from './model/invitations'
 
-export {applyAgreement, partyName, revision, negotiating} from './model/agreement'
+export {applyAgreement, completeTerms, partyName, revision, negotiating} from './model/agreement'
 export type {Party, Terms, Decision} from './model/agreement'

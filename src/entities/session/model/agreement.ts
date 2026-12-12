@@ -10,6 +10,17 @@ export function revision(project?:Project) {
   return project?.agreement?.revision ?? (project ? project.status+project.versions.length : '')
 }
 
+export function completeTerms(kind:Project['kind'],terms:Terms) {
+  if (!terms.scope?.trim() || !(Number(terms.amount) > 0) || !(Number(terms.weeks) > 0)) return false
+  if (kind === 'external') return true
+  if (['start','stages','responsibility','acceptance','payment','changes','cancel'].some(k => !terms[k]?.trim())) return false
+  const suffixes = terms.metric3 ? ['', '2', '3'] : ['', '2']
+  const names = suffixes.map(k => terms['metric'+k]?.trim().toLowerCase())
+  return new Set(names).size === names.length && suffixes.every(k =>
+    ['metric','unit','source','method','owner','direction'].every(key => terms[key+k]?.trim()) &&
+    terms['date'+k] > terms.start && (terms['baseline'+k]?.trim() || terms['plan'+k]?.trim()))
+}
+
 export function applyAgreement(state:DemoState,identity:string,order:Order,side:Party,expected:string,
   kind:Project['kind'],action:Decision,terms:Terms={},note='') {
   const id = order.id
@@ -32,6 +43,7 @@ export function applyAgreement(state:DemoState,identity:string,order:Order,side:
     (note.trim() ? ' — '+note.trim() : '')+' · '+new Date(now).toLocaleString('ru-RU'))
   switch (action) {
     case 'send': {
+      if (!completeTerms(kind,terms)) return false
       if (existing && !(waiting && other) && !['Требуются изменения','Предложение отклонено'].includes(item.status)) return false
       const snapshot = {...terms,version:order.version || '1',author:side,sentAt:now}
       item.terms = snapshot
@@ -43,7 +55,7 @@ export function applyAgreement(state:DemoState,identity:string,order:Order,side:
       return true
     }
     case 'accept':
-      if (!waiting || !other || !item.versions.length) return false
+      if (!waiting || !other || !item.versions.length || !completeTerms(kind,item.terms)) return false
       item.agreement = {revision:next,proposer:author,accepted:item.versions.length}
       item.status = kind === 'safe' ? 'Ожидает резервирования' : 'Согласовано'
       log('условия приняты')

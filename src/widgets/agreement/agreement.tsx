@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { providerMarketOrders, type Order } from '@/entities/order'
-import { applyAgreement, negotiating, partyName, revision, useDemo, type Account, type Decision, type Party, type Project, type Terms } from '@/entities/session'
+import { applyAgreement, completeTerms, negotiating, partyName, revision, useDemo, type Account, type Decision, type Party, type Project, type Terms } from '@/entities/session'
 import { Button } from '@/shared/ui/kit'
 import { Editor, TermsView } from './terms'
 import s from './agreement.module.css'
@@ -82,7 +82,8 @@ function Panel({team,order,side,kind}:Props) {
       {canAnswer && !editing && <>
         <label>Комментарий к изменению или отказу<textarea value={note} onChange={e => {setNote(e.target.value);setError('')}}/></label>
         <div className={s.actions}>
-          <Button disabled={busy} onClick={() => act('accept')}>{safe ? 'Подтвердить оффер' : 'Подтвердить договорённость'}</Button>
+          {!completeTerms(format,project.terms) && <p>В старой версии не хватает данных. Предложите полные условия или запросите изменения.</p>}
+          <Button disabled={busy || !completeTerms(format,project.terms)} onClick={() => act('accept')}>{safe ? 'Подтвердить оффер' : 'Подтвердить договорённость'}</Button>
           <Button disabled={busy} variant="outline" onClick={() => act('revise')}>Запросить изменения</Button>
           <Button disabled={busy} variant="outline" onClick={() => act('decline')}>Отказаться</Button>
         </div>
