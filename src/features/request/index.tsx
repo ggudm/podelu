@@ -101,7 +101,14 @@ export function useRequest() {
     </div>}
     {errors.root && <small role="alert">{errors.root.message}</small>}
   </section>
-  return {register, submit, errors, selected, placeholder, disabled: disabled || !!issue, submitting, attachmentField, segments}
+  const problem = useWatch({control, name:'problem'})
+  function insertExample(text:string, index:number) {
+    if (submitting) return
+    if (!segment) setValue('segment',segments[index],{shouldValidate:true})
+    setValue('problem',problem.trim() ? problem.trimEnd()+'\n'+text : text,{shouldValidate:true,shouldDirty:true})
+    form.setFocus('problem')
+  }
+  return {register, submit, errors, problem, insertExample, selected, placeholder, disabled: disabled || !!issue, submitting, attachmentField, segments}
 }
 
 export function AttachedBrief({storageKey, name}: {storageKey: string; name: string}) {

@@ -10,7 +10,7 @@
 .sources section button{color:#c9bdff}
 .panel fieldset{margin:0;padding:0;border:0;min-width:0}
 .panel legend,.panel>label,.context form :global(.field){display:block;font-size:17px;font-weight:500;line-height:1.35;color:#16151b}
-.panel :is(select,textarea,input:not([type])),.context form :is(input,textarea){display:block;font:inherit;font-size:16px;font-weight:400;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#faf9fc;border:1px solid #dfdde6}
+.panel :is(textarea,input:not([type])),.context form :is(input,textarea){display:block;font:inherit;font-size:16px;font-weight:400;width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#faf9fc;border:1px solid #dfdde6}
 .panel textarea{min-height:90px}
 .choices,.actions,.line{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .line{justify-content:space-between;color:var(--pd-brand,#624dcc)}
@@ -32,3 +32,17 @@
 @media(prefers-reduced-motion:no-preference){.spin{animation:turn 1s linear infinite}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+.progress{display:flex;gap:7px;margin-top:-10px}
+.progress span{flex:1;height:5px;border-radius:5px;background:#eceaf3}
+.progress span[data-active=true]{background:var(--pd-brand)}
+.question{min-height:210px;min-width:0}
+.question legend,.question>label{display:block;font-size:clamp(21px,1.75vw,27px);line-height:1.24;font-weight:550;letter-spacing:-.035em}
+.question>label>span,.question .choices,.question label textarea,.question label input:not([type]){margin-top:22px;letter-spacing:normal}
+.question select{min-height:52px;font:400 16px/1.4 var(--pd-font);background:#faf9fc;border:1px solid #dfdde6}
+.question .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+.question .choices label{padding:17px 18px;border-radius:16px;font-size:16px;gap:12px}
+.question .choices label:hover{border-color:#9182db}
+.question textarea{min-height:145px}
+.wizard .line button{font-size:15px}
+.wizard .line .submit{min-width:130px}

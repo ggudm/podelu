@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { SelectField } from '@/shared/ui/select-field'
 import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import Link from 'next/link'
@@ -21,12 +22,12 @@ export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[]
   const controls = {industry:'Отрасль',kind:'Тип решения',skill:'Услуга',technology:'Технология'}
   const active = Object.values(filters).some(Boolean)
   const selectField = (key:keyof typeof controls, placeholder = 'Все') => {
-    const values = teams.flatMap(t => key === 'skill' ? t.skills : [offers[t.id]?.[key]])
+    const values = teams.flatMap(t => key === 'skill' ? t.skills : key === 'technology' ? [...t.technologies,offers[t.id]?.technology] : [offers[t.id]?.[key]])
     return <label key={key}>{controls[key]}
-      <select value={filters[key]} onChange={event => set({...filters,[key]:event.target.value})}>
+      <SelectField value={filters[key]} onChange={event => set({...filters,[key]:event.target.value})}>
         <option value="">{placeholder}</option>
         {[...new Set(values.filter(Boolean))].map(v => <option key={v}>{v}</option>)}
-      </select>
+      </SelectField>
     </label>
   }
   const fields = <>
@@ -107,7 +108,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
       (execution ? <>
         <Work team={selected} id={id} role="customer"/>
         <Results team={selected} id={id} role="customer"/>
-        <details open={project.status === 'Ожидает резервирования'}><summary>Условия и история версий</summary>
+        <details open={project.status === 'Ожидает резервирования'}><summary><ChevronDown size={16}/>Условия и история версий</summary>
           <Agreement team={selected} order={order} side="customer"/></details>
       </> : <Agreement team={selected} order={order} side="customer"/>)}
     {!live && !chosen && <small>Задание видят только приглашённые команды. Опубликуйте его, чтобы получить другие отклики.</small>}

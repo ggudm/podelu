@@ -77,15 +77,18 @@ export function Exchange({teams,delivery,open}:{
       const saved = favorites.includes(team.id)
       return <article key={team.id} className={e.card} data-picked={selected}>
         <div className={s.row}>
-          <small>{offer ? [offer.industry,offer.kind,offer.technology].join(' · ') : team.skills.join(' · ')}</small>
+          <h2>{team.name}</h2>
           <button className={e.save} aria-label={'В избранное · '+team.name} aria-pressed={saved}
             onClick={() => update(d => {d.customer.favorites = saved ? favorites.filter(id => id !== team.id) : [...favorites,team.id]})}>
             <Bookmark size={18} fill={saved ? 'currentColor' : 'none'}/>
           </button>
         </div>
-        <h2>{team.name}</h2>
-        <small>{team.level}</small>
-        <p>{team.about || team.skills.join(' · ')}</p>
+        {!!team.directions.length && <div className={e.directions}>
+          {team.directions.slice(0,3).map(item => <span key={item}>{item}</span>)}
+          {team.directions.length > 3 && <button type="button" onClick={() => open({team})}
+            aria-label={'Все направления · '+team.name}>+{team.directions.length-3}</button>}
+        </div>}
+        {team.about && <p>{team.about}</p>}
         <div className={e.actions}>
           <div>{quote ? <><strong>{quote.price.toLocaleString('ru-RU')} ₽</strong> {quote.weeks} нед.</> : 'По договорённости'}</div>
           {sent.includes(team.id) ? <span className={s.verified}><Check size={16}/>Приглашение отправлено</span> :

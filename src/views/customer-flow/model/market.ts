@@ -26,7 +26,7 @@ export function matches(team:Candidate, filters:typeof emptyFilters) {
   return filters.query.trim().toLowerCase().split(/\s+/).every(word => haystack.includes(word))
     && (!filters.industry || entry?.industry === filters.industry)
     && (!filters.kind || entry?.kind === filters.kind)
-    && (!filters.technology || entry?.technology === filters.technology)
+    && (!filters.technology || entry?.technology === filters.technology || team.technologies.includes(filters.technology))
     && (!filters.skill || team.skills.includes(filters.skill))
     && (!filters.budget || (entry?.quote && entry.quote.price <= Number(filters.budget)))
     && (!filters.weeks || (entry?.quote && entry.quote.weeks <= Number(filters.weeks)))

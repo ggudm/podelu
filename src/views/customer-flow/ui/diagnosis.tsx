@@ -1,7 +1,8 @@
 // @role заказчик
 'use client'
 
-import { useContext, useEffect, useState } from 'react'
+import { SelectField } from '@/shared/ui/select-field'
+import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -105,6 +106,11 @@ export function Analysis() {
   </div>
 }
 
+function watchStep(refresh:()=>void) {
+  window.addEventListener('hashchange',refresh)
+  return () => window.removeEventListener('hashchange',refresh)
+}
+
 export function Brief() {
   const {customer, value, key, save} = useContextData()
   const navigate = useNavigate()
@@ -121,7 +127,15 @@ export function Brief() {
   const draft = useDraft(value('draftId') && value('draftId') + ':brief', form)
   const {register, handleSubmit, control, setValue, formState: {errors, isReady, isSubmitting}} = form
   const [system, priority, industry] = useWatch({control, name: ['system', 'priority', 'industry']})
-  const [editing, setEditing] = useState(false)
+  const hash = useSyncExternalStore(watchStep,() => window.location.hash.slice(1),() => '')
+  const questions:(keyof Answers)[] = ['industry','priority','areas','system','expected','additional']
+  if (system === 'Да') questions.splice(4,0,'software')
+  if (known && hash !== 'industry') questions.shift()
+  const index = Math.max(0,questions.findIndex(q => q === hash))
+  const current = questions[index]
+  const last = index === questions.length-1
+  const go = (field:keyof Answers) => {window.location.hash = field}
+
   const issue = (field: keyof Answers) => errors[field] && <small role="alert">{errors[field].message}</small>
   const options = (name: 'areas' | 'priority' | 'system', title: string, items: string[]) =>
     <fieldset aria-invalid={!!errors[name]}>
@@ -136,40 +150,59 @@ export function Brief() {
       {issue(name)}
     </fieldset>
   return <div className={s.layout}>
-    <form className={s.panel} noValidate method="post" onSubmit={handleSubmit(answers => {
-      const context = ['problem', 'fileName', 'website', 'business', 'profileIndustry'].filter(field => value(field))
-      const resetChats = Object.fromEntries(Object.keys(customer).filter(id => id.startsWith('chat:')).map(id => [id, []]))
-      save({...resetChats, ...results(value('problem'), answers), contextSources: context,
-        confirmed:'', approval:'', causes:[], targets:[], reasons:[], aiNeeds:[], picked:[],
-        industrySource: answers.industry === value('profileIndustry') ? 'Профиль' : 'Анкета'})
-      try { if (key) sessionStorage.setItem(key, answers.industry) } catch { /* Optional in demo. */ }
-      draft.clear()
-      navigate('client-review')
-    })}>
-      {known && industry && !editing ? <div className={s.line}>
-        <span>Отрасль · {industry}</span><button type="button" onClick={() => setEditing(true)}>Изменить</button>
-      </div> : <label>Отрасль
-        <select {...register('industry')} aria-invalid={!!errors.industry}>
-          <option value="">Выберите отрасль</option>
-          {industries.map(item => <option key={item}>{item}</option>)}
-        </select>{issue('industry')}
-      </label>}
-      {options('priority', path.question, path.options)}
-      {options('areas', 'Какие области затрагивает задача?', areas)}
-      {options('system', 'Используете ли вы сейчас ИТ-систему для этой задачи?', statuses)}
-      {system === 'Да' && <label>Какую систему используете? (необязательно)
-        <input {...register('software')} maxLength={200} placeholder="Например, 1С или Битрикс24" />
-      </label>}
-      <label>{path.result}
-        <textarea {...register('expected')} maxLength={1500} aria-invalid={!!errors.expected}
-          placeholder={priority === 'Выручка' ? 'Например, увеличить средний чек на 10%' : 'Опишите, что должно измениться'} />
-        {issue('expected')}
-      </label>
-      <label>Дополнительные проблемы (необязательно)
-        <textarea {...register('additional')} maxLength={1500} placeholder="Каждую проблему начните с новой строки" />
-      </label>
+    <form className={s.panel+' '+s.wizard} noValidate method="post" onSubmit={async event => {
+      event.preventDefault()
+      if (!last) {
+        if (await form.trigger(current,{shouldFocus:true})) go(questions[index+1])
+        return
+      }
+      await handleSubmit(answers => {
+        const context = ['problem', 'fileName', 'website', 'business', 'profileIndustry'].filter(field => value(field))
+        const resetChats = Object.fromEntries(Object.keys(customer).filter(id => id.startsWith('chat:')).map(id => [id, []]))
+        save({...resetChats, ...results(value('problem'), answers), contextSources: context,
+          confirmed:'', approval:'', causes:[], targets:[], reasons:[], aiNeeds:[], picked:[],
+          industrySource: answers.industry === value('profileIndustry') ? 'Профиль' : 'Анкета'})
+        try { if (key) sessionStorage.setItem(key, answers.industry) } catch { /* Optional in demo. */ }
+        draft.clear()
+        navigate('client-review')
+      },invalid => {
+        const first = questions.find(field => invalid[field])
+        if (first) go(first)
+      })(event)
+    }}>
+      <div className={s.line}>
+        <span aria-live="polite">Вопрос {index+1} из {questions.length}</span>
+        {known && current !== 'industry' && <button type="button" onClick={() => go('industry')}>Отрасль · {industry}</button>}
+      </div>
+      <div className={s.progress} aria-hidden="true">{questions.map((item,i) =>
+        <span key={item} data-active={i <= index}/>)}</div>
+      <div key={current} className={s.question} aria-live="polite">
+        {current === 'industry' && <label>В какой отрасли работает компания?
+          <SelectField {...register('industry')} aria-invalid={!!errors.industry}>
+            <option value="">Выберите отрасль</option>
+            {industries.map(item => <option key={item}>{item}</option>)}
+          </SelectField>{issue('industry')}
+        </label>}
+        {current === 'priority' && options('priority', path.question, path.options)}
+        {current === 'areas' && options('areas', 'Какие области затрагивает задача?', areas)}
+        {current === 'system' && options('system', 'Используете ли вы сейчас ИТ-систему для этой задачи?', statuses)}
+        {current === 'software' && <label>Какую систему используете? (необязательно)
+          <input {...register('software')} maxLength={200} placeholder="Например, 1С или Битрикс24" />
+        </label>}
+        {current === 'expected' && <label>{path.result}
+          <textarea {...register('expected')} maxLength={1500} aria-invalid={!!errors.expected}
+            placeholder={priority === 'Выручка' ? 'Например, увеличить средний чек на 10%' : 'Опишите, что должно измениться'} />
+          {issue('expected')}
+        </label>}
+        {current === 'additional' && <label>Дополнительные проблемы (необязательно)
+          <textarea {...register('additional')} maxLength={1500} placeholder="Каждую проблему начните с новой строки" />
+        </label>}
+      </div>
       {draft.warning && <small role="status">{draft.warning}</small>}
-      <button className={s.submit} disabled={!isReady || isSubmitting}>Проверить информацию <ArrowRight size={19}/></button>
+      <div className={s.line}>
+        <button type="button" onClick={() => index ? go(questions[index-1]) : navigate('client-company')}>Назад</button>
+        <button className={s.submit} disabled={!isReady || isSubmitting}>{last ? 'Проверить информацию' : 'Далее'} <ArrowRight size={19}/></button>
+      </div>
     </form>
     <Sources />
   </div>

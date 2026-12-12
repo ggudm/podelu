@@ -1,41 +1,5 @@
-import { publicProfile, type DemoState } from '@/entities/session'
+import { caseExamples as examples, publicProfile, type DemoState } from '@/entities/session'
 import { approved, snapshot, text, type Customer } from './specification'
-
-type Example = {
-  about: string
-  skills: string[]
-  title: string
-  summary: string
-  outcome: string
-  keywords: RegExp[]
-}
-
-const examples: Record<string, Example> = {
-  contour: {
-    about: 'Объединяют обращения из разных каналов и автоматизируют работу отдела продаж.',
-    skills: ['CRM', 'Интеграции', 'Автоматизация продаж'],
-    title: 'Единая очередь заявок для сети клиник',
-    summary: 'Подключили телефонию, почту и формы сайта к CRM. Каждое обращение получает ответственного и срок ответа.',
-    outcome: 'Время первого ответа сократилось с 45 до 12 минут.',
-    keywords: [/заявк/i, /crm|срм/i, /продаж/i, /клиент|обращен/i],
-  },
-  metric: {
-    about: 'Собирают управленческую отчётность из учётных систем и настраивают аналитику.',
-    skills: ['BI', 'Хранилища данных', 'Отчётность'],
-    title: 'Панель выручки для розничной сети',
-    summary: 'Объединили выгрузки из касс и 1С. Руководители видят ежедневную выручку по каждому магазину.',
-    outcome: 'Подготовка отчёта занимает 15 минут вместо 4 часов.',
-    keywords: [/отч[её]т/i, /данн/i, /аналит|дашборд/i, /выручк|метрик/i],
-  },
-  studio: {
-    about: 'Проектируют веб-сервисы и личные кабинеты для компаний и их партнёров.',
-    skills: ['Веб-разработка', 'UX/UI', 'B2B-порталы'],
-    title: 'Кабинет поставщика для дистрибьютора',
-    summary: 'Дали поставщикам доступ к заказам, документам и статусам поставок через единый портал.',
-    outcome: 'На 32% меньше обращений о статусе поставки.',
-    keywords: [/портал/i, /сайт|веб/i, /кабинет/i, /поставщик/i],
-  },
-}
 
 export const list = (c: Customer, key: string) => Array.isArray(c[key]) ? c[key] : []
 
@@ -56,7 +20,8 @@ function profile(account: NonNullable<ReturnType<typeof publicProfile>>, c: Cust
   const details = [account.format, account.workMode, account.region, account.industries].flat().filter(Boolean).join(' · ')
   return {id:account.identity, name:account.company, about:account.about || sample?.about || '', details,
     score:hits * 3 + matches.length * 2 + Number(!!related), reasons, skills, entries, featured,
-    level:account.level,results:account.results, useExamples:account.useExamples}
+    directions:[...new Set([...account.directions,...(sample?.skills ?? [])])],
+    technologies:account.technologies,level:account.level,results:account.results, useExamples:account.useExamples}
 }
 
 export type Candidate = ReturnType<typeof profile>

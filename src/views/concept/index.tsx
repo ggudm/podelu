@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
 import { useRef, useState } from 'react'
+import { caseExamples,publicProfile,useDemo } from '@/entities/session'
 import { useRequest } from '@/features/request'
 import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, FileText, ScanSearch, Users, Lightbulb, TrendingUp, CircleHelp } from '@/shared/ui/icons'
 import s from './concept.module.css'
@@ -14,9 +15,33 @@ const choices = [
   { title: 'Знаю, что нужно', icon: Lightbulb },
   { title: 'Ищу точки роста', icon: TrendingUp },
 ]
+const prompts = [
+  {label:'Заявки клиентов',text:'Заявки приходят из разных каналов и теряются. Как сократить время ответа клиенту?',segment:0},
+  {label:'Отчёты о продажах',text:'Нужен дашборд выручки по магазинам, чтобы не собирать отчёты вручную из 1С и касс.',segment:1},
+  {label:'Работа с поставщиками',text:'Хочу найти, как тратить меньше времени на вопросы поставщиков о статусе заказов.',segment:2},
+]
+
+function RelatedCases({problem}:{problem:string}) {
+  const {state} = useDemo()
+  const published = Object.values(state.accounts).flatMap(account => publicProfile(account)?.results || [])
+  const tokens = problem.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w => w.length >= 4)
+  const ranked = [
+    ...published.map(item => ({...item,score:1+tokens.filter(w => item.title.toLowerCase().includes(w.slice(0,5))).length*3,source:'Проверенный кейс'})),
+    ...Object.values(caseExamples).map(item => ({...item,score:item.keywords.filter(re => re.test(problem)).length*2,source:'Демокейс'})),
+  ].sort((a,b) => b.score-a.score).slice(0,3)
+  const hasMatch = ranked.some(item => item.score >= 2)
+  return <section className={s.showcase} id="cases">
+    <h2>{hasMatch ? 'Похожие проекты и их результаты' : 'Примеры проектов'}</h2>
+    <div className={s.cases}>{ranked.map((item,i) => <article key={item.title+i}>
+      <small>{item.source}{item.score >= 2 && ' · По вашему запросу'}</small><h3>{item.title}</h3>
+      <p>{item.summary}</p><strong>{item.outcome}</strong>
+    </article>)}</div>
+  </section>
+}
+
 function RequestForm() {
-  const {register, submit, errors, selected, placeholder, disabled, submitting, attachmentField, segments} = useRequest()
-  return <form id="request" className={s.request} method="post" aria-busy={submitting} onSubmit={submit}>
+  const {register, submit, errors, selected, placeholder, disabled, submitting, attachmentField, segments, problem, insertExample} = useRequest()
+  return <><form id="request" className={s.request} method="post" aria-busy={submitting} onSubmit={submit}>
     <h2>С чего начнём?</h2>
     <fieldset aria-label="Выберите вашу ситуацию" disabled={submitting}
       aria-invalid={!!errors.segment} aria-describedby={errors.segment ? 'segment-error' : undefined}>
@@ -35,12 +60,18 @@ function RequestForm() {
         <button type="submit" disabled={disabled}>{submitting ? 'Отправляем…' : 'Отправить'} <ArrowUp /></button>
       </div>
     </div>
-  </form>
+    <div className={s.prompts}>
+      <span>Примеры запросов</span>
+      {prompts.map(item => <button key={item.label} type="button"
+        disabled={submitting || problem.includes(item.text) || problem.length + item.text.length + 1 > 3000}
+        onClick={() => insertExample(item.text,item.segment)}>{item.label}<Plus size={15}/></button>)}
+    </div>
+  </form><RelatedCases problem={problem}/></>
 }
 
 const steps = [
   [ScanSearch, 'Уточняем задачу', 'Вы описываете ситуацию и отвечаете на несколько вопросов о бизнесе.'],
-  [FileText, 'Готовим ТЗ', 'Вы проверяете решение, редактируете требования и указываете желаемый бюджет и сроки.'],
+  [FileText, 'Готовим ТЗ', 'Вы уточняете решение в чате, проверяете ТЗ и указываете желаемый бюджет и сроки.'],
   [Users, 'Подбираем команду', 'Вы сравниваете опыт подрядчиков и приглашаете одного или нескольких обсудить проект.'],
 ] as const
 
@@ -61,7 +92,7 @@ export function Concept() {
         <nav><a href="#how">Как это работает</a><a href="#example" onClick={event => {
           event.preventDefault()
           example.current?.showModal()
-        }}>Пример ТЗ</a><a href="#faq">Вопросы</a></nav>
+        }}>Пример ТЗ</a><a href="#cases">Кейсы</a><a href="#faq">Вопросы</a></nav>
         <div className={s.roles}>
           <button aria-expanded={menu} onClick={() => setMenu(!menu)} onKeyDown={e => {if (e.key === 'Escape') setMenu(false)}}>Заказчику <Plus /></button>
           {menu && <div><button onClick={() => setMenu(false)}>Заказчику <Check /></button><Link href={path('home-provider')}>Исполнителю <ArrowUpRight /></Link></div>}
@@ -87,15 +118,9 @@ export function Concept() {
       <RequestForm />
       <section id="how" className={s.details}>
         <h2>Как работает ПоДелу</h2>
-        <ol className={s.route}>
-          {steps.map(([Icon, title, text], index) => <li key={title}>
-            {index < steps.length - 1 && (
-              <svg className={s.road} viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 20 H110 C200 20 200 72 290 72 H400" />
-                <path d="M0 20 H110 C200 20 200 72 290 72 H400" />
-              </svg>
-            )}
-            <span className={s.marker}><Icon aria-hidden="true" /></span>
+        <ol className={s.steps}>
+          {steps.map(([Icon,title,text],index) => <li key={title}>
+            <span>0{index+1}</span><Icon size={28}/>
             <div><h3>{title}</h3><p>{text}</p></div>
           </li>)}
         </ol>

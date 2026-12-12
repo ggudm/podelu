@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { Dialog } from 'radix-ui'
-import { Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
+import { ChevronDown, Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
 import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
 import { Frame } from '@/shared/ui/flow'
 import { Inbox, Notifications } from '@/widgets/negotiation'
@@ -81,9 +81,9 @@ export function Workspace({screen,title,intro,children}: {
     </section> : children
   const exchange = screen === 'client-exchange'
   const projectPage = !exchange && tabs.some(([id]) => id === screen) && !!project
-  const heading = projectPage && screen !== 'client-spec' ? (text(c,'problem') || text(c,'goal') || title) : title
+  const heading = projectPage && screen === 'client-dashboard' ? (text(c,'problem') || text(c,'goal') || title) : title
   const trail = projectPage && <div className={s.trail}>
-    {projects ? <button className={s.projectPicker} onClick={() => show('Мои проекты')}>Все заказы · {Object.keys(projects).length} ▾</button>
+    {projects ? <button className={s.projectPicker} onClick={() => show('Мои проекты')}>Все заказы · {Object.keys(projects).length} <ChevronDown size={16}/></button>
       : <Link href={path('client-dashboard')}>Мои проекты</Link>}<span>/</span>{tabs.find(([id]) => id === screen)?.[1]}
   </div>
   const tabsBar = projectPage && <nav className={s.tabs} aria-label="Разделы проекта">

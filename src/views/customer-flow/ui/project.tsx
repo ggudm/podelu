@@ -45,7 +45,9 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
       {entry.demo && <p>Пример кейса и результата для демонстрации.</p>}
       <button onClick={() => setIndex(undefined)}>К профилю</button>
     </> : <>
-      <p>{team.about}</p><p>{team.level}</p>{team.details && <p>{team.details}</p>}<p>{team.skills.join(' · ')}</p>
+      <p>{team.about}</p><p>{team.level}</p>
+      {!!team.directions.length && <p>Направления · {team.directions.join(' · ')}</p>}
+      {team.details && <p>{team.details}</p>}{!!team.technologies.length && <p>Стек · {team.technologies.join(' · ')}</p>}
       <h3>Подтверждённые кейсы</h3>
       {team.entries.length ? team.entries.map((item,i) =>
         <button key={i} onClick={() => setIndex(i)}>{item.title}<ArrowRight size={16}/></button>) : <p>Пока нет открытых кейсов.</p>}
@@ -63,10 +65,24 @@ function TeamCard({team, checked, toggle, open}: {
   const {base,rank,result,adjustment,withHistory} = team.history
   const favorites = list(state.customer, 'favorites')
   const favorite = favorites.includes(team.id)
+  const stack = [...new Set([...team.technologies,offers[team.id]?.technology].filter(Boolean))]
   const compatibility = Math.min(98, 72 + team.score * 3 + team.entries.length)
   return <article id={'team-' + team.id} className={s.team} data-selected={checked}>
     <div className={s.row}>
-      <h3 id={'name-' + team.id}>{team.name}</h3>
+      <div className={s.identity}>
+        <span className={s.ring} role="meter" aria-label="Совместимость" aria-valuemin={0} aria-valuemax={100}
+          aria-valuenow={compatibility} title="Совместимость · демонстрационная оценка">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="28"/>
+            <circle cx="32" cy="32" r="28" pathLength="100" strokeDasharray={compatibility+' 100'}/>
+          </svg>
+          {compatibility}%
+        </span>
+        <div>
+          <h3 id={'name-' + team.id}>{team.name}</h3>
+          <span className={s.verified}><BadgeCheck size={17}/>Компания проверена</span>
+        </div>
+      </div>
       <div className={s.selection}>
         <button aria-label="В избранное" aria-describedby={'name-' + team.id} aria-pressed={favorite}
           onClick={() => update(d => {d.customer.favorites = favorite ? favorites.filter(id => id !== team.id) : [...favorites, team.id]})}>
@@ -76,13 +92,13 @@ function TeamCard({team, checked, toggle, open}: {
           <span>{checked && <Check size={14}/>}</span>{checked ? 'Выбрано' : 'Выбрать'}</label>
       </div>
     </div>
-    <div className={s.match}>
-      <span className={s.verified}><BadgeCheck size={17}/>Компания проверена</span>
-      <strong title="Демонстрационная оценка"><meter min={0} max={100} value={compatibility} aria-label="Совместимость"/>Совместимость {compatibility}%</strong>
-    </div>
     <p>{team.about}</p>
-    {offers[team.id] && <small>{[offers[team.id].industry,offers[team.id].kind,offers[team.id].technology].join(' · ')}</small>}
-    <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+    <div className={s.skills}>
+      {!!team.directions.length && <div><small>Направления</small>
+        <div className={s.tags}>{team.directions.map(item => <span key={item}>{item}</span>)}</div>
+      </div>}
+      {!!stack.length && <div><small>Стек</small><span>{stack.join(' · ')}</span></div>}
+    </div>
     <div className={s.reason}>
       <strong>Почему рекомендуем</strong>
       <div className={s.position}>
@@ -135,7 +151,10 @@ function DeliveryStatus() {
         })}><Bell size={16}/>Новое событие · Отметить прочитанным</button>}
         <details><summary><ChevronDown size={16}/>История и отправленное ТЗ</summary>
           <ol>{invitationHistory(state,item).map((status,i) => <li key={i}>{status}</li>)}</ol>
-          <p>{item.spec}</p>
+          <section className={s.sentSpec}>
+            <h3><FileText size={20}/>Отправленное ТЗ{item.version && ' · версия '+item.version}</h3>
+            <p>{item.spec}</p>
+          </section>
           {item.notes && <p>Примечания · {item.notes}</p>}
           {item.letter && <p>Письмо · {item.letter}</p>}
         </details>
