@@ -2,6 +2,7 @@
 'use client'
 
 import { Button } from '@/shared/ui/kit'
+import { ArrowUpRight } from '@/shared/ui/icons'
 import ui from './cabinet.module.css'
 
 import { useNavigate } from '@/shared/routing/navigation'
@@ -183,7 +184,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             {Object.entries({website: 'Сайт', professionalLink: 'Профессиональный профиль', portfolioLink: 'Портфолио команды'}).map(([key, label]) => {
               const url = account.profile[key]
               return typeof url === 'string' && /^https?:\/\//i.test(url) &&
-                <a key={key} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
+                <a key={key} href={url} target="_blank" rel="noopener noreferrer">{label} <ArrowUpRight size={18}/></a>
             })}
           </div>
           <div className={ui.actions}>{publicMode ? <Action to="provider-portfolio">К портфолио</Action> : <>

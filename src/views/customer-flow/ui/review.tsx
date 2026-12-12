@@ -2,7 +2,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight, Building2, FileText, Pencil, ScanSearch } from 'lucide-react'
+import { ArrowRight, Building2, FileText, Pencil, ScanSearch } from '@/shared/ui/icons'
 import { useDemo } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
 import { Action } from '@/shared/ui/flow'

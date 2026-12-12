@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { productRoutes } from '@/shared/routing/routes'
 import { useRef, useState } from 'react'
 import { useRequest } from '@/features/request'
-import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, FileText, ScanSearch, Users, Lightbulb, TrendingUp, CircleHelp } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, FileText, ScanSearch, Users, Lightbulb, TrendingUp, CircleHelp } from '@/shared/ui/icons'
 import s from './concept.module.css'
 
 const choices = [
@@ -102,7 +102,7 @@ export function Concept() {
       <section id="faq" className={s.faq}><h2>Частые вопросы</h2>
         {questions.map(([title, text]) => <details key={title}><summary>{title}<Plus /></summary><p>{text}</p></details>)}
       </section>
-      <footer><a href="#top">Наверх ↑</a><Link href={productRoutes['home-provider']}>Стать исполнителем ↗</Link></footer>
+      <footer><a href="#top">Наверх <ArrowUp size={18}/></a><Link href={productRoutes['home-provider']}>Стать исполнителем <ArrowUpRight size={18}/></Link></footer>
       <dialog ref={example} id="example" aria-labelledby="example-title" onClick={event => {
         if (event.target === event.currentTarget) example.current?.close()
       }}>

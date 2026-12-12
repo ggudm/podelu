@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ArrowLeftRight, Briefcase, FolderOpen, Images, MessageCircle, Settings, UserRound } from 'lucide-react'
+import { ArrowLeftRight, Briefcase, FolderOpen, Images, MessageCircle, Settings, CircleUserRound } from '@/shared/ui/icons'
 import { Frame as Workspace } from '@/shared/ui/flow'
 import type { ReactNode } from 'react'
 import { useScreenPath } from '@/shared/routing/navigation'
@@ -13,7 +13,7 @@ import s from './cabinet.module.css'
 
 const sections = [
   ['provider-market', 'Заказы', Briefcase], ['provider-chat', 'Сообщения', MessageCircle],
-  ['provider-projects', 'Проекты', FolderOpen], ['provider-profile', 'Профиль', UserRound],
+  ['provider-projects', 'Проекты', FolderOpen], ['provider-profile', 'Профиль', CircleUserRound],
   ['provider-portfolio', 'Портфолио', Images], ['provider-settings', 'Настройки', Settings],
   ['home-client', 'Заказчикам', ArrowLeftRight],
 ] as const

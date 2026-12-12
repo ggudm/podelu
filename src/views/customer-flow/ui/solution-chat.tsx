@@ -2,7 +2,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowUp, MessageCircle } from 'lucide-react'
+import { ArrowUp, MessageCircle, ChevronDown } from '@/shared/ui/icons'
 import { assess, pairs, savePairs, type Customer } from '../model/specification'
 import { list } from '../model/project'
 import s from './solution-chat.module.css'
@@ -50,7 +50,7 @@ export function SolutionChat({c,index,apply,close}:{
   return <section className={s.chat} aria-label="Чат по диагностике">
     <strong><MessageCircle size={18}/>Уточнение диагностики</strong>
     <small>Демочат. Ответы формируются по шаблонам. Изменения применятся после проверки.</small>
-    {history.length > 0 && <details><summary>История уточнений</summary>{history.map((line,i) => <p key={i}>{line}</p>)}</details>}
+    {history.length > 0 && <details><summary><ChevronDown size={16}/>История уточнений</summary>{history.map((line,i) => <p key={i}>{line}</p>)}</details>}
     {!proposal ? <>
       <div className={s.modes}>{(['solution','problem','target'] as const).map((id,i) =>
         <button key={id} aria-pressed={mode === id} onClick={() => {choose(id);type('')}}>{['Решение','Проблема','Цель'][i]}</button>)}</div>

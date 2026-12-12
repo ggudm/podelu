@@ -4,7 +4,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowDownRight, ArrowUpRight, Plus, Check, FileText, ScanSearch, Users } from 'lucide-react'
+import { ArrowUp, ArrowDownRight, ArrowUpRight, Plus, Check, FileText, ScanSearch, Users } from '@/shared/ui/icons'
 import { useScreenPath, useNavigate } from '@/shared/routing/navigation'
 import { useDemo } from '@/entities/session'
 import { providerMarketOrders } from '@/entities/order'
@@ -28,7 +28,7 @@ function OpenOrders() {
   const path = useScreenPath()
   return <section className={s.orders} id="orders">
     <div><h2>Открытые заказы</h2><Link href={path('provider-market')}>Все заказы <ArrowUpRight /></Link></div>
-    <ul>{providerMarketOrders.map(order => <li key={order.id}>
+    <ul>{providerMarketOrders.slice(0, 3).map(order => <li key={order.id}>
       <button onClick={() => {
         update(draft => { draft.orderId = order.id })
         navigate('provider-order')
@@ -95,7 +95,7 @@ export function ContractorHome() {
       <section id="faq" className={s.faq}><h2>Частые вопросы</h2>
         {questions.map(([title, text]) => <details key={title}><summary>{title}<Plus /></summary><p>{text}</p></details>)}
       </section>
-      <footer><a href="#top">Наверх ↑</a><Link href={other}>Стать заказчиком ↗</Link></footer>
+      <footer><a href="#top">Наверх <ArrowUp size={18}/></a><Link href={other}>Стать заказчиком <ArrowUpRight size={18}/></Link></footer>
     </div>
   </div>
 }

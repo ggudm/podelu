@@ -119,6 +119,7 @@
 .faq details[open] svg{transform:rotate(45deg)}
 .faq p{max-width:720px;margin-top:16px}
 .page footer{margin-top:64px}
+.page footer a{display:inline-flex;align-items:center;gap:5px}
 .page dialog{border:0;border-radius:30px;width:min(92%,580px);padding:0}
 .page dialog::backdrop{background:#08071288}
 .page dialog article{padding:36px}

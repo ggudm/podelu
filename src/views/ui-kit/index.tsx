@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react'
 import NextLink from 'next/link'
 import { motion, MotionConfig, useReducedMotion } from 'motion/react'
-import { ArrowUpRight, ArrowDownRight, ArrowRight, Moon, Sun, Copy, Check, Info, Bell, Bookmark, Users, FileText, ScanSearch } from 'lucide-react'
+import { ArrowUpRight, ArrowDownRight, ArrowRight, Moon, Sun, Copy, Check, Info, Bell, Bookmark, Users, FileText, ScanSearch } from '@/shared/ui/icons'
 import { Accordion, Alert, Avatar, AvatarGroup, Badge, BentoCard, Button, Card, Chip, Divider,
   Drawer, Icon, IconButton, Link, Logo, Modal, Popover, Skeleton, Spinner, Tabs, Tag, Toast, Tooltip, Typography } from '@/shared/ui/kit'
 import s from './catalog.module.css'

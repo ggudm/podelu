@@ -62,7 +62,7 @@
 .cut::before{content:'';position:absolute;inset:-32px -32px 0 0;z-index:-1;background:var(--pd-paper);border-top-right-radius:64px;
   clip-path:shape(from 0 0,curve to 32px 32px with 0 18px / 14px 32px,hline to calc(100% - 76px),curve to 100% 100% with calc(100% - 8px) 32px / calc(100% - 56px) 100%,hline to 0,close)}
 .divider{border:0;border-top:1px solid var(--pd-line);width:100%;margin:20px 0}
-.spinner{width:1.15em;height:1.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .85s linear infinite}
+.spinner{width:1.15em;height:1.15em;display:inline-block;animation:spin .85s linear infinite}
 .skeleton{display:block;height:18px;border-radius:12px;background:var(--pd-soft);animation:pulse 1.2s ease-in-out infinite alternate}
 @keyframes spin{to{transform:rotate(1turn)}}
 @keyframes pulse{to{opacity:.42}}

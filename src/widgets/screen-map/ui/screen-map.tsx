@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowLeft, ArrowRight, ChevronDown } from '@/shared/ui/icons'
 import { viewerPath } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -50,15 +51,15 @@ export function ScreenMap({ active, children }: { active: string; children: Reac
     <main className="workspace">
       <header className="toolbar"><strong className="screen-title">{screen?.name}</strong>
         <nav className="transport" aria-label="Навигация по экранам">
-          {prev && <Link className="tool-square" href={viewerPath(prev)} aria-label="Предыдущий экран">←</Link>}
+          {prev && <Link className="tool-square" href={viewerPath(prev)} aria-label="Предыдущий экран"><ArrowLeft size={18}/></Link>}
           <span className="count">{index + 1} / {visible.length}</span>
-          {next && <Link className="tool-square" href={viewerPath(next)} aria-label="Следующий экран">→</Link>}
+          {next && <Link className="tool-square" href={viewerPath(next)} aria-label="Следующий экран"><ArrowRight size={18}/></Link>}
         </nav>
         <div className="view-options">
           <button type="button" className="hotspot-toggle" role="switch" aria-checked={hotspots} onClick={() => setHotspots(value => !value)}>
             <span className="switch" /> Кликабельные зоны
           </button>
-          <details className="next-inspector"><summary>Описание</summary><div><p>{screen?.description}</p><ul>{screen?.elements.map(item => <li key={item}>{item}</li>)}</ul></div></details>
+          <details className="next-inspector"><summary><ChevronDown size={14}/>Описание</summary><div><p>{screen?.description}</p><ul>{screen?.elements.map(item => <li key={item}>{item}</li>)}</ul></div></details>
         </div>
       </header>
       <div className="stage"><div className="browser-frame">

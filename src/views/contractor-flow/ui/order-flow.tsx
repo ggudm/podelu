@@ -1,7 +1,7 @@
 // @role исполнитель
 'use client'
 
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from '@/shared/ui/icons'
 import { Button, Badge } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
