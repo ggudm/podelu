@@ -191,12 +191,20 @@ for (const viewer of [true,false]) {
     await expect(view.getByText('Закрытый проект')).toBeVisible()
     await click('Опубликовать на бирже')
     await click('Подтвердить публикацию')
-    await expect(view.getByText('Запрос уточнения')).toBeVisible()
+    await expect(view.getByText('Пока нет откликов от проверенных команд.')).toBeVisible()
     await click('Снять с публикации')
     await click('Снять задание')
     await expect(view.getByText('Запрос уточнения')).toHaveCount(0)
     await click('Опубликовать на бирже')
     await click('Подтвердить публикацию')
+    await page.evaluate(key=>{
+      const state = JSON.parse(localStorage.getItem(key)!)
+      state.accounts['79000000002'].responses[state.customer.draftId] = {
+        fields:{amount:'320000',weeks:'6',pricing:'Фиксированная'},status:'Отправлен'
+      }
+      localStorage.setItem(key,JSON.stringify(state))
+    },viewer ? 'podelu-next-demo-v1' : key)
+    await page.reload()
     await view.getByText('Выбрать исполнителя',{exact:true}).first().click()
     await click('Подтвердить выбор')
     await page.reload()

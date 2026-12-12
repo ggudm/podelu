@@ -99,7 +99,7 @@ export function Exchange({teams,delivery,open}:{
       {sent.length ? delivery : <section className={s.panel}><h2>Приглашений пока нет</h2><a href="#catalog">Выбрать подрядчиков</a></section>}
     </div>}
     {active === 'replies' && (ready ? <Market teams={teams} overview={false}
-      open={team => open({team,caseIndex:team.featured ? team.entries.indexOf(team.featured) : undefined})}/> : draft)}
+      open={team => open({team})}/> : draft)}
     <div className={e.links}>
       <Action to="client-dashboard">Главная заказчика</Action>
       {ready && <Action to="client-spec">ТЗ №{c.version || '1'}</Action>}

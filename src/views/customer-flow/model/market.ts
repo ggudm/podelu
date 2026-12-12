@@ -44,5 +44,5 @@ export function isPublished(c:Customer) {
 }
 
 export function winner(c:Customer) {
-  return isPublished(c) ? text(c,'chosenTeam') : ''
+  return text(c,'chosenTeam')
 }

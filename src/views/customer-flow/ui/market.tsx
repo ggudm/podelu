@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
-import { useDemo } from '@/entities/session'
+import { chooseTeam, mayDiscuss, useDemo } from '@/entities/session'
 import e from './exchange.module.css'
 import { emptyFilters, isPublished, listing, matches, offers, winner } from '../model/market'
 import { text } from '../model/specification'
@@ -70,12 +70,21 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
   const [candidate,select] = useState<Candidate>()
   const live = isPublished(c)
   const chosen = winner(c)
-  const replies = teams.filter(team => offers[team.id])
+  const id = text(c,'draftId')
+  const accounts = Object.values(state.accounts)
+  const selected = accounts.find(a => a.identity === chosen)
+  const replies = teams.flatMap(team => {
+    const account = accounts.find(a => a.identity === team.id)
+    const reply = account?.responses[id]
+    const invited = state.invites.some(i => i.id === id && i.recipient === team.id)
+    if (!account || (!live && !invited && !chosen) || (!reply && !account.threads[id]?.length)) return []
+    return [{team,reply,account}]
+  })
   const show = (team?:Candidate) => {
     select(team)
     dialog.current?.showModal()
   }
-  if (overview && !live) return null
+  if (overview && !live && !chosen && !replies.length) return null
   const title = chosen ? 'Исполнитель выбран' : live ? 'Опубликовано на бирже' : 'Закрытый проект'
   return <section className={s.panel} aria-label="Публикация проекта">
     <div className={s.row}>
@@ -84,36 +93,40 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
         <strong>{title}</strong>
         {live && <small>{new Date(text(c,'publishedAt')).toLocaleDateString('ru-RU')}</small>}
       </div>
-      {chosen ? <strong>{text(c,'chosenName')}</strong> : overview ?
+      {chosen ? <strong>{text(c,'chosenName')} · {selected?.projects[id]?.status || 'Согласование условий'}</strong> : overview ?
         <Link href={path('client-exchange') + '#replies'}>Отклики · {replies.length}</Link> : live ?
         <button onClick={() => show()}>Снять с публикации</button> :
         <button onClick={() => show()}>Опубликовать на бирже</button>}
     </div>
-    {!live && <small>Задание видят только приглашённые команды. Опубликуйте его, чтобы получить другие отклики.</small>}
-    {live && !overview && <>
-      <details><summary><ChevronDown size={16}/>Что видят команды</summary><p>{c.listing}</p></details>
+    {!live && !chosen && <small>Задание видят только приглашённые команды. Опубликуйте его, чтобы получить другие отклики.</small>}
+    {!overview && <>
+      {live && <details><summary><ChevronDown size={16}/>Что видят команды</summary><p>{c.listing}</p></details>}
       <small>Деморежим. Публикация, отклики и выбор команды сохраняются в этом браузере.</small>
       <h2>Отклики · {replies.length}</h2>
       {!replies.length && <p>Пока нет откликов от проверенных команд.</p>}
-      {replies.map(team => {
-        const {letter,quote} = offers[team.id]
+      {replies.map(({team,reply,account}) => {
+        const fields = reply?.fields
+        const active = mayDiscuss(state,account,id) && reply?.status !== 'Отозван'
         return <div key={team.id} className={s.sent}>
           <div className={s.row}><strong>{team.name}</strong>
-            <span className={s.verified}>{chosen ? chosen === team.id ? 'Исполнитель выбран' : 'Не выбран' :
-              quote ? 'На рассмотрении' : 'Запрос уточнения'}</span></div>
-          {quote && <strong>{quote.price.toLocaleString('ru-RU')} ₽ · {quote.weeks} нед. · {quote.fixed ? 'Фиксированная цена' : 'Предварительная оценка'}</strong>}
-          <p>{letter}</p>
+            <span className={s.verified}>{reply?.status || 'Запрос уточнения'}</span></div>
+          {fields && <>
+            <strong>{Number(fields.amount).toLocaleString('ru-RU')} ₽ · {fields.weeks} нед. · {fields.pricing}</strong>
+            <p>{fields.letter}</p>
+            {fields.cases && <p>Кейсы · {fields.cases}</p>}
+          </>}
           <div className={s.row}>
-            <button className={s.link} onClick={() => open(team)}>{team.featured?.title || 'Профиль команды'}</button>
-            {!chosen && quote && <button onClick={() => show(team)}>Выбрать исполнителя</button>}
+            <button className={s.link} onClick={() => open(team)}>Профиль команды</button>
+            {active && !chosen && fields && <button onClick={() => show(team)}>Выбрать исполнителя</button>}
           </div>
+          {active && <Conversation identity={team.id}/>}
         </div>
       })}
     </>}
     <dialog ref={dialog} className={s.dialog} aria-labelledby="publication-title">
       <h2 id="publication-title">{candidate ? 'Выбрать ' + candidate.name + '?' : live ? 'Снять задание с биржи?' : 'Проверить публикацию'}</h2>
       {candidate ? <p>После подтверждения приём откликов и отправка приглашений завершатся. Выбор сохранится в обзоре проекта.</p> :
-        live ? <p>Демонстрационные отклики будут скрыты. Личные приглашения сохранятся.</p> : <>
+        live ? <p>Отклики с открытой биржи будут скрыты. Личные приглашения сохранятся.</p> : <>
           <p>Проверьте текст и примечания на наличие закрытых данных. Письмо, телефон и реквизиты отдельно не добавляются.</p>
           <p className={s.listing}>{listing(c)}</p>
           <small>Деморежим. Задание останется в этом браузере.</small>
@@ -125,12 +138,19 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
           update(d => {
             const current = d.customer
             if (winner(current) || listing(current) !== listing(c) || isPublished(current) !== live) return
-            if (candidate && live) {
-              current.chosenTeam = candidate.id
-              current.chosenName = candidate.name
-              current.picked = []
-              current.failed = []
+            if (candidate) {
+              chooseTeam(d,candidate.id)
             } else {
+              if (live) delete d.publication
+              else {
+                current.draftId ||= crypto.randomUUID()
+                d.publication = {
+                  id:text(current,'draftId'), title:(text(c,'problem') || 'Проект').slice(0,100),
+                  industry:text(c,'industry'), problem:text(c,'problem'), summary:text(c,'scope'),
+                  spec:listing(c),budget:Number(c.priceMax || c.priceMin) || undefined,
+                  weeks:Number(c.weeksMax || c.weeksMin) || undefined,
+                }
+              }
               current.listing = live ? '' : listing(current)
               current.publishedAt = live ? '' : new Date().toISOString()
               current.chosenTeam = current.chosenName = ''
@@ -140,4 +160,35 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
       </div>
     </dialog>
   </section>
+}
+
+export function Conversation({identity}:{identity:string}) {
+  const {state,update} = useDemo()
+  const id = text(state.customer,'draftId')
+  const team = Object.values(state.accounts).find(a => a.identity === identity)
+  if (!team || !mayDiscuss(state,team,id) || !team.threads[id]) return null
+  return <div className={e.conversation}>
+    <div role="log" aria-label={'Переписка · '+team.company}>
+      {team.threads[id].map((message,i) => <p key={i}>
+        <strong>{typeof message !== 'string' && message.author === 'customer' ? 'Вы' : team.company}</strong>{' '}
+        {typeof message === 'string' ? message : message.text}
+      </p>)}
+    </div>
+    <form onSubmit={event => {
+      event.preventDefault()
+      const form = event.currentTarget
+      const content = String(new FormData(form).get('message')).trim()
+      if (!content) return
+      update(d => {
+        const target = Object.values(d.accounts).find(a => a.identity === identity)
+        if (!target || !mayDiscuss(d,target,id)) return
+        target.threads[id].push({author:'customer',text:content})
+        if (target.responses[id]?.status === 'Отправлен') target.responses[id].status = 'В обсуждении'
+      })
+      form.reset()
+    }}>
+      <textarea name="message" required maxLength={3000} aria-label={'Сообщение для '+team.company} placeholder="Напишите сообщение"/>
+      <button type="submit">Отправить сообщение</button>
+    </form>
+  </div>
 }

@@ -1,4 +1,4 @@
-import type { Account, DemoState } from '@/entities/session'
+import { publicResult, type Account, type DemoState } from '@/entities/session'
 import { approved, snapshot, text, type Customer } from './specification'
 
 type Example = {
@@ -55,10 +55,14 @@ function profile(account: Account, c: Customer) {
   if (matches.length) reasons.push('Для вашей задачи у команды есть компетенции в области ' + matches.join(', ') + '.')
   if (featured && (hits || related)) reasons.push('Похожая задача в кейсе «' + featured.title + '».')
   if (!reasons.length) reasons.push(skills.length ? 'Смежный опыт — ' + skills.slice(0,2).join(', ') + '. Уточните соответствие требованиям на встрече.' : 'Компания прошла проверку. Совпадений по опыту пока нет.')
-  const published = Object.values(account.projects).filter(p => p.published && p.metricsStatus === 'Проверено')
+  const projects = Object.values(account.projects).filter(p => p.kind === 'safe' && p.status === 'Принят')
+  const results = projects.flatMap(p => {
+    const result = publicResult(p)
+    return result ? [result] : []
+  })
   return {id:account.identity, name:account.company, about:String(account.profile.about || sample?.about || ''),
     score:hits * 3 + matches.length * 2 + Number(!!related), reasons, skills, entries, featured,
-    outcomes:published.map(p => [p.terms.metric,p.metrics?.measured,p.terms.unit].join(' '))}
+    results, useExamples:!projects.length}
 }
 
 export type Candidate = ReturnType<typeof profile>
@@ -84,7 +88,7 @@ export const historyKey = (id: string) => 'updates:' + id
 
 export function send(state: DemoState, ids: string[]) {
   const c = state.customer
-  if (!approved(c)) return
+  if (!approved(c) || c.chosenTeam) return
   const id = text(c,'draftId') || crypto.randomUUID()
   c.draftId = id
   const available = candidates(state)

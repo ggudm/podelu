@@ -1,12 +1,12 @@
 import type { Candidate } from './project'
 
-// A6 fixtures contain only public case details. S4 will supply verified results.
+// Legacy demo teams have examples until their first completed safe deal.
 type Result = {
   title:string
   summary:string
   outcome:string
   delivery:string
-  impact:1 | -1
+  impact:number
 }
 
 const examples:Partial<Record<string,Result>> = {
@@ -29,8 +29,11 @@ const examples:Partial<Record<string,Result>> = {
 export function rankTeams(teams:Candidate[], withHistory:boolean) {
   // One adjustment per team. History alone cannot promote an unrelated team.
   const positions = teams.map((team,index) => {
-    const result = examples[team.id]
-    const adjustment = result && team.score > 0 ? result.impact * 2 : 0
+    const example = team.useExamples ? examples[team.id] : undefined
+    const impact = example ? example.impact :
+      Math.sign(team.results.reduce((sum,event) => sum + event.impact,0))
+    const result = example ?? team.results.find(r => r.impact === impact) ?? team.results.at(-1)
+    const adjustment = team.score > 0 ? impact * 2 : 0
     return {team,result,adjustment,base:index+1,score:team.score+adjustment}
   })
   const ranked = [...positions].sort((a,b) => b.score-a.score)

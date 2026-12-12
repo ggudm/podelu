@@ -7,7 +7,8 @@ import { Dialog } from 'radix-ui'
 import { Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
 import { useScreenPath } from '@/shared/routing/navigation'
 import { Frame } from '@/shared/ui/flow'
-import { useDemo } from '@/entities/session'
+import { Conversation } from './market'
+import { mayDiscuss, useDemo } from '@/entities/session'
 import { candidates, list } from '../model/project'
 import { text } from '../model/specification'
 import s from './workspace.module.css'
@@ -28,7 +29,7 @@ export function Workspace({screen,title,intro,children}: {
   const saved = teams.filter(t => list(c,'favorites').includes(t.id))
   const sent = state.invites.filter(i => i.id === project)
   const unread = sent.filter(i => i.status !== c['seen:'+i.recipient])
-  const messages = Object.values(state.accounts).filter(a => sent.some(i => i.recipient === a.identity) && a.threads[project]?.length)
+  const messages = Object.values(state.accounts).filter(a => mayDiscuss(state,a,project) && a.threads[project])
   const navigation = <>
     <Link href={path('home-client') + '#request'}><Plus/>Новый проект</Link>
     <Link href={path('client-dashboard')} aria-current={screen === 'client-dashboard' ? 'page' : undefined}><FolderOpen/>Мои проекты</Link>
@@ -65,7 +66,7 @@ export function Workspace({screen,title,intro,children}: {
             update(d => { d.customer.muted = muted ? 'yes' : 'no' })
           }}/> Показывать счётчик уведомлений проекта</label>}
           {panel === 'Профиль' && <><strong>{state.clients[state.phone.client || ''] || 'Заказчик'}</strong><p>{c.company || 'Компания не указана'}</p><Link href={path('client-review')} onClick={() => show('')}>Профиль бизнеса</Link></>}
-          {panel === 'Сообщения' && (messages.length ? messages.map(a => <section key={a.identity}><strong>{a.company}</strong>{a.threads[project].map((m,i) => <p key={i}>{m}</p>)}</section>) : <p>По этому проекту пока нет сообщений.</p>)}
+          {panel === 'Сообщения' && (messages.length ? messages.map(a => <section key={a.identity}><strong>{a.company}</strong><Conversation identity={a.identity}/></section>) : <p>По этому проекту пока нет сообщений.</p>)}
           {panel === 'Избранное' && (saved.length ? saved.map(t => <section key={t.id}><strong>{t.name}</strong><p>{t.about}</p>{sent.some(i => i.recipient === t.id) ? <Link onClick={() => show('')} href={path('client-exchange') + '#sent'}>К предложениям</Link> : <Link onClick={() => show('')} href={path('client-match') + '#team-' + encodeURIComponent(t.id)}>К карточке</Link>}</section>) : <p>Нажмите на закладку в карточке подрядчика.</p>)}
           {panel === 'Уведомления' && (sent.length ? sent.map(i => <p key={i.recipient}>{c['team:'+i.recipient] || 'Команда'} · {i.status}</p>) : <p>Предложения ещё не отправлены.</p>)}
         </Dialog.Content>
