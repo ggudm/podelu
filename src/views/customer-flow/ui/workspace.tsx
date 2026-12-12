@@ -7,8 +7,8 @@ import { Dialog } from 'radix-ui'
 import { Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
 import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
 import { Frame } from '@/shared/ui/flow'
-import { Conversation } from './market'
-import { mayDiscuss, showcaseClient, useDemo } from '@/entities/session'
+import { Inbox, Notifications } from '@/widgets/negotiation'
+import { alerts, showcaseClient, useDemo } from '@/entities/session'
 import { candidates, list } from '../model/project'
 import { text } from '../model/specification'
 import s from './workspace.module.css'
@@ -30,8 +30,7 @@ export function Workspace({screen,title,intro,children}: {
   const teams = candidates(state)
   const saved = teams.filter(t => list(c,'favorites').includes(t.id))
   const sent = state.invites.filter(i => i.id === project)
-  const unread = sent.filter(i => i.status !== c['seen:'+i.recipient])
-  const messages = Object.values(state.accounts).filter(a => mayDiscuss(state,a,project) && a.threads[project])
+  const unread = alerts(state,'customer').filter(item => !item.read)
   function selectProject(id:string) {
     update(draft => {
       const entry = draft.showcaseProjects?.[id]
@@ -49,16 +48,37 @@ export function Workspace({screen,title,intro,children}: {
       : <Link href={path('client-dashboard')} aria-current={screen === 'client-dashboard' ? 'page' : undefined}><FolderOpen/>Мои проекты</Link>}
     <Link href={path('client-match')} aria-current={screen === 'client-match' ? 'page' : undefined}><Building2/>Подрядчики</Link>
     <Link href={path('client-exchange')} aria-current={screen === 'client-exchange' ? 'page' : undefined}><Briefcase/>Биржа</Link>
-    <button onClick={() => show('Сообщения')}><MessageCircle/>Сообщения</button>
-    <button onClick={() => show('Избранное')}><Bookmark/>Избранное{saved.length ? ' · ' + saved.length : ''}</button>
+    <Link href={path('client-chat')} aria-current={screen === 'client-chat' ? 'page' : undefined}><MessageCircle/>Сообщения</Link>
+    <Link href={path('client-favorites')} aria-current={screen === 'client-favorites' ? 'page' : undefined}><Bookmark/>Избранное{saved.length ? ' · ' + saved.length : ''}</Link>
+    <Link href={path('client-notifications')} aria-current={screen === 'client-notifications' ? 'page' : undefined}><Bell/>Уведомления</Link>
     {state.showcaseProjects ? <a href={path('provider-portfolio')+'?demo=1'}><ArrowLeftRight/>Демо исполнителя</a>
       : <Link href={path('home-provider')}><ArrowLeftRight/>Исполнителям</Link>}
     <button onClick={() => show('Настройки')}><Settings/>Настройки</button>
   </>
   const toolbar = <>
-    <button aria-label="Уведомления" onClick={() => show('Уведомления')}><Bell size={21}/>{c.muted !== 'yes' && unread.length > 0 && <b>{unread.length}</b>}</button>
+    <Link aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{c.muted !== 'yes' && unread.length > 0 && <b>{unread.length}</b>}</Link>
     <button aria-label="Профиль" onClick={() => show('Профиль')}><CircleUserRound size={24}/></button>
   </>
+  const content = screen === 'client-chat' ? <Inbox side="customer"/> :
+    screen === 'client-notifications' ? <Notifications side="customer"/> :
+    screen === 'client-favorites' ? <section className={s.saved}>
+      {saved.length ? saved.map(t => {
+        const invited = sent.some(i => i.recipient === t.id)
+        return <article key={t.id}>
+          <h2>{t.name}</h2>
+          <p>{t.about}</p>
+          <div>{t.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+          <footer>
+            <Link href={invited ? path('client-exchange')+'#sent' : path('client-match')+'#team-'+encodeURIComponent(t.id)}>
+              {invited ? 'К предложениям' : 'К карточке'}</Link>
+            <button onClick={() => update(d => {
+              d.customer.favorites = list(d.customer,'favorites').filter(id => id !== t.id)
+            })}><Bookmark size={18}/>Убрать из избранного</button>
+          </footer>
+        </article>
+      }) : <article><h2>Пока нет сохранённых команд</h2><p>Нажмите на закладку в карточке подрядчика.</p>
+        <Link href={path('client-match')}>Найти подрядчика</Link></article>}
+    </section> : children
   const exchange = screen === 'client-exchange'
   const projectPage = !exchange && tabs.some(([id]) => id === screen) && !!project
   const heading = projectPage && screen !== 'client-spec' ? (text(c,'problem') || text(c,'goal') || title) : title
@@ -70,7 +90,7 @@ export function Workspace({screen,title,intro,children}: {
     {tabs.map(([id,label]) => <Link href={path(id)} key={id} aria-current={id === screen ? 'page' : undefined}>{label}</Link>)}
   </nav>
   return <>
-    <Frame role="client" barTitle={exchange} breadcrumb={trail} title={heading.length > 95 ? heading.slice(0,92) + '…' : heading} intro={intro || (heading !== title ? title : undefined)} navigation={navigation} toolbar={toolbar} tabs={tabsBar}><div key={project} style={{display:'contents'}}>{children}</div></Frame>
+    <Frame role="client" barTitle={exchange} breadcrumb={trail} title={heading.length > 95 ? heading.slice(0,92) + '…' : heading} intro={intro || (heading !== title ? title : undefined)} navigation={navigation} toolbar={toolbar} tabs={tabsBar}><div key={project} style={{display:'contents'}}>{content}</div></Frame>
     <Dialog.Root open={!!panel} onOpenChange={open => {if (!open) show('')}}>
       <Dialog.Portal>
         <Dialog.Overlay className={s.overlay}/>
@@ -97,9 +117,6 @@ export function Workspace({screen,title,intro,children}: {
           {state.showcaseProjects && (panel === 'Профиль' || panel === 'Настройки') &&
             <a href={path('client-dashboard')+'?demo=0'}>Выйти из деморежима</a>}
           {panel === 'Профиль' && <><strong>{state.clients[state.phone.client || ''] || 'Заказчик'}</strong><p>{c.company || 'Компания не указана'}</p><Link href={path('client-review')} onClick={() => show('')}>Профиль бизнеса</Link></>}
-          {panel === 'Сообщения' && (messages.length ? messages.map(a => <section key={a.identity}><strong>{a.company}</strong><Conversation identity={a.identity}/></section>) : <p>По этому проекту пока нет сообщений.</p>)}
-          {panel === 'Избранное' && (saved.length ? saved.map(t => <section key={t.id}><strong>{t.name}</strong><p>{t.about}</p>{sent.some(i => i.recipient === t.id) ? <Link onClick={() => show('')} href={path('client-exchange') + '#sent'}>К предложениям</Link> : <Link onClick={() => show('')} href={path('client-match') + '#team-' + encodeURIComponent(t.id)}>К карточке</Link>}</section>) : <p>Нажмите на закладку в карточке подрядчика.</p>)}
-          {panel === 'Уведомления' && (sent.length ? sent.map(i => <p key={i.recipient}>{c['team:'+i.recipient] || 'Команда'} · {i.status}</p>) : <p>Предложения ещё не отправлены.</p>)}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

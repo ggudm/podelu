@@ -18,3 +18,14 @@
 .modal .orders button {position:static;display:grid;gap:6px;text-align:left;padding:14px 16px;border:1px solid #e7e6ed;border-radius:16px;color:inherit;background:white;font:inherit}
 .modal .orders button:hover,.modal .orders button[aria-current] {background:#f3f0ff;border-color:#8775de}
 .orders span {font-size:14px;color:#635f73}
+
+.saved {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}
+.saved article {display:flex;flex-direction:column;gap:16px;background:white;border:1px solid #e6e5ee;border-radius:22px;padding:24px;overflow-wrap:anywhere}
+.saved h2,.saved p {margin:0}
+.saved h2 {font-size:22px;letter-spacing:-.04em}
+.saved p {color:#5e5c69;line-height:1.55}
+.saved div,.saved footer,.saved button {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.saved span {background:#f4f3f9;border-radius:20px;padding:6px 12px;font-size:14px}
+.saved footer {margin-top:auto;justify-content:space-between;padding-top:12px}
+.saved a {color:#5442bd;font-weight:550}
+.saved button {cursor:pointer;background:none;border:0;color:#5e5c69;font:inherit;font-size:14px}

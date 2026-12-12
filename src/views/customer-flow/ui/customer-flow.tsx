@@ -24,6 +24,9 @@ export function CustomerFlow({screen}: {screen: string}) {
       return <Landing role="client">
         <ViewerRequest />
       </Landing>
+    case 'client-chat': return frame('Сообщения',null)
+    case 'client-favorites': return frame('Избранное',null)
+    case 'client-notifications': return frame('Уведомления',null)
     case 'client-company':
       return frame('Расскажите о бизнесе', <CompanyContext key={value('draftId')} />, 'Оба поля можно пропустить.')
     case 'client-done':
