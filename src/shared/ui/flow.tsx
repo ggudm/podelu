@@ -13,9 +13,9 @@ export function Action({ to, children, primary = false }: { to: ScreenId; childr
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
 type Role = 'client' | 'provider'
-export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb }: {
+export function Frame({ role, title, intro, children, hero, auth, barTitle, navigation, toolbar, tabs, breadcrumb }: {
   role: Role; title: string; intro?: string; children: ReactNode; hero?: boolean
-  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
+  auth?: boolean; barTitle?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
@@ -23,14 +23,15 @@ export function Frame({ role, title, intro, children, hero, auth, navigation, to
   </Link>
   const content = <section className="next-body">
     {breadcrumb}
-    <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>
+    {!barTitle && <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>}
     {tabs}
     <div className="next-stack">{children}</div>
   </section>
   if (auth) return <div className={s.auth}>{logo}{content}</div>
-  return <div className={s.shell} data-workspace>
+  return <div className={s.shell} data-workspace data-bar-title={barTitle || undefined}>
     <header className={s.bar}>
       {logo}
+      {barTitle && <h1>{title}</h1>}
       <div className={s.tools}>{toolbar}</div>
     </header>
     <nav className={s.rail} aria-label="Разделы продукта">
