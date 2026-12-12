@@ -8,6 +8,8 @@ import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
 import { approved, snapshot, text } from '../model/specification'
 import { candidates, historyKey, list, send, terms, type Candidate } from '../model/project'
+import { Catalog, Market } from './market'
+import { offers, winner } from '../model/market'
 import s from './project.module.css'
 
 type Preview = {team: Candidate; caseIndex?: number}
@@ -68,6 +70,7 @@ function TeamCard({team, checked, toggle, open}: {
       <strong title="Демонстрационная оценка"><meter min={0} max={100} value={compatibility} aria-label="Совместимость"/>Совместимость {compatibility}%</strong>
     </div>
     <p>{team.about}</p>
+    {offers[team.id] && <small>{[offers[team.id].industry,offers[team.id].kind,offers[team.id].technology].join(' · ')}</small>}
     <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     <div className={s.reason}>
       <strong>Почему рекомендуем</strong>
@@ -141,12 +144,24 @@ export function CustomerProject({screen}: {screen: string}) {
   const {price,time} = terms(c)
   const patch = (values: typeof c) => update(draft => { Object.assign(draft.customer,values) })
   const name = (id:string) => teams.find(team => team.id === id)?.name || text(c,'team:'+id) || 'Недоступная команда'
+  const directory = <Catalog teams={teams}>{team =>
+    <article key={team.id} className={s.team}>
+      <div className={s.row}><h3>{team.name}</h3><button onClick={() => open({team})}>Открыть профиль</button></div>
+      <p>{team.about}</p>
+      <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+    </article>}
+  </Catalog>
   if (!approved(c)) return <div className={s.root}>
     <section className={s.panel}>
       <h2>Сначала утвердите актуальную версию ТЗ</h2>
       {c.draftId ? <Action primary to={c.confirmed ? 'client-spec' : 'client-review'}>{c.confirmed ? 'Проверить ТЗ' : 'К диагностике'}</Action>
         : <Action primary to="home-client">Описать задачу</Action>}
     </section><DeliveryStatus/>
+    {!exchange && !dashboard && <>
+      <h2>Каталог подрядчиков</h2>
+      {teams.length ? directory : <p>Проверенных команд пока нет</p>}
+      {preview && <Profile preview={preview} close={() => open(undefined)}/>}
+    </>}
   </div>
   return <div className={s.root}>
     <section className={s.hero}>
@@ -154,6 +169,8 @@ export function CustomerProject({screen}: {screen: string}) {
       <div>{price} · {time}</div>
       <details><summary>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
     </section>
+    {(exchange || dashboard || winner(c)) && <Market teams={teams} overview={!exchange}
+      open={team => open({team,caseIndex:team.featured ? team.entries.indexOf(team.featured) : undefined})}/>}
     {dashboard ? <>
       <div className={s.row}>
         <h2>Приглашено команд · {sent.length}</h2>
@@ -161,14 +178,17 @@ export function CustomerProject({screen}: {screen: string}) {
       </div>
       <DeliveryStatus/>
       <Action to="client-match">К рекомендациям</Action>
+    </> : winner(c) ? <>
+      <DeliveryStatus/>
+      <Action to="client-dashboard">Главная заказчика</Action>
     </> : <div className={s.columns}>
       <div className={s.stack}>
         {exchange && <DeliveryStatus/>}
         {available.length > 0 ? <>
           <h2>{exchange ? 'Ещё команды' : 'По релевантности задаче'}</h2>
-          {available.map(team => <TeamCard key={team.id} team={team} open={open} checked={picked.includes(team.id)}
+          <Catalog teams={available}>{team => <TeamCard key={team.id} team={team} open={open} checked={picked.includes(team.id)}
             toggle={() => patch({['team:'+team.id]:team.name, failed:failed.filter(id => id !== team.id), picked:picked.includes(team.id) ?
-              picked.filter(id => id !== team.id) : [...picked,team.id]})}/>)}
+              picked.filter(id => id !== team.id) : [...picked,team.id]})}/>}</Catalog>
         </> : <section className={s.panel}>
           <h2>{sent.length ? 'Все доступные команды приглашены' : 'Проверенных команд пока нет'}</h2>
           <Action to="client-review">Вернуться к требованиям</Action>
