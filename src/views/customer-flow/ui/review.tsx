@@ -6,9 +6,11 @@ import { ArrowRight, Building2, FileText, Pencil, ScanSearch } from 'lucide-reac
 import { useDemo } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
 import { Action } from '@/shared/ui/flow'
-import { field, Form, str, strings } from '@/shared/ui/form'
+import { field, Form, strings } from '@/shared/ui/form'
 import { industries } from '../model/diagnosis'
-import { aiOptions, approved, assess, documentFields, estimate, pairs, savePairs, scales, sections, text, type Customer } from '../model/specification'
+import { approved, assess, documentFields, estimate, pairs, savePairs, scales, sections, text, type Customer } from '../model/specification'
+import { Deadline, Terms } from './conditions'
+import { SolutionChat } from './solution-chat'
 import s from './review.module.css'
 
 const profile = [
@@ -18,13 +20,9 @@ const profile = [
   field('software', 'Используемые системы'),
 ]
 const details = [
-  field('problem', 'Проблема', {type:'textarea', required:true}),
-  field('cause', 'Возможная причина', {type:'textarea', required:true}),
-  field('target', 'Желаемый результат', {type:'textarea', required:true}),
-  field('solution', 'Решение', {type:'textarea', required:true}),
-  field('reason', 'Почему это подходит', {type:'textarea', required:true}),
-  field('ai', 'Нужен ли ИИ', {type:'select', options:aiOptions, required:true}),
-]
+  ['problem','Проблема'], ['cause','Возможная причина'], ['target','Желаемый результат'],
+  ['solution','Решение'], ['reason','Почему это подходит'], ['ai','Нужен ли ИИ'],
+] as const
 
 function useProject() {
   const {state, update} = useDemo()
@@ -41,7 +39,7 @@ function Facts({items}: {items: [string, string][]}) {
 export function Review() {
   const {c, save, navigate, range} = useProject()
   const [index, select] = useState(0)
-  const [edit, setEdit] = useState<'profile' | 'pair' | 'correct' | 'deadline' | null>(null)
+  const [edit, setEdit] = useState<'profile' | 'chat' | 'deadline' | null>(null)
   const [message, notify] = useState('')
   const list = pairs(c)
   const pair = list[index] || list[0]
@@ -77,42 +75,19 @@ export function Review() {
         <h2><ScanSearch/>Результат диагностики</h2>
         {list.length > 1 && <div className={s.buttons}>{list.map((_, i) =>
           <button key={i} disabled={!!edit} aria-pressed={index === i} onClick={() => select(i)}>Проблема {i + 1}</button>)}</div>}
-        {edit === 'pair' ? <Form key={'pair'+index} fields={details} defaults={pair}
-          label="Сохранить решение" submit={v => {
-            const revised = pairs(c)
-            const entry = revised[index]
-            const changed = str(v,'problem') !== pair.problem
-            const next = assess(str(v,'problem'), c)
-            for (const key of Object.keys(pair) as (keyof typeof pair)[]) {
-              const incoming = str(v,key)
-              entry[key] = changed && incoming === pair[key] && key !== 'target' && key !== 'problem' ? next[key] : incoming
-            }
-            revise(savePairs(revised))
-          }}>{cancel}</Form> : <>
-          <Facts items={details.map(f => [f.label, pair[f.name as keyof typeof pair]])}/>
-          {edit === 'correct' ? <Form fields={[field('correction','В чём на самом деле проблема?', {type:'textarea', required:true})]}
-            label="Пересчитать решение" submit={v => {
-              const problem = str(v,'correction')
-              const revised = pairs(c)
-              revised[index] = {...pair, problem, ...assess(problem,c)}
-              revise(savePairs(revised))
-            }}>{cancel}</Form> : <div className={s.buttons}>
-            <button disabled={!!edit} onClick={() => setEdit('pair')}><Pencil/>Изменить решение</button>
-            <button disabled={!!edit} onClick={() => setEdit('correct')}>Проблема определена неверно</button>
-          </div>}
-        </>}
+        <Facts items={details.map(([key,label]) => [label, pair[key]])}/>
+        {edit === 'chat'
+          ? <SolutionChat c={c} index={index} apply={revise} close={() => setEdit(null)}/>
+          : <button className={s.primary} disabled={!!edit} onClick={() => setEdit('chat')}>Уточнить в чате<ArrowRight/></button>}
       </section>
     </div>
     <section className={s.summary}>
       <div><small>Оценка проекта · демо</small><strong>{range.price} · {range.time}</strong></div>
-      <div><small>Желаемый срок</small><strong>{c.weeksMax ? 'До ' + c.weeksMax + ' нед.' : 'Пока не определён'}</strong></div>
+      <div><small>Желаемый срок</small><strong>{c.weeksMax ? (c.weeksMin ? c.weeksMin + '–' : 'До ') + c.weeksMax + ' нед.' : 'Пока не определён'}</strong></div>
       <button disabled={!!edit} onClick={() => setEdit('deadline')}>{c.weeksMax ? 'Изменить срок' : 'Указать срок'}</button>
     </section>
     {edit === 'deadline' && <section className={s.panel}>
-      <Form fields={[field('weeksMax','Срок до, недель',{type:'number',required:true})]}
-        defaults={c} label="Сохранить срок" submit={v => {
-          revise({weeksMax: str(v,'weeksMax')})
-        }}>{cancel}</Form>
+      <Deadline c={c} save={revise} cancel={() => setEdit(null)}/>
     </section>}
     {message && <p role="status">{message}</p>}
     {!ready && <p>Для каждой задачи укажите проблему и желаемый результат.</p>}
@@ -127,7 +102,7 @@ export function Review() {
 }
 
 export function Specification() {
-  const {c, range} = useProject()
+  const {c, save, range} = useProject()
   if (!c.confirmed || !c.version) return <section className={s.panel}>
     <h2>Сначала подтвердите диагностику</h2><Action to="client-review">К результатам диагностики</Action>
   </section>
@@ -149,37 +124,9 @@ export function Specification() {
           <Action to="client-match" primary>Подобрать подрядчиков</Action>
         </> : <>
           {Number(c.version) > 1 && <p role="status">ТЗ пересобрано. Проверьте примечания и условия предыдущей версии.</p>}
-          <Terms key={String(c.draftId) + ':' + c.version}/>
+          <Terms c={c} save={save} key={String(c.draftId) + ':' + c.version}/>
         </>}
       </aside>
     </div>
   </div>
-}
-
-
-function Terms() {
-  const {c, save, navigate} = useProject()
-  // Preserve notes and ranges when reopening diagnostics, never carry approval to another version.
-  const [initial] = useState(c)
-  return (
-    <div className={s.terms} onChange={event => {
-      const input = event.target
-      if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) && input.name !== 'accepted') {
-        save({[input.name]: input.value})
-      }
-    }}>
-      <Form fields={[
-      field('notes','Примечания',{type:'textarea'}),
-      field('priceMin','Бюджет от, ₽',{type:'number'}), field('priceMax','Бюджет до, ₽',{type:'number'}),
-      field('weeksMin','Срок от, недель',{type:'number'}), field('weeksMax','Срок до, недель',{type:'number', required:true}),
-      field('accepted','Подтверждаю срок и версию ТЗ №' + c.version,{type:'check',required:true}),
-    ]} defaults={initial} label="Утвердить ТЗ и подобрать подрядчиков" submit={v => {
-      for (const [min,max] of [['priceMin','priceMax'],['weeksMin','weeksMax']]) {
-        if (v[min] && v[max] && Number(v[min]) > Number(v[max])) return {fields:{[max]:'Верхняя граница меньше нижней'}}
-      }
-      save({...strings(v), approval:c.version})
-      navigate('client-match')
-      }}/>
-    </div>
-  )
 }

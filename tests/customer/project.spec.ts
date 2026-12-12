@@ -109,3 +109,52 @@ test('скрытые кейсы и отсутствие допущенных к�
   await page.getByRole('link',{name:'Вернуться к требованиям'}).click()
   await expect(page).toHaveURL(/customer\/review$/)
 })
+
+test('панель, избранное и выбор адресата работают независимо', async ({page}) => {
+  await start(page)
+  const first = page.locator('article').first()
+  await expect(first.getByRole('meter')).toBeVisible()
+  await first.getByRole('button',{name:'В избранное'}).click()
+  await expect(first.getByRole('checkbox')).not.toBeChecked()
+  await page.getByRole('button',{name:/Избранное · 1/}).click()
+  await expect(page.getByRole('dialog')).toContainText('Метричное')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button',{name:'Свернуть меню'}).click()
+  await expect(page.getByRole('navigation',{name:'Разделы продукта'})).not.toBeVisible()
+  await page.getByRole('button',{name:'Развернуть меню'}).click()
+  await first.getByRole('checkbox').check()
+  await page.reload()
+  await expect(first.getByRole('checkbox')).toBeChecked()
+  await expect(first.getByRole('button',{name:'В избранное'})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('navigation',{name:'Разделы проекта'}).getByText('Предложения').click()
+  await expect(page).toHaveURL(/customer\/exchange$/)
+})
+
+for (const viewer of [false,true]) {
+  test('Меню остаётся в границах рабочей области — ' + (viewer ? 'просмотрщик' : 'продукт'), async ({page}) => {
+    await start(page,viewer)
+    const nav = page.getByRole('navigation',{name:'Разделы продукта'})
+    const bounds = await page.evaluate(() => {
+      const frame = document.querySelector('.next-viewer .product')
+      const area = frame || document.scrollingElement!
+      area.scrollTo({top:area.scrollHeight,behavior:'instant'})
+      const rect = frame?.getBoundingClientRect()
+      return {top:rect?.top ?? 0, bottom:rect?.bottom ?? innerHeight, scroll:area.scrollTop}
+    })
+    expect(bounds.scroll).toBeGreaterThan(0)
+    await expect.poll(async () => {
+      const box = (await nav.boundingBox())!
+      return Math.abs(box.y + box.height - bounds.bottom)
+    }).toBeLessThan(2)
+    await expect(nav.getByText('Настройки')).toBeInViewport({ratio:1})
+    await expect(nav.getByText('Новый проект')).toBeInViewport({ratio:1})
+    expect((await nav.boundingBox())!.y).toBeGreaterThanOrEqual(bounds.top + 71)
+    await page.getByRole('button',{name:'Свернуть меню'}).click()
+    await expect(nav).toBeHidden()
+    await page.getByRole('navigation',{name:'Разделы проекта'}).getByText('ТЗ',{exact:true}).click()
+    await expect(page).toHaveURL(/spec$/)
+    await expect(nav).toBeHidden()
+    await page.getByRole('button',{name:'Развернуть меню'}).click()
+    await expect(nav).toBeVisible()
+  })
+}

@@ -24,7 +24,7 @@ export function PhoneAuth({role, stage, responseOrder}: {
     path(step) + (order ? '?respond=' + encodeURIComponent(order.id) : '')
   const login = provider ? <Link className="secondary" href={authPath('provider-login')}>Изменить номер</Link>
     : <Action to="client-login">Изменить номер</Action>
-  if (stage === 'phone') return <Frame role={role} title={order ? 'Вход и регистрация' : 'Вход по телефону'} intro={order
+  if (stage === 'phone') return <Frame auth role={role} title={order ? 'Вход и регистрация' : 'Вход по телефону'} intro={order
     ? 'Для отклика на «' + order.title + '» подтвердите номер. Если вы впервые на платформе, поможем создать профиль.'
     : provider
     ? 'Демовход +7 900 000-00-01, 02 или 03. Другой номер открывает регистрацию.'
@@ -39,7 +39,7 @@ export function PhoneAuth({role, stage, responseOrder}: {
         else navigate('client-code')
       }} />
   </Frame>
-  if (stage === 'code') return <Frame role={role} title="Подтвердите телефон" intro="Демокод 1234. SMS не отправляется.">
+  if (stage === 'code') return <Frame auth role={role} title="Подтвердите телефон" intro="Демокод 1234. SMS не отправляется.">
     <Form fields={[field('code', 'Код подтверждения', {required: true, type: 'otp', max: 4, autoComplete: 'one-time-code'})]}
       label="Подтвердить" submit={v => {
         const phone = state.phone[role]
@@ -59,7 +59,7 @@ export function PhoneAuth({role, stage, responseOrder}: {
         else navigate(existingAccount.verification === 'approved' ? 'provider-response' : 'provider-verification')
       }}>{login}</Form>
   </Frame>
-  return <Frame role={role} title="Регистрация" intro="Введите имя после подтверждения телефона.">
+  return <Frame auth role={role} title="Регистрация" intro="Введите имя после подтверждения телефона.">
     <Form fields={[field('name', 'ФИО', {required: true, autoComplete: 'name', max: 120}),
       ...(provider ? [field('email', 'Электронная почта', {type: 'email'}), field('consent', 'Согласен на обработку данных в деморежиме', {type: 'check', required: true})] : [])]}
       label="Продолжить" submit={v => {

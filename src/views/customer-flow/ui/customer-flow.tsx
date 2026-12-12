@@ -2,7 +2,7 @@
 'use client'
 
 import { useDemo } from '@/entities/session'
-import { Frame } from '@/shared/ui/flow'
+import { Workspace } from './workspace'
 import { CustomerProject } from './project'
 import { PhoneAuth } from '@/features/phone-auth'
 import { Landing } from '@/widgets/landing'
@@ -18,7 +18,7 @@ export function CustomerFlow({screen}: {screen: string}) {
   if (screen === 'client-login') return <PhoneAuth role="client" stage="phone" />
   if (screen === 'client-code') return <PhoneAuth role="client" stage="code" />
   if (screen === 'client-name') return <PhoneAuth role="client" stage="register" />
-  const frame = (title: string, children: React.ReactNode, intro?: string) => <Frame role="client" title={title} intro={intro}>{children}</Frame>
+  const frame = (title: string, children: React.ReactNode, intro?: string) => <Workspace screen={screen} title={title} intro={intro}>{children}</Workspace>
   switch (screen) {
     case 'home-client':
       return <Landing role="client">

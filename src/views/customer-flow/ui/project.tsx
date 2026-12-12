@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, Bell, Check, FileText, X } from 'lucide-react'
+import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X } from 'lucide-react'
 import { useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
@@ -47,13 +47,26 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
 function TeamCard({team, checked, toggle, open}: {
   team: Candidate; checked: boolean; toggle: () => void; open: (value: Preview) => void
 }) {
-  return <article className={s.team} data-selected={checked}>
+  const {state, update} = useDemo()
+  const favorites = list(state.customer, 'favorites')
+  const favorite = favorites.includes(team.id)
+  const compatibility = Math.min(98, 72 + team.score * 3 + team.entries.length)
+  return <article id={'team-' + team.id} className={s.team} data-selected={checked}>
     <div className={s.row}>
-      <h3>{team.name}</h3>
-      <label><input type="checkbox" aria-label={team.name} checked={checked} onChange={toggle}/>
-        {checked ? 'Выбрано' : 'Выбрать'}</label>
+      <h3 id={'name-' + team.id}>{team.name}</h3>
+      <div className={s.selection}>
+        <button aria-label="В избранное" aria-describedby={'name-' + team.id} aria-pressed={favorite}
+          onClick={() => update(d => {d.customer.favorites = favorite ? favorites.filter(id => id !== team.id) : [...favorites, team.id]})}>
+          <Bookmark size={19} fill={favorite ? 'currentColor' : 'none'}/>
+        </button>
+        <label><input type="checkbox" aria-label={team.name} checked={checked} onChange={toggle}/>
+          <span>{checked && <Check size={14}/>}</span>{checked ? 'Выбрано' : 'Выбрать'}</label>
+      </div>
     </div>
-    <span className={s.verified}><BadgeCheck size={16}/>Компания проверена</span>
+    <div className={s.match}>
+      <span className={s.verified}><BadgeCheck size={17}/>Компания проверена</span>
+      <strong title="Демонстрационная оценка"><meter min={0} max={100} value={compatibility} aria-label="Совместимость"/>Совместимость {compatibility}%</strong>
+    </div>
     <p>{team.about}</p>
     <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     <div className={s.reason}>
@@ -137,8 +150,7 @@ export function CustomerProject({screen}: {screen: string}) {
   </div>
   return <div className={s.root}>
     <section className={s.hero}>
-      <span><FileText size={17}/>Проект · ТЗ №{c.version || '1'}</span>
-      <h2>{text(c,'problem') || text(c,'goal')}</h2>
+      <span><FileText size={17}/>ТЗ №{c.version || '1'}</span>
       <div>{price} · {time}</div>
       <details><summary>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
     </section>

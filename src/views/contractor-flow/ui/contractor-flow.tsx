@@ -5,7 +5,7 @@ import { useDemo } from '@/entities/session'
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { providerMarketOrders } from '@/entities/order'
-import { Action, Frame, CabinetHeader } from './cabinet'
+import { Action, Frame } from './cabinet'
 import { PhoneAuth } from '@/features/phone-auth'
 import { ContractorHome } from './home'
 import styles from './cabinet.module.css'
@@ -16,10 +16,11 @@ const profileScreens = ['provider-profile', 'provider-settings', 'provider-verif
 
 export function ContractorFlow({screen}: {screen: string}) {
   if (screen === 'home-provider') return <ContractorHome />
-  const auth = ['provider-login', 'provider-code', 'provider-register'].includes(screen)
-  return <div className={styles.cabinet} data-pd-theme="light" data-screen={screen} data-auth={auth || undefined}>
-    <CabinetHeader auth={auth} />
-    {auth ? <Suspense><ContractorAuth screen={screen} /></Suspense> : <CabinetScreen screen={screen} />}
+  if (['provider-login', 'provider-code', 'provider-register'].includes(screen)) {
+    return <Suspense><ContractorAuth screen={screen} /></Suspense>
+  }
+  return <div className={styles.cabinet} data-pd-theme="light" data-screen={screen}>
+    <CabinetScreen screen={screen} />
   </div>
 }
 
