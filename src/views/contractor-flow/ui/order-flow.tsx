@@ -232,8 +232,10 @@ export function OrderFlow({screen}: {screen: string}) {
       return frame('Уведомления',account ? <Notifications side="contractor"/> : access)
     case 'provider-favorites': {
       if (!account) return frame('Избранное',access)
-      const saved = (account.favorites ?? []).map(id => available.find(item => item.id === id) ||
-        (approved ? invites.find(item => item.id === id) : undefined)).filter((item):item is Order => !!item)
+      const saved = (account.favorites ?? []).flatMap(id => {
+        const item = available.find(o => o.id === id) || (approved ? invites.find(o => o.id === id) : undefined)
+        return item ? [item] : []
+      })
       return frame('Избранное',saved.length ? saved.map(item => row(item,'Смотреть заказ',() => go('order',item))) :
         <Card title="Нет сохранённых заказов"><p>Нажмите на закладку рядом с заказом на бирже.</p>
           <Action to="provider-market">Открыть биржу</Action></Card>)

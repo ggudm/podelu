@@ -28,7 +28,7 @@ export function Frame({title, intro, children}: {title: string; intro?: string; 
   const navigation = sections.map(([id, label, Icon]) =>
     id === 'home-client' && state.showcaseProjects
       ? <a key={id} href={path('client-dashboard')+'?demo=1'}><Icon/>Демо заказчика</a> :
-    <Link key={id} href={path(id)} aria-current={current === path(id) ? 'page' : undefined}>
+    <Link key={id} href={path(id)} aria-label={id === 'provider-notifications' ? label : undefined} aria-current={current === path(id) ? 'page' : undefined}>
       <Icon />{label}{id === 'provider-notifications' && unread > 0 && <span className={s.unread}>{unread}</span>}
     </Link>)
   return <Workspace role="provider" title={title} intro={intro} navigation={navigation}>
