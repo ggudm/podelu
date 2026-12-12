@@ -9,12 +9,14 @@ import { useNavigate } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
 import { providerCatalog, providerMarketOrders } from '@/entities/order'
-import { publication, publicResult, useDemo, type Account } from '@/entities/session'
+import { publication, publicResult, visibleCase, useDemo, type Account } from '@/entities/session'
 import { field, Form, str, strings } from '@/shared/ui/form'
 import { Action, Card, Frame } from './cabinet'
 import { Logo, LogoEditor } from './logo'
 import styles from './profile.module.css'
 import { statuses } from '../model/verification'
+import { CaseList } from './case-list'
+import { CaseEditor } from './case-editor'
 import { Verification } from './verification'
 
 const catalogs = [
@@ -110,22 +112,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
     }
     case 'provider-case': {
       const existing = account.cases.find(item => item.id === state.editCase)
-      return frame(existing ? 'Редактировать кейс' : 'Добавить кейс', <Form draftKey={account.identity + ':case:' + (existing?.id ?? 'new')} fields={[
-        field('type', 'Тип кейса', {type: 'select', options: ['Коммерческий', 'Некоммерческий'], required: true}),
-        field('title', 'Название проекта', {required: true}), field('industry', 'Отрасль', {type: 'select', options: providerCatalog.industries, required: true}),
-        field('role', 'Ваша роль и вклад', {required: true}), field('period', 'Период реализации', {required: true}),
-        field('entity', 'Через какое юрлицо выполнялись работы'), field('entityRelation', 'ИНН и связь с другим юрлицом'),
-        field('summary', 'Задача, решение и результат для публичного профиля', {type: 'textarea', required: true}),
-        field('nda', 'Обезличить кейс под NDA', {type: 'check'}), field('contract', 'Договор или заказ'), field('evidence', 'Акт или подтверждение выполнения'),
-      ]} defaults={{...existing?.fields, nda: existing?.fields.nda === 'yes'}} label="Сохранить черновик" submit={(v, intent) => {
-        if (intent === 'review' && v.type === 'Коммерческий' && (!v.contract || !v.evidence)) return 'Укажите договор и подтверждение выполнения'
-        save(target => {
-          const item = {id: existing?.id ?? crypto.randomUUID(), fields: {...strings(v), nda: v.nda ? 'yes' : ''},
-            status: intent === 'review' ? 'На проверке' : 'Черновик'}
-          target.cases = [...target.cases.filter(entry => entry.id !== item.id), item]
-        })
-        go('portfolio')
-      }}><Button variant="outline" type="submit" value="review">Отправить на проверку</Button></Form>)
+      return <CaseEditor key={existing?.id ?? 'new'} item={existing}/>
     }
     default: {
       const publicMode = screen === 'provider-public'
@@ -152,19 +139,11 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             <Button onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</Button>
           </>}</div>
         </Card>
-        <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && (!publicMode || item.fields.nda !== 'yes') && item.fields.type === 'Коммерческий').length}</p>
+        <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => (publicMode ? visibleCase(item) : item.status === 'Подтверждён') && item.fields.type === 'Коммерческий').length}</p>
           <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p></Card>
-        {account.cases.filter(item => !publicMode || (item.status === 'Подтверждён' && item.fields.nda !== 'yes')).map(item => <Card key={item.id}
-          title={item.fields.nda === 'yes' ? (item.fields.industry || 'Проект') + ' · кейс под NDA' : item.fields.title}>
-          <p>{item.status}</p><p>{item.fields.summary}</p>
-          {!publicMode && <div className={ui.actions}>
-            <Button variant="outline" onClick={() => { update(draft => { draft.editCase = item.id }); go('case') }}>Редактировать кейс</Button>
-            {item.status === 'На проверке' && <Button variant="outline" onClick={() => save(target => {
-              const entry = target.cases.find(entry => entry.id === item.id)
-              if (entry) entry.status = 'Подтверждён'
-            })}>Подтвердить кейс в демо</Button>}
-          </div>}
-        </Card>)}
+        <CaseList account={account} publicMode={publicMode}/>
+        {verified.length > 0 ? <h2>Безопасные сделки</h2> : !publicMode &&
+          <Card title="Безопасные сделки"><p>Здесь появятся результаты сделок после проверки замеров.</p></Card>}
         {verified.filter(item => !publicMode || publicResult(item)).map((item, index) =>
           <Card key={index} title="Подтверждённый результат безопасной сделки">
             <p>{item.terms.metric} · {item.terms.baseline ? item.terms.baseline + ' → ' : ''}{item.metrics?.measured} {item.terms.unit}</p>

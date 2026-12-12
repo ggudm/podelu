@@ -7,6 +7,8 @@ import { Frame } from '@/shared/ui/flow'
 import { Button } from '@/shared/ui/kit'
 import { decide, decisions, fieldsFor, statuses, types, validate } from '../model/verification'
 import { Card } from './cabinet'
+import { CaseReview } from './case-review'
+import styles from './cases.module.css'
 import { History } from './verification-history'
 import s from './verification.module.css'
 import ui from './cabinet.module.css'
@@ -17,6 +19,9 @@ const actions:Record<string,string> = {
 
 export function ManagerReview() {
   const {state} = useDemo()
+  const [casesOpen,setCasesOpen] = useState(false)
+  const cases = Object.values(state.accounts).flatMap(team =>
+    team.cases.filter(c => c.status === 'На проверке').map(item => ({team,item})))
   const [selected,setSelected] = useState('')
   const queue = Object.values(state.accounts)
     .filter(a => decisions[a.verification] || ['revision','rejected'].includes(a.verification))
@@ -24,13 +29,21 @@ export function ManagerReview() {
   const account = queue.find(a => a.identity === selected) ?? queue[0]
   return <Frame role="provider" title="Проверка исполнителей" navigation={<div className={s.queue}>
     <strong>Менеджер · демо</strong>
+    {casesOpen ? <small>Работы на проверке · {cases.length}</small> : <>
     {queue.length === 0 && <small>Очередь пуста</small>}
     {queue.map(a => <button key={a.identity} className={s.team} aria-pressed={a === account}
       onClick={() => setSelected(a.identity)}>{a.company || a.name}<small>{statuses[a.verification]}</small></button>)}
+    </>}
   </div>}>
     <div className={ui.stack}>
       <p>Демонстрационная очередь этого браузера. Решение и комментарий увидит исполнитель.</p>
-      {account ? <Review key={account.identity+account.verification} account={account}
+      <div className={styles.tabs}>
+        <Button aria-pressed={!casesOpen} variant={casesOpen ? 'outline' : undefined} onClick={() => setCasesOpen(false)}>Анкеты</Button>
+        <Button aria-pressed={casesOpen} variant={casesOpen ? undefined : 'outline'} onClick={() => setCasesOpen(true)}>Кейсы · {cases.length}</Button>
+      </div>
+      {casesOpen ? cases.length ? cases.map(({team,item}) =>
+        <CaseReview key={team.identity+item.id} account={team} item={item}/>) : <Card title="Нет кейсов на проверке"/> :
+        account ? <Review key={account.identity+account.verification} account={account}
         select={() => setSelected(account.identity)}/> : <Card title="Нет анкет для проверки"/>}
     </div>
   </Frame>
@@ -84,7 +97,7 @@ function Review({account,select}:{account:Account;select:()=>void}) {
 function Finance({account}:{account:Account}) {
   const {legal} = account
   const sample = legal.inn === '7701234560'
-  const cases = account.cases.filter(c => c.fields.type === 'Коммерческий')
+  const cases = account.cases.filter(c => c.status !== 'Черновик' && c.fields.type === 'Коммерческий')
   const other = cases.filter(c => c.fields.entity && c.fields.entity.trim().toLowerCase() !== legal.legalName?.toLowerCase())
   return <Card title="Финансы и кейсы · 2025">
     <p>{sample ? 'Демоотчёт по ИНН · выручка 1 200 000 ₽ · прибыль 180 000 ₽' : 'Финансового отчёта по этому ИНН в демобазе нет.'}</p>

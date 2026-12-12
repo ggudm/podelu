@@ -1,0 +1,101 @@
+import { test, expect, type Page } from '@playwright/test'
+
+test.setTimeout(90000)
+
+const button = (page:Page,name:string) => page.getByRole('button',{name,exact:true})
+const send = (page:Page) => button(page,'Отправить на проверку').click()
+const documentFile = (name:string) => ({name,mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 demo '+name)})
+
+async function open(page:Page,viewer=false) {
+  await page.goto('/contractor')
+  await page.evaluate(key => localStorage.setItem(key,JSON.stringify({
+    active:'demo',orderId:'demo-crm',customer:{draftId:'example',version:'2',approval:'2',problem:'Запрос'},
+    accounts:{demo:{identity:'team',company:'Север',name:'Тестовый представитель',verification:'approved',
+      profile:{},legal:{},cases:[],threads:{},projects:{},responses:{}}}
+  })),viewer ? 'podelu-next-demo-v1' : 'podelu-product-demo-v1')
+  await page.goto(viewer ? '/viewer/provider-portfolio' : '/contractor/portfolio')
+  await expect(page.getByText('Добавьте первую работу')).toBeVisible()
+  await button(page,'Добавить кейс').click()
+}
+
+async function fill(page:Page) {
+  await page.getByRole('combobox',{name:'Отрасль'}).selectOption('Услуги')
+  for (const [name,value] of Object.entries({'Название проекта':'Автоматизация заявок','Период реализации':'2025',
+    'Ваша роль и вклад':'Разработчик','Задача':'Разбор входящей почты','Решение':'Настроили CRM',
+    'Технологии':'Python','Результат':'Обработка за минуту'})) await page.getByLabel(name,{exact:true}).fill(value)
+}
+
+test('B3 · документы, доработка, публикация и NDA без потери допуска',async ({page,context}) => {
+  await open(page)
+  await button(page,'Сохранить черновик').click()
+  await button(page,'Редактировать кейс').click()
+  await fill(page)
+  await page.getByLabel('Стоимость вашей части').fill('123456')
+  await send(page)
+  await expect(page.getByText('Приложите договор и подтверждение выполнения')).toBeVisible()
+  await page.getByLabel('Договор или заказ').setInputFiles(documentFile('bad.txt'))
+  await expect(page.getByText('Допустимы PDF, PNG и JPEG')).toBeVisible()
+  await page.getByLabel('Договор или заказ').setInputFiles(documentFile('private.pdf'))
+  await page.getByLabel('Акт или подтверждение').setInputFiles(documentFile('proof.pdf'))
+  await send(page)
+  await expect(page.getByText('На проверке',{exact:true}).first()).toBeVisible()
+  await expect(button(page,'Подтвердить кейс')).toHaveCount(0)
+  const manager = await context.newPage()
+  await manager.goto('/contractor/review')
+  await manager.reload()
+  await button(manager,'Кейсы · 1').click()
+  const download = manager.waitForEvent('download')
+  await button(manager,'Скачать · private.pdf').click()
+  expect((await download).suggestedFilename()).toBe('private.pdf')
+  await button(manager,'Запросить уточнение').click()
+  await expect(manager.getByText('Объясните решение исполнителю')).toBeVisible()
+  await manager.getByLabel('Комментарий по кейсу').fill('Уточните результат')
+  await button(manager,'Запросить уточнение').click()
+  await expect(page.getByText('Уточните результат').first()).toBeVisible()
+  await expect(page.getByText('Допущен',{exact:true})).toBeVisible()
+  await button(page,'Редактировать кейс').click()
+  await page.getByLabel('Результат',{exact:true}).fill('Обработка за 30 секунд')
+  await send(page)
+  await button(manager,'Подтвердить кейс').click()
+  await expect(page.getByText('Подтверждён',{exact:true}).first()).toBeVisible()
+  await page.goto('/customer/match')
+  await page.locator('#team-team').getByText('Открыть профиль').click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Автоматизация заявок').click()
+  await expect(dialog).toContainText('Обработка за 30 секунд')
+  await expect(dialog).not.toContainText(/private.pdf|proof.pdf|123456|Уточните результат/)
+  await page.goto('/contractor/portfolio')
+  await button(page,'Редактировать кейс').click()
+  await page.getByLabel('Закрытый кейс под NDA').check()
+  await send(page)
+  await button(manager,'Подтвердить кейс').click()
+  await expect(page.getByText(/NDA · скрыт/)).toBeVisible()
+  await page.goto('/contractor/public')
+  await expect(page.getByText('Нет опубликованных кейсов')).toBeVisible()
+  await page.goto('/customer/match')
+  await page.locator('#team-team').getByText('Открыть профиль').click()
+  await expect(dialog).not.toContainText(/Автоматизация заявок|Обработка за 30 секунд/)
+})
+
+test('B3 · учебный кейс без документов, отказ и повторная проверка в карте',async ({page}) => {
+  await open(page,true)
+  await page.getByLabel('Тип кейса').selectOption('Некоммерческий')
+  await fill(page)
+  await send(page)
+  await expect(page.getByText('На проверке',{exact:true}).first()).toBeVisible()
+  await page.goto('/viewer/provider-review')
+  await button(page,'Кейсы · 1').click()
+  await page.getByLabel('Комментарий по кейсу').fill('Нужно описание вклада')
+  await button(page,'Отклонить кейс').click()
+  await page.goto('/viewer/provider-portfolio')
+  await button(page,'Редактировать кейс').click()
+  await send(page)
+  await page.goto('/viewer/provider-review')
+  await button(page,'Кейсы · 1').click()
+  await button(page,'Подтвердить кейс').click()
+  await page.goto('/viewer/provider-public')
+  await expect(page.getByText('Автоматизация заявок',{exact:true})).toBeVisible()
+  await expect(page.getByText('Подтверждённые коммерческие кейсы: 0')).toBeVisible()
+  await page.goto('/contractor/review')
+  await expect(button(page,'Кейсы · 0')).toBeVisible()
+})
