@@ -1,13 +1,16 @@
 // @role исполнитель
 'use client'
 
+import { Button } from '@/shared/ui/kit'
+import ui from './cabinet.module.css'
+
 import { useNavigate } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import { useState } from 'react'
-import { providerCatalog } from '@/entities/order'
+import { providerCatalog, providerMarketOrders } from '@/entities/order'
 import { useDemo, type Account } from '@/entities/session'
 import { field, Form, str, strings, type Values } from '@/shared/ui/form'
-import { Action, Card, Frame } from '@/shared/ui/flow'
+import { Action, Card, Frame } from './cabinet'
 import { Logo, LogoEditor } from './logo'
 import styles from './profile.module.css'
 
@@ -39,6 +42,7 @@ const profileFields = [
 
 export function Portfolio({screen, account}: {screen: string; account: Account}) {
   const { state, update } = useDemo()
+  const selectedOrder = providerMarketOrders.find(order => order.id === state.orderId)
   const navigate = useNavigate()
   const [legalType, setLegalType] = useState(account.legal.type ?? '')
   const [example, setExample] = useState(false)
@@ -47,13 +51,13 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
     if (draft.active) change(draft.accounts[draft.active])
   })
   const go = (id: ContractorStep) => navigate(`provider-${id}`)
-  const frame = (title: string, body: React.ReactNode) => <Frame role="provider" title={title}>{body}</Frame>
+  const frame = (title: string, body: React.ReactNode) => <Frame title={title}>{body}</Frame>
   switch (screen) {
     case 'provider-profile':
       return frame('Профессиональный профиль', <>
         <Card title={statuses[account.verification]}>
           <p>Формат команды видят заказчики. Юридический статус и реквизиты указываются отдельно в настройках.</p>
-          <div className="next-actions">
+          <div className={ui.actions}>
             <Action to="provider-settings">Настройки проверки</Action>
             <Action to="provider-portfolio">Профиль и портфолио</Action>
           </div>
@@ -69,7 +73,9 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
               Object.assign(target.profile, strings(v))
               for (const {name} of catalogs) if (Array.isArray(v[name])) target.profile[name] = v[name]
             })
-            go(account.company ? 'portfolio' : 'market')
+            if (account.company) go('portfolio')
+            else if (!selectedOrder) go('market')
+            else go(account.verification === 'approved' ? 'response' : 'verification')
           }} />
         </div>
       </>)
@@ -77,7 +83,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
       return frame('Настройки', <>
         <Card title="Допуск к заказам"><p>{statuses[account.verification]}</p>
           <p>Юридический статус — {account.legal.type || 'не указан'}. Реквизиты доступны только для проверки.</p>
-          <div className="next-actions"><Action to="provider-verification">Юридические данные</Action>
+          <div className={ui.actions}><Action to="provider-verification">Юридические данные</Action>
             <Action to="provider-profile">{account.company ? 'Редактировать профиль' : 'Продолжить заполнение профиля'}</Action>
           </div>
         </Card>
@@ -95,10 +101,10 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             }} />
           {saved && <p role="status">Настройки сохранены</p>}
         </div>
-        <button className="secondary" onClick={() => {
+        <Button variant="outline" onClick={() => {
           update(draft => { delete draft.active; delete draft.orderId; delete draft.editCase })
           go('login')
-        }}>Выйти</button>
+        }}>Выйти</Button>
       </>)
     case 'provider-verification': {
       const entity = legalType === legalTypes[0]
@@ -108,11 +114,16 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
         registrationId: entity ? '1237700123456' : '323770012345678', representative: account.name, role: 'Руководитель', selfStatus: true} : {}
       return frame('Юридические данные', <>
         <Card title="Статус проверки"><p>{statuses[account.verification]}</p>
+          {selectedOrder && <p>Ваш заказ — «{selectedOrder.title}»</p>}
+          {selectedOrder && account.verification === 'approved' && <Action primary to="provider-response">Перейти к отклику</Action>}
           {account.verification === 'revision' && <p>Уточните реквизиты или полномочия представителя и подайте анкету повторно.</p>}
           {account.verification === 'rejected' && <p>Причина отказа в демо — недостаточно сведений о полномочиях представителя.</p>}
-          {account.verification === 'pending' && <div className="next-actions">
+          {account.verification === 'pending' && <div className={ui.actions}>
             {[['revision', 'Запросить уточнения'], ['rejected', 'Отклонить анкету'], ['approved', 'Подтвердить допуск']].map(([status, title]) =>
-              <button key={status} className="secondary" onClick={() => save(target => { target.verification = status })}>{title}</button>)}
+              <Button key={status} variant="outline" onClick={() => {
+                save(target => { target.verification = status })
+                if (status === 'approved' && selectedOrder) go('response')
+              }}>{title}</Button>)}
           </div>}
         </Card>
         <Card><label className="field"><span id="legal-type-label">Юридический статус</span>
@@ -132,7 +143,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             target.verification = requiresLegal ? 'pending' : 'unresolved'
             target.legal = {...strings(v), type: legalType, selfStatus: v.selfStatus ? 'yes' : ''}
           })}>
-          {requiresLegal && <button type="button" className="secondary" onClick={() => setExample(true)}>Подставить пример по ИНН</button>}
+          {requiresLegal && <Button type="button" variant="outline" onClick={() => setExample(true)}>Подставить пример по ИНН</Button>}
         </Form>}
       </>)
     }
@@ -153,7 +164,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
           target.cases = [...target.cases.filter(entry => entry.id !== item.id), item]
         })
         go('portfolio')
-      }}><button className="secondary" type="submit" value="review">Отправить на проверку</button></Form>)
+      }}><Button variant="outline" type="submit" value="review">Отправить на проверку</Button></Form>)
     }
     default: {
       const publicMode = screen === 'provider-public'
@@ -168,16 +179,16 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
           {catalogs.map(({name, label}) => Array.isArray(account.profile[name]) && <p key={name}><strong>{label} </strong>{account.profile[name].join(', ')}</p>)}
           {account.profile.minBudget && <p>Проекты от {Number(account.profile.minBudget).toLocaleString('ru-RU')} ₽</p>}
           {account.profile.achievements && <p className="preserve-lines"><strong>Достижения </strong>{account.profile.achievements}</p>}
-          <div className="next-actions">
+          <div className={ui.actions}>
             {Object.entries({website: 'Сайт', professionalLink: 'Профессиональный профиль', portfolioLink: 'Портфолио команды'}).map(([key, label]) => {
               const url = account.profile[key]
               return typeof url === 'string' && /^https?:\/\//i.test(url) &&
                 <a key={key} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>
             })}
           </div>
-          <div className="next-actions">{publicMode ? <Action to="provider-portfolio">К портфолио</Action> : <>
+          <div className={ui.actions}>{publicMode ? <Action to="provider-portfolio">К портфолио</Action> : <>
             <Action to="provider-profile">Редактировать профиль</Action><Action to="provider-public">Публичный профиль</Action>
-            <button className="primary" onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</button>
+            <Button onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</Button>
           </>}</div>
         </Card>
         <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && item.fields.type === 'Коммерческий').length}</p>
@@ -185,12 +196,12 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
         {account.cases.filter(item => !publicMode || item.status === 'Подтверждён').map(item => <Card key={item.id}
           title={item.fields.nda === 'yes' ? (item.fields.industry || 'Проект') + ' · кейс под NDA' : item.fields.title}>
           <p>{item.status}</p><p>{item.fields.summary}</p>
-          {!publicMode && <div className="next-actions">
-            <button className="secondary" onClick={() => { update(draft => { draft.editCase = item.id }); go('case') }}>Редактировать кейс</button>
-            {item.status === 'На проверке' && <button className="secondary" onClick={() => save(target => {
+          {!publicMode && <div className={ui.actions}>
+            <Button variant="outline" onClick={() => { update(draft => { draft.editCase = item.id }); go('case') }}>Редактировать кейс</Button>
+            {item.status === 'На проверке' && <Button variant="outline" onClick={() => save(target => {
               const entry = target.cases.find(entry => entry.id === item.id)
               if (entry) entry.status = 'Подтверждён'
-            })}>Подтвердить кейс в демо</button>}
+            })}>Подтвердить кейс в демо</Button>}
           </div>}
         </Card>)}
         {verified.filter(item => !publicMode || item.published).map((item, index) =>

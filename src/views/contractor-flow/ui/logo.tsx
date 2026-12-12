@@ -1,6 +1,9 @@
 // @role исполнитель
 'use client'
 
+import ui from './cabinet.module.css'
+import { Button } from '@/shared/ui/kit'
+
 import Image from 'next/image'
 import { useState } from 'react'
 import { useDemo } from '@/entities/session'
@@ -43,7 +46,7 @@ export function LogoEditor() {
   }
   return <>
     <p>Фото или логотип сохраняется сразу. PNG, JPEG или WebP до 5 МБ.</p>
-    <div className="next-actions">
+    <div className={ui.actions}>
       <Logo value={profile.logo} />
       <input type="file" aria-label="Фото или логотип" style={{maxWidth: '100%'}} disabled={busy}
         accept="image/jpeg,image/png,image/webp" onChange={event => {
@@ -51,7 +54,7 @@ export function LogoEditor() {
           event.target.value = ''
           if (file) void upload(file)
         }} />
-      {profile.logo && <button className="secondary" disabled={busy} onClick={() => {save(''); setError('')}}>Удалить изображение</button>}
+      {profile.logo && <Button variant="outline" disabled={busy} onClick={() => {save(''); setError('')}}>Удалить изображение</Button>}
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
   </>

@@ -1,11 +1,14 @@
 // @role исполнитель
 'use client'
 
+import { Button } from '@/shared/ui/kit'
+import ui from './cabinet.module.css'
+
 import { useNavigate } from '@/shared/routing/navigation'
 import type { ContractorStep } from '@/shared/routing/routes'
 import type { Order } from '@/entities/order'
 import { useDemo, type Project } from '@/entities/session'
-import { Action, Card, Frame } from '@/shared/ui/flow'
+import { Action, Card, Frame } from './cabinet'
 import { field, Form, strings } from '@/shared/ui/form'
 
 const workStages: Record<string, {label: string; next: string}> = {
@@ -20,7 +23,7 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
   const { update, account } = useDemo()
   const navigate = useNavigate()
   const go = (id: ContractorStep) => navigate(`provider-${id}`)
-  const frame = (title: string, content: React.ReactNode) => <Frame role="provider" title={title} intro={order.title}>{content}</Frame>
+  const frame = (title: string, content: React.ReactNode) => <Frame title={title} intro={order.title}>{content}</Frame>
   const change = (action: (project: Project) => void) => update(draft => {
     const item = draft.active && draft.accounts[draft.active].projects[order.id]
     if (item) action(item)
@@ -53,7 +56,7 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
     case 'provider-deal':
       return frame('Согласуйте формат сделки', project
         ? <Card title="У заказа уже есть проект"><Action to={projectRoute}>Открыть проект</Action></Card>
-        : <div className="provider-columns">
+        : <div className={ui.columns}>
           <Card title="Внешняя сделка"><p>Зафиксируйте условия. Договор, расчёт и приёмку стороны проводят самостоятельно.</p><Action to="provider-external">Зафиксировать договорённость</Action></Card>
           <Card title="Безопасная сделка"><p>Согласуйте оффер, критерии приёмки и показатели результата.</p><Action primary to="provider-offer">Подготовить оффер</Action></Card>
         </div>)
@@ -61,8 +64,8 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
       if (project?.kind === 'safe') return frame('Выбрана безопасная сделка', <Action to={projectRoute}>Открыть проект</Action>)
       return frame('Внешняя сделка', project ? <Card title="Договорённость сторон">
         <p>{project.status}</p><p>{project.terms.scope}</p><p>{project.terms.amount} ₽ · {project.terms.weeks} нед.</p>
-        {project.status === 'Согласовано' ? <button className="primary" onClick={() => change(item => { item.status = 'Завершён' })}>Отметить завершённым</button>
-          : <button className="secondary" onClick={() => {
+        {project.status === 'Согласовано' ? <Button onClick={() => change(item => { item.status = 'Завершён' })}>Отметить завершённым</Button>
+          : <Button variant="outline" onClick={() => {
             update(draft => {
               if (!draft.active) return
               const target = draft.accounts[draft.active]
@@ -72,7 +75,7 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
               draft.editCase = id
             })
             go('case')
-          }}>Добавить коммерческий кейс</button>}
+          }}>Добавить коммерческий кейс</Button>}
       </Card> : <Form fields={[...terms, field('agreement', 'В демо обе стороны подтвердили условия', {type: 'check', required: true})]}
         defaults={defaults} label="Сохранить договорённость" submit={v => start('external', strings(v))} />)
     case 'provider-offer':
@@ -94,9 +97,9 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
         }} />
         {project && <Card title="Согласование"><p>{project.status}</p>
           <ol>{project.versions.map((version, i) => <li key={i}>Версия {i + 1} · {version.amount} ₽</li>)}</ol>
-          {project.status === 'Оффер отправлен' && <div className="next-actions">
-            <button className="secondary" onClick={() => change(item => {item.status = 'Требуются изменения'})}>Запросить изменения</button>
-            <button className="primary" onClick={() => {
+          {project.status === 'Оффер отправлен' && <div className={ui.actions}>
+            <Button variant="outline" onClick={() => change(item => {item.status = 'Требуются изменения'})}>Запросить изменения</Button>
+            <Button onClick={() => {
               update(draft => {
                 if (!draft.active) return
                 const actor = draft.accounts[draft.active]
@@ -108,7 +111,7 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
                 if (invite) invite.status = 'Перешло в проект'
               })
               go('work')
-            }}>Подтвердить оффер</button>
+            }}>Подтвердить оффер</Button>
           </div>}
         </Card>}
       </>)
@@ -120,18 +123,18 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
         <Card title="Условия и этапы"><p role="status">{project.status}</p>
           <p>{project.terms.amount} ₽ · {project.terms.weeks} нед.</p><p>{project.terms.acceptance}</p>
           <ol>{project.events.map((event, i) => <li key={i}>{event}</li>)}</ol>
-          <div className="next-actions">
-            {step && <button className="primary" onClick={() => change(item => {item.status = step.next; item.events.push(step.next)})}>{step.label}</button>}
-            {project.status === 'Ожидает резервирования' && <button className="secondary" onClick={() => {
+          <div className={ui.actions}>
+            {step && <Button onClick={() => change(item => {item.status = step.next; item.events.push(step.next)})}>{step.label}</Button>}
+            {project.status === 'Ожидает резервирования' && <Button variant="outline" onClick={() => {
               change(item => { item.status = 'Требуются изменения'; item.events.push('Условия отправлены на повторное согласование.') }); go('offer')
-            }}>Пересогласовать условия</button>}
-            {project.status === 'На приёмке' && <button className="secondary" onClick={() => change(item => {
+            }}>Пересогласовать условия</Button>}
+            {project.status === 'На приёмке' && <Button variant="outline" onClick={() => change(item => {
               item.status = 'Нужна доработка'; item.events.push('Результат возвращён на доработку.')
-            })}>Запросить доработку</button>}
+            })}>Запросить доработку</Button>}
             {project.status === 'Принят' && <>
-              {!project.events.includes('Расчёт зафиксирован в демо.') && <button className="secondary" onClick={() => change(item => {
+              {!project.events.includes('Расчёт зафиксирован в демо.') && <Button variant="outline" onClick={() => change(item => {
                 item.events.push('Расчёт зафиксирован в демо.')
-              })}>Отметить расчёт в демо</button>}
+              })}>Отметить расчёт в демо</Button>}
               <Action primary to="provider-results">К оценке результата</Action>
             </>}
           </div>
@@ -156,13 +159,13 @@ export function ProjectFlow({screen, order, project}: {screen: string; order: Or
           item.metrics = strings(v); item.metricsStatus = 'На проверке'
         })} />}
         <Card title="Проверка данных"><p role="status">{project.metricsStatus || 'Ожидает замера'}</p>
-          {project.metricsStatus === 'На проверке' && <button className="secondary" onClick={() => change(item => {
+          {project.metricsStatus === 'На проверке' && <Button variant="outline" onClick={() => change(item => {
             item.metricsStatus = 'Проверено'
-          })}>Подтвердить замер в демо</button>}
-          {measured && <div className="next-actions">
-            <button className="secondary" onClick={() => change(item => { item.published = !item.published })}>
+          })}>Подтвердить замер в демо</Button>}
+          {measured && <div className={ui.actions}>
+            <Button variant="outline" onClick={() => change(item => { item.published = !item.published })}>
               {project.published ? 'Снять замеры с публикации' : 'Опубликовать замеры'}
-            </button><Action to="provider-public">Посмотреть репутацию</Action>
+            </Button><Action to="provider-public">Посмотреть репутацию</Action>
           </div>}
         </Card>
       </>)
