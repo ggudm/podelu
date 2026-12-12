@@ -1,0 +1,8 @@
+.files {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 16px;text-align:left;font-size:14px}
+.files.files button {display:inline-flex;gap:6px;align-items:center;color:var(--pd-brand,#5943bc);background:transparent;border:0;padding:6px 0;cursor:pointer;font:inherit}
+.files.files button:hover {background:transparent;text-decoration:underline}
+.files button:disabled {opacity:.55;cursor:wait}
+.files strong {max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files small {color:#66646d;font-size:13px}
+.files [role=alert] {color:var(--pd-danger,#a52626);width:100%}
+

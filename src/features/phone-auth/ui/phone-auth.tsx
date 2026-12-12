@@ -1,0 +1,64 @@
+// @role заказчик, исполнитель
+'use client'
+
+import { useNavigate } from '@/shared/routing/navigation'
+import { useDemo } from '@/entities/session'
+import { field, Form, str } from '@/shared/ui/form'
+import { Action, Frame } from '@/shared/ui/flow'
+
+export function PhoneAuth({role, stage}: {role: 'client' | 'provider'; stage: 'phone' | 'code' | 'register'}) {
+  const {state, update} = useDemo()
+  const navigate = useNavigate()
+  const provider = role === 'provider'
+  const login = <Action to={provider ? 'provider-login' : 'client-login'}>Изменить номер</Action>
+  if (stage === 'phone') return <Frame role={role} title="Вход по телефону" intro={provider
+    ? 'Демовход +7 900 000-00-01, 02 или 03. Другой номер открывает регистрацию.'
+    : 'Демовход +7 900 000-00-00. Другой номер открывает регистрацию.'}>
+    <Form fields={[field('phone', 'Номер телефона', {type: 'tel', required: true, autoComplete: 'tel', max: 24})]}
+      label="Получить код" submit={v => {
+        const digits = str(v, 'phone').replace(/\D/g, '')
+        const phone = digits.length === 10 ? '7' + digits : /^[78]\d{10}$/.test(digits) ? '7' + digits.slice(1) : ''
+        if (!phone) return 'Введите российский номер телефона из 10 или 11 цифр'
+        update(draft => { draft.phone[role] = phone; delete draft.confirmed[role] })
+        navigate(provider ? 'provider-code' : 'client-code')
+      }} />
+  </Frame>
+  if (stage === 'code') return <Frame role={role} title="Подтвердите телефон" intro="Демокод 1234. SMS не отправляется.">
+    <Form fields={[field('code', 'Код подтверждения', {required: true, type: 'otp', max: 4, autoComplete: 'one-time-code'})]}
+      label="Подтвердить" submit={v => {
+        const phone = state.phone[role]
+        if (!phone) return 'Сначала укажите номер телефона'
+        if (str(v, 'code') !== '1234') return {fields: {code: 'Код не совпал'}}
+        const existingAccount = state.accounts[phone]
+        const existing = provider ? Boolean(existingAccount) : Boolean(state.clients[phone])
+        update(draft => {
+          if (!existing) draft.confirmed[role] = phone
+          else if (provider) { draft.active = phone; delete draft.orderId; delete draft.editCase }
+        })
+        if (!existing) navigate(provider ? 'provider-register' : 'client-name')
+        else if (!provider) navigate('client-company')
+        else navigate(existingAccount.company ? 'provider-market' : 'provider-profile')
+      }}>{login}</Form>
+  </Frame>
+  return <Frame role={role} title="Регистрация" intro="Введите имя после подтверждения телефона.">
+    <Form fields={[field('name', 'ФИО', {required: true, autoComplete: 'name', max: 120}),
+      ...(provider ? [field('email', 'Электронная почта', {type: 'email'}), field('consent', 'Согласен на обработку данных в деморежиме', {type: 'check', required: true})] : [])]}
+      label="Продолжить" submit={v => {
+        const phone = state.confirmed[role]
+        if (!phone || (provider ? state.accounts[phone] : state.clients[phone])) return 'Подтвердите номер телефона повторно'
+        const name = str(v, 'name')
+        update(draft => {
+          if (provider) {
+            draft.accounts[phone] = {name, company: '', identity: phone, verification: 'none', profile: {email: str(v, 'email')},
+              legal: {}, cases: [], responses: {}, threads: {}, projects: {}}
+            draft.active = phone
+            delete draft.orderId
+            delete draft.editCase
+          } else draft.clients[phone] = name
+          delete draft.confirmed[role]
+        })
+        navigate(provider ? 'provider-profile' : 'client-company')
+      }}>{login}</Form>
+  </Frame>
+}
+

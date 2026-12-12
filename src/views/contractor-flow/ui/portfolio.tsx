@@ -1,0 +1,156 @@
+// @role исполнитель
+'use client'
+
+import { useNavigate } from '@/shared/routing/navigation'
+import type { ContractorStep } from '@/shared/routing/routes'
+import { useState } from 'react'
+import { providerCatalog } from '@/entities/order'
+import { useDemo, type Account } from '@/entities/session'
+import { field, Form, str, strings, type Values } from '@/shared/ui/form'
+import { Action, Card, Frame } from '@/shared/ui/flow'
+
+export const statuses: Record<string,string> = {
+  none: 'Требуется верификация', pending: 'На проверке', revision: 'Нужны уточнения', approved: 'Допущен',
+  rejected: 'Отклонён', unresolved: 'Допуск к оплачиваемым заказам пока не определён',
+}
+const legalTypes = ['Юридическое лицо', 'ИП', 'Самозанятый', 'Физлицо без специального статуса']
+const catalogs = [
+  field('services', 'Услуги', {type: 'choices', options: providerCatalog.services, required: true}),
+  field('solutions', 'Типы решений', {type: 'choices', options: providerCatalog.solutions, required: true}),
+  field('technologies', 'Технологии', {type: 'choices', options: providerCatalog.technologies, required: true}),
+  field('industries', 'Отрасли', {type: 'choices', options: providerCatalog.industries, required: true}),
+]
+export function Portfolio({screen, account}: {screen: string; account: Account}) {
+  const { state, update } = useDemo()
+  const navigate = useNavigate()
+  const [legalType, setLegalType] = useState(account.legal.type ?? '')
+  const [example, setExample] = useState(false)
+  const save = (change: (target: Account) => void) => update(draft => {
+    if (draft.active) change(draft.accounts[draft.active])
+  })
+  const go = (id: ContractorStep) => navigate(`provider-${id}`)
+  const frame = (title: string, body: React.ReactNode) => <Frame role="provider" title={title}>{body}</Frame>
+  switch (screen) {
+    case 'provider-profile':
+      return frame('Профессиональный профиль', <Form draftKey={account.identity + ':profile'} fields={[
+        field('company', 'Имя или название', {required: true}),
+        field('format', 'Организационный формат', {type: 'select', options: ['Индивидуальный специалист', 'Команда специалистов', 'ИТ-компания или студия'], required: true}),
+        field('about', 'О вашей работе', {type: 'textarea', required: true}), ...catalogs,
+        field('suggestion', 'Предложить значение для справочника'), field('region', 'Город или регион', {required: true}),
+        field('workMode', 'Режим работы', {type: 'select', options: ['Удалённо', 'Очно', 'Оба варианта'], required: true}),
+        field('teamSize', 'Размер команды', {type: 'number'}), field('website', 'Сайт', {type: 'url'}),
+      ]} defaults={{...account.profile, company: account.company || account.name}} label="Сохранить профиль" submit={v => {
+        save(target => {
+          target.company = str(v, 'company')
+          Object.assign(target.profile, strings(v))
+          for (const {name} of catalogs) if (Array.isArray(v[name])) target.profile[name] = v[name]
+        })
+        go(account.company ? 'portfolio' : 'market')
+      }} />)
+    case 'provider-settings':
+      return frame('Настройки', <>
+        <Card title="Допуск к заказам"><p>{statuses[account.verification]}</p><Action to="provider-verification">Юридические данные</Action></Card>
+        <Form fields={[field('name', 'ФИО', {required: true}), field('email', 'Электронная почта', {type: 'email'}),
+          field('mail', 'Уведомлять по почте', {type: 'check'}), field('hideRegion', 'Скрыть регион в публичном профиле', {type: 'check'})]}
+          defaults={{name: account.name, email: account.profile.email, mail: account.profile.mail === 'yes', hideRegion: account.profile.hideRegion === 'yes'}}
+          label="Сохранить" submit={v => save(target => {
+            target.name = str(v, 'name')
+            Object.assign(target.profile, {email: str(v, 'email'), mail: v.mail ? 'yes' : '', hideRegion: v.hideRegion ? 'yes' : ''})
+          })} />
+        <button className="secondary" onClick={() => {
+          update(draft => { delete draft.active; delete draft.orderId; delete draft.editCase })
+          go('login')
+        }}>Выйти</button>
+      </>)
+    case 'provider-verification': {
+      const entity = legalType === legalTypes[0]
+      const entrepreneur = legalType === legalTypes[1]
+      const requiresLegal = Boolean(legalType && legalType !== legalTypes[3])
+      const exampleValues: Values = example ? {inn: entity ? '7701234567' : '770123456789', legalName: entity ? 'ООО Пример' : account.name,
+        registrationId: entity ? '1237700123456' : '323770012345678', representative: account.name, role: 'Руководитель', selfStatus: true} : {}
+      return frame('Юридические данные', <>
+        <Card title="Статус проверки"><p>{statuses[account.verification]}</p>
+          {account.verification === 'revision' && <p>Уточните реквизиты или полномочия представителя и подайте анкету повторно.</p>}
+          {account.verification === 'rejected' && <p>Причина отказа в демо — недостаточно сведений о полномочиях представителя.</p>}
+          {account.verification === 'pending' && <div className="next-actions">
+            {[['revision', 'Запросить уточнения'], ['rejected', 'Отклонить анкету'], ['approved', 'Подтвердить допуск']].map(([status, title]) =>
+              <button key={status} className="secondary" onClick={() => save(target => { target.verification = status })}>{title}</button>)}
+          </div>}
+        </Card>
+        <Card><label className="field"><span id="legal-type-label">Юридический статус</span>
+          <select aria-labelledby="legal-type-label" value={legalType} onChange={e => { setLegalType(e.target.value); setExample(false) }}>
+          <option value="">Выберите вариант</option>{legalTypes.map(type => <option key={type}>{type}</option>)}
+        </select></label></Card>
+        {legalType && <Form key={legalType} fields={[
+          ...(requiresLegal ? [
+            field('inn', 'ИНН', {required: true, pattern: entity ? /^\d{10}$/ : /^\d{12}$/}),
+            field('legalName', entity ? 'Юридическое наименование' : 'ФИО', {required: true}),
+            ...(entity || entrepreneur ? [field('registrationId', entity ? 'ОГРН' : 'ОГРНИП',
+              {required: true, pattern: entity ? /^\d{13}$/ : /^\d{15}$/})] : [field('selfStatus', 'Подтверждаю статус самозанятого', {type: 'check', required: true})]),
+            ...(entity ? [field('representative', 'ФИО представителя', {required: true}), field('role', 'Должность', {required: true})] : []),
+          ] : []), field('comment', 'Комментарий менеджеру', {type: 'textarea'}),
+        ]} defaults={{...(account.legal.type === legalType ? account.legal : {}), selfStatus: account.legal.selfStatus === 'yes', ...exampleValues}}
+          label="Отправить на проверку" submit={v => save(target => {
+            target.verification = requiresLegal ? 'pending' : 'unresolved'
+            target.legal = {...strings(v), type: legalType, selfStatus: v.selfStatus ? 'yes' : ''}
+          })}>
+          {requiresLegal && <button type="button" className="secondary" onClick={() => setExample(true)}>Подставить пример по ИНН</button>}
+        </Form>}
+      </>)
+    }
+    case 'provider-case': {
+      const existing = account.cases.find(item => item.id === state.editCase)
+      return frame(existing ? 'Редактировать кейс' : 'Добавить кейс', <Form draftKey={account.identity + ':case:' + (existing?.id ?? 'new')} fields={[
+        field('type', 'Тип кейса', {type: 'select', options: ['Коммерческий', 'Некоммерческий'], required: true}),
+        field('title', 'Название проекта', {required: true}), field('industry', 'Отрасль', {type: 'select', options: providerCatalog.industries, required: true}),
+        field('role', 'Ваша роль и вклад', {required: true}), field('period', 'Период реализации', {required: true}),
+        field('entity', 'Через какое юрлицо выполнялись работы'), field('entityRelation', 'ИНН и связь с другим юрлицом'),
+        field('summary', 'Задача, решение и результат для публичного профиля', {type: 'textarea', required: true}),
+        field('nda', 'Обезличить кейс под NDA', {type: 'check'}), field('contract', 'Договор или заказ'), field('evidence', 'Акт или подтверждение выполнения'),
+      ]} defaults={{...existing?.fields, nda: existing?.fields.nda === 'yes'}} label="Сохранить черновик" submit={(v, intent) => {
+        if (intent === 'review' && v.type === 'Коммерческий' && (!v.contract || !v.evidence)) return 'Укажите договор и подтверждение выполнения'
+        save(target => {
+          const item = {id: existing?.id ?? crypto.randomUUID(), fields: {...strings(v), nda: v.nda ? 'yes' : ''},
+            status: intent === 'review' ? 'На проверке' : 'Черновик'}
+          target.cases = [...target.cases.filter(entry => entry.id !== item.id), item]
+        })
+        go('portfolio')
+      }}><button className="secondary" type="submit" value="review">Отправить на проверку</button></Form>)
+    }
+    default: {
+      const publicMode = screen === 'provider-public'
+      const projects = Object.values(account.projects).filter(project => project.kind === 'safe' && project.status === 'Принят')
+      const verified = projects.filter(project => project.metricsStatus === 'Проверено')
+      return frame(publicMode ? 'Публичный профиль' : 'Профиль и портфолио', <>
+        <Card title={account.company || account.name}>
+          <p>{statuses[account.verification]}</p><p>{account.profile.about}</p>
+          {(!publicMode || account.profile.hideRegion !== 'yes') && <p>{account.profile.region}</p>}
+          {catalogs.map(({name, label}) => <p key={name}><strong>{label} </strong>{Array.isArray(account.profile[name]) ? account.profile[name].join(', ') : ''}</p>)}
+          <div className="next-actions">{publicMode ? <Action to="provider-portfolio">К портфолио</Action> : <>
+            <Action to="provider-profile">Редактировать профиль</Action><Action to="provider-public">Публичный профиль</Action>
+            <button className="primary" onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</button>
+          </>}</div>
+        </Card>
+        <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && item.fields.type === 'Коммерческий').length}</p>
+          <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p></Card>
+        {account.cases.filter(item => !publicMode || item.status === 'Подтверждён').map(item => <Card key={item.id}
+          title={item.fields.nda === 'yes' ? (item.fields.industry || 'Проект') + ' · кейс под NDA' : item.fields.title}>
+          <p>{item.status}</p><p>{item.fields.summary}</p>
+          {!publicMode && <div className="next-actions">
+            <button className="secondary" onClick={() => { update(draft => { draft.editCase = item.id }); go('case') }}>Редактировать кейс</button>
+            {item.status === 'На проверке' && <button className="secondary" onClick={() => save(target => {
+              const entry = target.cases.find(entry => entry.id === item.id)
+              if (entry) entry.status = 'Подтверждён'
+            })}>Подтвердить кейс в демо</button>}
+          </div>}
+        </Card>)}
+        {verified.filter(item => !publicMode || item.published).map((item, index) =>
+          <Card key={index} title="Подтверждённый результат безопасной сделки">
+            <p>{item.terms.metric} · {item.terms.baseline ? item.terms.baseline + ' → ' : ''}{item.metrics?.measured} {item.terms.unit}</p>
+            {item.terms.metric2 && <p>{item.terms.metric2} · {item.terms.baseline2 ? item.terms.baseline2 + ' → ' : ''}{item.metrics?.measured2} {item.terms.unit2}</p>}
+          </Card>)}
+      </>)
+    }
+  }
+}
+

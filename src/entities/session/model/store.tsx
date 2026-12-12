@@ -1,0 +1,93 @@
+'use client'
+
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react'
+import type { Order } from '@/entities/order'
+import { providerDemoAccounts } from '@/entities/account'
+
+export type PortfolioCase = { id: string; fields: Record<string, string>; status: string }
+export type Project = {
+  kind: 'external' | 'safe'
+  status: string
+  terms: Record<string, string>
+  versions: Record<string, string>[]
+  events: string[]
+  metrics?: Record<string, string>
+  metricsStatus?: string
+  published?: boolean
+}
+export type Account = {
+  name: string
+  company: string
+  identity: string
+  verification: string
+  profile: Record<string, string | string[]>
+  legal: Record<string, string>
+  cases: PortfolioCase[]
+  responses: Record<string, {fields: Record<string, string>; status: string}>
+  threads: Record<string, string[]>
+  projects: Record<string, Project>
+}
+export type DemoState = {
+  customer: Record<string, string | string[]>
+  phone: {client?: string; provider?: string}
+  confirmed: {client?: string; provider?: string}
+  clients: Record<string, string>
+  accounts: Record<string, Account>
+  active?: string
+  orderId?: string
+  editCase?: string
+  invites: (Order & {recipient: string; status: string})[]
+}
+
+const initial: DemoState = {
+  customer: {}, phone: {}, confirmed: {}, clients: {'79000000000': 'Демо-заказчик'},
+  accounts: Object.fromEntries(Object.entries(providerDemoAccounts).map(([phone, account]) => [phone, {
+    ...account, profile: {}, legal: {}, cases: [], responses: {}, threads: {}, projects: {},
+  }])),
+  invites: [],
+}
+
+function createDemoStore(key: string) {
+  let state = initial
+  let loaded = false
+  const listeners = new Set<() => void>()
+  return {
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => { listeners.delete(listener) }
+    },
+    getServerSnapshot: () => initial,
+    getSnapshot() {
+      if (!loaded && typeof window !== 'undefined') {
+        loaded = true
+        try {
+          const saved = window.localStorage.getItem(key)
+          if (saved) state = {...initial, ...JSON.parse(saved)}
+        } catch { /* Storage may be unavailable. */ }
+      }
+      return state
+    },
+    update(change: (draft: DemoState) => void) {
+      const next = structuredClone(this.getSnapshot())
+      change(next)
+      state = next
+      try { window.localStorage.setItem(key, JSON.stringify(next)) } catch { /* Keep the session in memory. */ }
+      listeners.forEach(listener => listener())
+    },
+  }
+}
+
+const DemoContext = createContext<ReturnType<typeof createDemoStore> | null>(null)
+
+export function DemoProvider({ children, storageKey }: { children: ReactNode; storageKey: string }) {
+  const [store] = useState(() => createDemoStore(storageKey))
+  return <DemoContext.Provider value={store}>{children}</DemoContext.Provider>
+}
+
+export function useDemo() {
+  const store = useContext(DemoContext)
+  if (!store) throw new Error('DemoProvider is missing')
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot)
+  return { state, account: state.active ? state.accounts[state.active] : undefined, update: store.update.bind(store) }
+}
+

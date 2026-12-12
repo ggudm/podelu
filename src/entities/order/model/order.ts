@@ -1,0 +1,16 @@
+export type Order = {
+  id: string
+  title: string
+  industry: string
+  service?: string
+  solution?: string
+  technology?: string
+  problem: string
+  summary: string
+  spec: string
+  notes?: string
+  budget?: number
+  weeks?: number
+  recipient?: string
+}
+

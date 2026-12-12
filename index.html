@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>ПоДелу — просмотрщик прототипа</title>
+  <link rel="icon" href="assets/mark.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="contractor.css">
+  <script src="contractor.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="viewer">
+    <aside class="sidebar" aria-label="Карта экранов">
+      <header class="side-head">
+        <div class="viewer-brand"><img src="assets/mark.png" alt=""><div><strong>ПоДелу</strong><small>ПРОСМОТРЩИК ПРОТОТИПА</small></div></div>
+        <div class="progress-label"><span id="progress-label"></span><button class="reset" data-view="reset">Сбросить</button></div>
+        <progress id="progress" max="9" value="0" aria-label="Просмотрено экранов"></progress>
+      </header>
+      <div class="side-body">
+        <div class="filter-label">Карта экранов</div>
+        <div class="filters" id="filters" role="group" aria-label="Фильтр экранов"></div>
+        <nav id="screen-list" aria-label="Экраны прототипа"></nav>
+      </div>
+      <footer class="side-foot"><kbd>←</kbd><kbd>→</kbd><span>Переключение экранов</span></footer>
+    </aside>
+    <main class="workspace">
+      <header class="toolbar">
+        <div class="screen-title" id="screen-title" aria-live="polite"></div>
+        <div class="transport" id="transport" aria-label="Навигация по экранам"></div>
+        <div class="view-options">
+          <button type="button" class="hotspot-toggle" data-view="hotspots" role="switch" aria-checked="false"><span class="switch"></span><span>Кликабельные зоны</span></button>
+          <button type="button" class="tool-square" data-view="info" aria-label="Описание экрана" aria-controls="inspector" aria-expanded="false"></button>
+        </div>
+      </header>
+      <div class="stage">
+        <div class="preview-meta"><span><i></i> ПРЕДПРОСМОТР</span><span>ДЕСКТОП</span></div>
+        <div class="browser-frame">
+          <div class="browser-bar" aria-hidden="true"><div class="window-dots"><b></b><b></b><b></b></div><div class="address">podelu / <span id="address"></span></div><span class="browser-desktop" id="desktop-icon"></span></div>
+          <div id="product" class="product" aria-label="Интерактивный экран продукта" tabindex="0"></div>
+        </div>
+        <div class="preview-meta preview-foot"><span>ПоДелу · Сценарии продукта</span><span id="preview-index"></span></div>
+      </div>
+      <aside class="inspector" id="inspector" aria-label="Описание экрана" hidden></aside>
+    </main>
+  </div>
+</body>
+</html>
