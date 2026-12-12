@@ -5,9 +5,9 @@ import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
-import { Agreement } from '@/widgets/agreement'
+import { Agreement, Work } from '@/widgets/agreement'
 import { Chat, ReplyHistory } from '@/widgets/negotiation'
-import { chooseTeam, mayDiscuss, useDemo } from '@/entities/session'
+import { negotiating, chooseTeam, mayDiscuss, useDemo } from '@/entities/session'
 import e from './exchange.module.css'
 import { emptyFilters, isPublished, listing, matches, offers, winner } from '../model/market'
 import { text } from '../model/specification'
@@ -76,6 +76,8 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
   const accounts = Object.values(state.accounts)
   const selected = accounts.find(a => a.identity === chosen)
   const order = selected?.orders?.[id] ?? state.invites.find(item => item.id === id && item.recipient === chosen)
+  const project = selected?.projects[id]
+  const execution = project?.kind === 'safe' && !negotiating.includes(project.status)
   const replies = teams.flatMap(team => {
     const account = accounts.find(a => a.identity === team.id)
     const reply = account?.responses[id]
@@ -102,7 +104,11 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
         <button onClick={() => show()}>Опубликовать на бирже</button>}
     </div>
     {selected && order && selected.verification === 'approved' && state.selections?.[id] === selected.identity &&
-      <Agreement team={selected} order={order} side="customer"/>}
+      (execution ? <>
+        <Work team={selected} id={id} role="customer"/>
+        <details open={project.status === 'Ожидает резервирования'}><summary>Условия и история версий</summary>
+          <Agreement team={selected} order={order} side="customer"/></details>
+      </> : <Agreement team={selected} order={order} side="customer"/>)}
     {!live && !chosen && <small>Задание видят только приглашённые команды. Опубликуйте его, чтобы получить другие отклики.</small>}
     {!overview && <>
       {live && <details><summary><ChevronDown size={16}/>Что видят команды</summary><p>{c.listing}</p></details>}
