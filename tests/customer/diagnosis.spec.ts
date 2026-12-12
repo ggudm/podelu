@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function seed(page: Page, segment: string, attachment = '', viewer = false) {
+  await page.goto('/customer')
+  await page.evaluate(({segment, attachment, viewer}) => {
+    const key = viewer ? 'podelu-next-demo-v1' : 'podelu-product-demo-v1'
+    const customer = {draftId: 'test-' + segment, segment, problem: 'Заявки теряются', attachment}
+    localStorage.setItem(key, JSON.stringify({customer, phone: {client:'79000000000'}}))
+  }, {segment, attachment, viewer})
+}
+
+test('контекст, пять этапов, анкета, смена ответа и повторная заявка', async ({page}) => {
+  await seed(page, 'Есть боль, но нет решения')
+  await page.goto('/customer/company')
+  await page.getByLabel('Чем занимается компания').fill('Торгуем мебелью')
+  await page.getByText('Отправить заявку', {exact:true}).click()
+  await expect(page.locator('li[aria-current=step]')).toHaveText('Заявка получена')
+  await expect(page.locator('ol li')).toHaveCount(5)
+  await expect(page).toHaveURL(/customer\/brief$/, {timeout:12000})
+  await expect(page.getByText('Торгуем мебелью')).toBeVisible()
+  await page.getByRole('combobox').selectOption('Торговля')
+  await page.getByLabel('Каждый день').check()
+  await page.getByLabel('Продажи').check()
+  await page.getByLabel('Аналитика').check()
+  await page.getByLabel('Да', {exact:true}).check()
+  await page.getByLabel(/Какую систему/).fill('CRM')
+  await page.getByLabel(/Какой результат/).fill('Сократить время ответа')
+  await page.reload()
+  await expect(page.getByLabel(/Какую систему/)).toHaveValue('CRM')
+  await page.getByLabel('Нет', {exact:true}).check()
+  await expect(page.getByLabel(/Какую систему/)).toHaveCount(0)
+  await expect(page.getByLabel('Аналитика')).toBeChecked()
+  await page.getByLabel(/Дополнительные проблемы/).fill('Ошибки в отчётах')
+  await page.getByText('Проверить информацию').click()
+  await expect(page).toHaveURL(/customer\/review$/)
+  await expect(page.getByText('Проблема 2')).toBeVisible()
+  await seed(page, 'Есть боль, есть решение')
+  await page.goto('/customer/company')
+  await page.getByText('Отправить заявку').click()
+  await expect(page).toHaveURL(/customer\/brief$/, {timeout:12000})
+  await expect(page.getByText('Отрасль · Торговля')).toBeVisible()
+  await expect(page.getByRole('combobox')).toHaveCount(0)
+  await expect(page.getByLabel('Есть прототип')).toBeVisible()
+})
+
+test('просмотрщик — недоступный файл, повтор шага и продолжение без ТЗ', async ({page}) => {
+  await seed(page, 'Нет проблемы, ищу точки роста', 'missing', true)
+  await page.goto('/viewer/client-done')
+  const view = page.locator('#product')
+  const retry = view.getByRole('button', {name:'Повторить'})
+  await retry.click()
+  await expect(view.getByText('Продолжить без файла')).toBeVisible()
+  await view.getByText('Продолжить без файла').click()
+  await expect(page).toHaveURL(/viewer\/client-brief$/, {timeout:10000})
+  await expect(view.getByLabel('Выручка')).toBeVisible()
+  await view.getByLabel('Выручка').check()
+  await expect(view.getByPlaceholder(/средний чек/)).toBeVisible()
+  await view.getByLabel('Не знаю').check()
+  await expect(view.getByLabel(/Какую систему/)).toHaveCount(0)
+})

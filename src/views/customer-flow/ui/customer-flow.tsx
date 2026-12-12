@@ -1,7 +1,7 @@
 // @role заказчик
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from '@/shared/routing/navigation'
 import type { CustomerStep } from '@/shared/routing/routes'
 import { useDemo } from '@/entities/session'
@@ -11,38 +11,20 @@ import { Action, Card, Frame } from '@/shared/ui/flow'
 import { PhoneAuth } from '@/features/phone-auth'
 import { Landing } from '@/widgets/landing'
 
-import { AttachedBrief, ViewerRequest } from '@/features/request'
+import { Analysis, Brief, CompanyContext } from './diagnosis'
+import { recommend } from '../model/diagnosis'
+import { ViewerRequest } from '@/features/request'
 
 const contractors = [
   {id: 'contour', name: providerDemoAccounts['79000000001'].company, words: /crm|заявк|продаж|клиент/gi, reason: 'Опыт маршрутизации заявок и внедрения CRM.'},
   {id: 'metric', name: providerDemoAccounts['79000000002'].company, words: /отч[её]т|данн|аналит|дашборд/gi, reason: 'Объединяет источники данных и автоматизирует отчётность.'},
   {id: 'studio', name: providerDemoAccounts['79000000003'].company, words: /портал|сайт|кабинет|поставщик/gi, reason: 'Проектирует порталы и личные кабинеты.'},
 ]
-const analysisStages = ['Разбираем описание задачи', 'Собираем контекст о бизнесе', 'Подбираем уточняющие вопросы']
 const specification = [
   field('goal', 'Цель проекта', {type: 'textarea', required: true}),
   field('scope', 'Объём работ', {type: 'textarea', required: true}),
   field('acceptance', 'Критерии приёмки', {type: 'textarea', required: true}),
 ]
-function Analysis({ website }: { website: string }) {
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    const timers = analysisStages.map((_, index) => window.setTimeout(() => setStep(index + 1), 650 * (index + 1)))
-    return () => timers.forEach(timer => window.clearTimeout(timer))
-  }, [])
-  return <Card title="Анализ заявки">
-    {website && <p>Сайт компании: {website}</p>}
-    <ol aria-live="polite">{analysisStages.map((stage, index) => <li key={stage}>{stage} — {step > index ? 'готово' : step === index ? 'в работе' : 'в очереди'}</li>)}</ol>
-    <Action to="client-brief" primary>К вопросам</Action>
-  </Card>
-}
-
-function recommend(problem: string) {
-  if (/заявк|crm|продаж/i.test(problem)) return 'Объединить каналы в CRM, настроить маршрутизацию и контроль обработки заявок.'
-  if (/отч[её]т|данн|аналит/i.test(problem)) return 'Объединить источники данных и автоматизировать отчётность.'
-  return 'Описать текущий процесс, автоматизировать ручные этапы и проверить результат на пилоте.'
-}
-
 export function CustomerFlow({screen}: {screen: string}) {
   const {state, update} = useDemo()
   const navigate = useNavigate()
@@ -64,27 +46,11 @@ export function CustomerFlow({screen}: {screen: string}) {
         <ViewerRequest />
       </Landing>
     case 'client-company':
-      return frame('Расскажите о бизнесе', <>
-        {value('attachment') && <AttachedBrief storageKey={value('attachment')} name={value('fileName')} />}
-        <Form draftKey={draftKey('company')} fields={[field('website', 'Сайт компании', {type: 'url'}),
-        field('business', 'Чем занимается компания', {type: 'textarea'})]} defaults={c} label="Отправить заявку" submit={v => {
-          save(strings(v)); go('done')
-        }} /></>, 'Оба поля можно пропустить.')
+      return frame('Расскажите о бизнесе', <CompanyContext key={value('draftId')} />, 'Оба поля можно пропустить.')
     case 'client-done':
-      return frame('Заявка отправлена', <Analysis website={value('website')} />)
+      return frame('Заявка отправлена', <Analysis />)
     case 'client-brief':
-      return frame('Вопросы о бизнесе', <Form draftKey={draftKey('brief')} fields={[
-        field('industry', 'Отрасль', {type: 'select', required: true, options: ['Торговля', 'Услуги', 'Производство', 'ИТ', 'Другая']}),
-        field('areas', 'Области работы', {type: 'choices', options: ['Продажи', 'Работа с клиентами', 'Внутренние процессы', 'Аналитика']}),
-        field('expected', 'Какой результат хотите получить?', {type: 'textarea', required: true}),
-        field('additional', 'Дополнительные проблемы, по одной на строку', {type: 'textarea'}),
-      ]} defaults={c} label="Проверить информацию" submit={v => {
-        const items = [...new Set([value('problem'), ...str(v, 'additional').split('\n').map(item => item.trim())].filter(Boolean))]
-        const choices = v.areas
-        save({...strings(v), areas: Array.isArray(choices) ? choices : [], problems: items.length ? items : [str(v, 'expected')],
-          solutions: (items.length ? items : [str(v, 'expected')]).map(recommend)})
-        go('review')
-      }} />)
+      return frame('Вопросы о бизнесе', <Brief key={value('draftId')} />, 'Ответы помогут уточнить задачу и подобрать решение.')
     case 'client-review':
       return frame('Профиль бизнеса и решения', <>
         <Card title="Профиль бизнеса">
