@@ -119,7 +119,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
     }
     default: {
       const publicMode = screen === 'provider-public'
-      const projects = Object.values(account.projects).filter(project => project.kind === 'safe' && project.status === 'Принят')
+      const projects = Object.values(account.projects).filter(project => project.kind === 'safe' && project.status === 'Принят' && (!publicMode || publicResult(project)))
       const verified = projects.filter(project => project.metricsStatus === 'Проверено')
       return frame(publicMode ? 'Публичный профиль' : 'Профиль и портфолио', <>
         <Card title={account.company || account.name}>
@@ -131,7 +131,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             <button className="primary" onClick={() => { update(draft => { delete draft.editCase }); go('case') }}>Добавить кейс</button>
           </>}</div>
         </Card>
-        <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && item.fields.type === 'Коммерческий').length}</p>
+        <Card title="Репутация"><p>Подтверждённые коммерческие кейсы: {account.cases.filter(item => item.status === 'Подтверждён' && (!publicMode || item.fields.nda !== 'yes') && item.fields.type === 'Коммерческий').length}</p>
           <p>Принято безопасных сделок: {projects.length}. С проверенными метриками: {verified.length}.</p></Card>
         {account.cases.filter(item => !publicMode || (item.status === 'Подтверждён' && item.fields.nda !== 'yes')).map(item => <Card key={item.id}
           title={item.fields.nda === 'yes' ? (item.fields.industry || 'Проект') + ' · кейс под NDA' : item.fields.title}>

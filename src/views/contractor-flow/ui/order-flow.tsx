@@ -22,11 +22,16 @@ export function OrderFlow({screen}: {screen: string}) {
   const published = publication(state)
   const catalog = data ?? providerMarketOrders
   const available: readonly Order[] = published ? [published,...catalog] : catalog
-  const find = (id: string) => invites.find(order => order.id === id) ?? available.find(order => order.id === id) ?? account?.orders?.[id]
+  const find = (id: string) => {
+    const invite = invites.find(order => order.id === id)
+    if (published?.id === id && invite?.version !== published.version) return published
+    return invite ?? available.find(order => order.id === id) ?? account?.orders?.[id]
+  }
   const order = find(state.orderId ?? available[0]?.id ?? '')
   const invite = invites.find(item => item.id === order?.id)
   const canDiscuss = !!(account && order && (catalog.some(o => o.id === order.id) || mayDiscuss(state,account,order.id)))
-  const canStart = order && (catalog.some(o => o.id === order.id) || state.selections?.[order.id] === account?.identity || account?.projects[order.id])
+  const canStart = !!(order && account && (catalog.some(o => o.id === order.id) ||
+    state.selections?.[order.id] === account.identity || account.projects[order.id]))
   const project = order && account?.projects[order.id]
   const response = order && account?.responses[order.id]
   const thread = order && account?.threads[order.id]
@@ -43,7 +48,7 @@ export function OrderFlow({screen}: {screen: string}) {
       if (!draft.active) return
       const a = draft.accounts[draft.active]
       a.orders ??= {}
-      a.orders[target.id] = target
+      a.orders[target.id] ??= target
       a.threads[target.id] ??= []
       const entry = a.responses[target.id]
       if (entry?.status === 'Отправлен') entry.status = 'В обсуждении'
@@ -108,6 +113,7 @@ export function OrderFlow({screen}: {screen: string}) {
           })}>Отозвать</button>)
       })}{!Object.keys(account?.responses ?? {}).length && <Card title="Откликов пока нет" />}</>)
     case 'provider-projects':
+      if (!approved) return frame('Мои проекты', access)
       return frame('Мои проекты', <>{Object.entries(account?.projects ?? {}).map(([id, item]) => {
         const target = find(id)
         return target && row(target, 'Открыть проект', () => go(item.kind === 'external' ? 'external'
