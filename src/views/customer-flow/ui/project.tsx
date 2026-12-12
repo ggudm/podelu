@@ -7,7 +7,8 @@ import { useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
 import { approved, snapshot, text } from '../model/specification'
-import { candidates, historyKey, list, send, terms, type Candidate } from '../model/project'
+import { candidates, historyKey, list, terms, type Candidate } from '../model/project'
+import { Exchange } from './exchange'
 import { Catalog, Market } from './market'
 import { offers, winner } from '../model/market'
 import s from './project.module.css'
@@ -151,13 +152,17 @@ export function CustomerProject({screen}: {screen: string}) {
       <div className={s.tags}>{team.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
     </article>}
   </Catalog>
+  if (exchange) return <div className={s.root}>
+    <Exchange teams={teams} delivery={<DeliveryStatus/>} open={open}/>
+    {preview && <Profile preview={preview} close={() => open(undefined)}/>}
+  </div>
   if (!approved(c)) return <div className={s.root}>
     <section className={s.panel}>
       <h2>Сначала утвердите актуальную версию ТЗ</h2>
       {c.draftId ? <Action primary to={c.confirmed ? 'client-spec' : 'client-review'}>{c.confirmed ? 'Проверить ТЗ' : 'К диагностике'}</Action>
         : <Action primary to="home-client">Описать задачу</Action>}
     </section><DeliveryStatus/>
-    {!exchange && !dashboard && <>
+    {!dashboard && <>
       <h2>Каталог подрядчиков</h2>
       {teams.length ? directory : <p>Проверенных команд пока нет</p>}
       {preview && <Profile preview={preview} close={() => open(undefined)}/>}
@@ -169,7 +174,7 @@ export function CustomerProject({screen}: {screen: string}) {
       <div>{price} · {time}</div>
       <details><summary><ChevronDown size={16}/>Посмотреть задание</summary><p>{snapshot(c)}</p>{c.notes && <p>Примечания — {c.notes}</p>}</details>
     </section>
-    {(exchange || dashboard || winner(c)) && <Market teams={teams} overview={!exchange}
+    {(dashboard || winner(c)) && <Market teams={teams} overview
       open={team => open({team,caseIndex:team.featured ? team.entries.indexOf(team.featured) : undefined})}/>}
     {dashboard ? <>
       <div className={s.row}>
@@ -183,9 +188,8 @@ export function CustomerProject({screen}: {screen: string}) {
       <Action to="client-dashboard">Главная заказчика</Action>
     </> : <div className={s.columns}>
       <div className={s.stack}>
-        {exchange && <DeliveryStatus/>}
         {available.length > 0 ? <>
-          <h2>{exchange ? 'Ещё команды' : 'По релевантности задаче'}</h2>
+          <h2>По релевантности задаче</h2>
           <Catalog teams={available}>{team => <TeamCard key={team.id} team={team} open={open} checked={picked.includes(team.id)}
             toggle={() => patch({['team:'+team.id]:team.name, failed:failed.filter(id => id !== team.id), picked:picked.includes(team.id) ?
               picked.filter(id => id !== team.id) : [...picked,team.id]})}/>}</Catalog>
@@ -200,18 +204,7 @@ export function CustomerProject({screen}: {screen: string}) {
           <button aria-label={'Убрать ' + name(id)} onClick={() => patch({picked:picked.filter(key => key !== id),failed:failed.filter(key => key !== id)})}><X size={16}/></button>
         </div>)}
         {!picked.length && <p>Выберите одну или несколько команд. Каждая получит отдельное предложение.</p>}
-        {exchange ? <>
-          <label>Сопроводительное письмо
-            <textarea maxLength={2000} placeholder="Необязательно" value={text(c,'letter')} onChange={event => patch({letter:event.target.value})}/>
-          </label>
-          <p>Отправим ТЗ, примечания и желаемые условия только выбранным командам.</p>
-          {failed.length > 0 && <div role="alert">
-            Не доставлено · {failed.map(name).join(', ')}. Проверьте доступность команды.
-            <button onClick={() => update(draft => send(draft,failed))}>Повторить для недоставленных</button>
-          </div>}
-          <button className={s.primary} disabled={!picked.length} onClick={() => update(draft => send(draft,picked))}>Отправить предложение</button>
-          <Action to="client-dashboard">Главная заказчика</Action>
-        </> : <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>}
+        <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>
         <small>Демоданные. Результаты примеров не являются оценкой реальных компаний.</small>
       </aside>
     </div>}

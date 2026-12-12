@@ -3,35 +3,46 @@
 
 import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
+import Link from 'next/link'
+import { useScreenPath } from '@/shared/routing/navigation'
 import { useDemo } from '@/entities/session'
-import { Action } from '@/shared/ui/flow'
+import e from './exchange.module.css'
 import { emptyFilters, isPublished, listing, matches, offers, winner } from '../model/market'
 import { text } from '../model/specification'
 import type { Candidate } from '../model/project'
 import s from './project.module.css'
 
-export function Catalog({teams,children}:{teams:Candidate[];children:(team:Candidate)=>ReactNode}) {
+export function Catalog({teams,children,sidebar}:{teams:Candidate[];sidebar?:ReactNode;children:(team:Candidate)=>ReactNode}) {
   const [filters,set] = useState(emptyFilters)
   const [expanded,toggle] = useState(false)
   const results = teams.filter(team => matches(team,filters))
   const controls = {industry:'Отрасль',kind:'Тип решения',skill:'Услуга',technology:'Технология'}
   const active = Object.values(filters).some(Boolean)
-  return <>
+  const selectField = (key:keyof typeof controls, placeholder = 'Все') => {
+    const values = teams.flatMap(t => key === 'skill' ? t.skills : [offers[t.id]?.[key]])
+    return <label key={key}>{controls[key]}
+      <select value={filters[key]} onChange={event => set({...filters,[key]:event.target.value})}>
+        <option value="">{placeholder}</option>
+        {[...new Set(values.filter(Boolean))].map(v => <option key={v}>{v}</option>)}
+      </select>
+    </label>
+  }
+  const fields = <>
     <div className={s.search}>
-      <label><Search size={18}/><input type="search" aria-label="Поиск по каталогу" placeholder="Компания, услуга или кейс"
-        value={filters.query} onChange={e => set({...filters,query:e.target.value})}/></label>
-      <button aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal size={16}/>Фильтры</button>
+      <label><Search size={18}/><input type="search" aria-label="Поиск по каталогу" placeholder={sidebar ? 'Поиск подрядчиков' : 'Компания, услуга или кейс'}
+        value={filters.query} onChange={event => set({...filters,query:event.target.value})}/></label>
+      {!sidebar && <button aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal size={16}/>Фильтры</button>}
     </div>
+    {sidebar && <>
+      {selectField('industry','Все отрасли')}
+      {selectField('technology','Все технологии')}
+      <button className={e.more} aria-expanded={expanded} onClick={() => toggle(!expanded)}>Ещё фильтры<ChevronDown size={18}/></button>
+    </>}
     {expanded && <div className={s.filters}>
-      {(Object.keys(controls) as (keyof typeof controls)[]).map(key => {
-        const values = teams.flatMap(t => key === 'skill' ? t.skills : [offers[t.id]?.[key]])
-        return <label key={key}>{controls[key]}
-          <select value={filters[key]} onChange={e => set({...filters,[key]:e.target.value})}>
-            <option value="">Все</option>
-            {[...new Set(values.filter(Boolean))].map(v => <option key={v}>{v}</option>)}
-          </select>
-        </label>
-      })}
+      {!sidebar && selectField('industry')}
+      {selectField('kind')}
+      {selectField('skill')}
+      {!sidebar && selectField('technology')}
       {(['budget','weeks'] as const).map(key => <label key={key}>
         {key === 'budget' ? 'Бюджет до, ₽' : 'Срок до, недель'}
         <input type="number" min="1" placeholder="Любой" value={filters[key]} onChange={e => set({...filters,[key]:e.target.value})}/>
@@ -40,12 +51,20 @@ export function Catalog({teams,children}:{teams:Candidate[];children:(team:Candi
     </div>}
     {active && <div className={s.row}><span role="status">{results.length ? 'Найдено команд · ' + results.length : 'Нет подходящих команд'}</span>
       <button onClick={() => set(emptyFilters)}>Сбросить фильтры</button></div>}
-    {results.map(children)}
   </>
+  if (!sidebar) return <>{fields}{results.map(children)}</>
+  return <div className={e.layout}>
+    <aside><div className={e.filters}>{fields}</div>{sidebar}</aside>
+    <div className={e.results}>
+      {results.map(children)}
+      {!results.length && <p className={s.panel}>{teams.length ? 'Измените фильтры или запрос.' : 'Нет доступных подрядчиков.'}</p>}
+    </div>
+  </div>
 }
 
 export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candidate)=>void;overview:boolean}) {
   const {state,update} = useDemo()
+  const path = useScreenPath()
   const c = state.customer
   const dialog = useRef<HTMLDialogElement>(null)
   const [candidate,select] = useState<Candidate>()
@@ -66,7 +85,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
         {live && <small>{new Date(text(c,'publishedAt')).toLocaleDateString('ru-RU')}</small>}
       </div>
       {chosen ? <strong>{text(c,'chosenName')}</strong> : overview ?
-        <Action to="client-exchange">Отклики · {replies.length}</Action> : live ?
+        <Link href={path('client-exchange') + '#replies'}>Отклики · {replies.length}</Link> : live ?
         <button onClick={() => show()}>Снять с публикации</button> :
         <button onClick={() => show()}>Опубликовать на бирже</button>}
     </div>
