@@ -24,12 +24,13 @@ export function Workspace({screen,title,intro,children}: {
   const path = useScreenPath()
   const navigate = useNavigate()
   const projects = state.phone.client === showcaseClient ? state.showcaseProjects : undefined
-  const [panel,show] = useState('')
+  const [projectsOpen,setProjectsOpen] = useState(false)
   const c = state.customer
   const project = text(c,'draftId')
   const teams = candidates(state)
   const saved = teams.filter(t => list(c,'favorites').includes(t.id))
   const sent = state.invites.filter(i => i.id === project)
+  const muted = state.customerAccounts?.[state.phone.client || '']?.muted ?? (c.muted === 'yes')
   const unread = alerts(state,'customer').filter(item => !item.read)
   function selectProject(id:string) {
     update(draft => {
@@ -39,12 +40,12 @@ export function Workspace({screen,title,intro,children}: {
       draft.publication = entry.publication
       draft.orderId = id
     })
-    show('')
+    setProjectsOpen(false)
     navigate('client-dashboard')
   }
   const navigation = <>
     <Link href={path('home-client') + '#request'}><Plus/>Новый проект</Link>
-    {projects ? <button onClick={() => show('Мои проекты')}><FolderOpen/>Мои проекты · {Object.keys(projects).length}</button>
+    {projects ? <button onClick={() => setProjectsOpen(true)}><FolderOpen/>Мои проекты · {Object.keys(projects).length}</button>
       : <Link href={path('client-dashboard')} aria-current={screen === 'client-dashboard' ? 'page' : undefined}><FolderOpen/>Мои проекты</Link>}
     <Link href={path('client-match')} aria-current={screen === 'client-match' ? 'page' : undefined}><Building2/>Подрядчики</Link>
     <Link href={path('client-exchange')} aria-current={screen === 'client-exchange' ? 'page' : undefined}><Briefcase/>Биржа</Link>
@@ -53,11 +54,11 @@ export function Workspace({screen,title,intro,children}: {
     <Link href={path('client-notifications')} aria-current={screen === 'client-notifications' ? 'page' : undefined}><Bell/>Уведомления</Link>
     {state.showcaseProjects ? <a href={path('provider-portfolio')+'?demo=1'}><ArrowLeftRight/>Демо исполнителя</a>
       : <Link href={path('home-provider')}><ArrowLeftRight/>Исполнителям</Link>}
-    <button onClick={() => show('Настройки')}><Settings/>Настройки</button>
+    <Link href={path('client-settings')} aria-current={screen === 'client-settings' ? 'page' : undefined}><Settings/>Настройки</Link>
   </>
   const toolbar = <>
-    <Link className={s.bell} aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{c.muted !== 'yes' && unread.length > 0 && <b>{unread.length}</b>}</Link>
-    <button aria-label="Профиль" onClick={() => show('Профиль')}><CircleUserRound size={24}/></button>
+    <Link className={s.bell} aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{!muted && unread.length > 0 && <b>{unread.length}</b>}</Link>
+    <Link aria-label="Профиль" aria-current={screen === 'client-profile' ? 'page' : undefined} href={path('client-profile')}><CircleUserRound size={24}/></Link>
   </>
   const content = screen === 'client-chat' ? <Inbox side="customer"/> :
     screen === 'client-notifications' ? <Notifications side="customer"/> :
@@ -83,7 +84,7 @@ export function Workspace({screen,title,intro,children}: {
   const projectPage = !exchange && tabs.some(([id]) => id === screen) && !!project
   const heading = projectPage && screen === 'client-dashboard' ? (text(c,'problem') || text(c,'goal') || title) : title
   const trail = projectPage && <div className={s.trail}>
-    {projects ? <button className={s.projectPicker} onClick={() => show('Мои проекты')}>Все заказы · {Object.keys(projects).length} <ChevronDown size={16}/></button>
+    {projects ? <button className={s.projectPicker} onClick={() => setProjectsOpen(true)}>Все заказы · {Object.keys(projects).length} <ChevronDown size={16}/></button>
       : <Link href={path('client-dashboard')}>Мои проекты</Link>}<span>/</span>{tabs.find(([id]) => id === screen)?.[1]}
   </div>
   const tabsBar = projectPage && <nav className={s.tabs} aria-label="Разделы проекта">
@@ -91,13 +92,13 @@ export function Workspace({screen,title,intro,children}: {
   </nav>
   return <>
     <Frame role="client" barTitle={exchange} breadcrumb={trail} title={heading.length > 95 ? heading.slice(0,92) + '…' : heading} intro={intro || (heading !== title ? title : undefined)} navigation={navigation} toolbar={toolbar} tabs={tabsBar}><div key={project} style={{display:'contents'}}>{content}</div></Frame>
-    <Dialog.Root open={!!panel} onOpenChange={open => {if (!open) show('')}}>
+    <Dialog.Root open={projectsOpen} onOpenChange={setProjectsOpen}>
       <Dialog.Portal>
         <Dialog.Overlay className={s.overlay}/>
         <Dialog.Content className={s.modal} aria-describedby={undefined}>
           <Dialog.Close aria-label="Закрыть"><X/></Dialog.Close>
-          <Dialog.Title>{panel}</Dialog.Title>
-          {panel === 'Мои проекты' && projects && <div className={s.orders}>
+          <Dialog.Title>Мои проекты</Dialog.Title>
+          {projects && <div className={s.orders}>
             {Object.entries(projects).map(([id,{customer}]) => {
               const selected = state.selections?.[id]
               const team = Object.values(state.accounts).find(a => a.identity === selected)
@@ -110,13 +111,6 @@ export function Workspace({screen,title,intro,children}: {
               </button>
             })}
           </div>}
-          {panel === 'Настройки' && <label><input type="checkbox" checked={c.muted !== 'yes'} onChange={e => {
-            const muted = !e.target.checked
-            update(d => { d.customer.muted = muted ? 'yes' : 'no' })
-          }}/> Показывать счётчик уведомлений проекта</label>}
-          {state.showcaseProjects && (panel === 'Профиль' || panel === 'Настройки') &&
-            <a href={path('client-dashboard')+'?demo=0'}>Выйти из деморежима</a>}
-          {panel === 'Профиль' && <><strong>{state.clients[state.phone.client || ''] || 'Заказчик'}</strong><p>{c.company || 'Компания не указана'}</p><Link href={path('client-review')} onClick={() => show('')}>Профиль бизнеса</Link></>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

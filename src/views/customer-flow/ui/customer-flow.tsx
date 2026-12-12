@@ -2,6 +2,7 @@
 'use client'
 
 import { useDemo } from '@/entities/session'
+import { CustomerAccount } from './account'
 import { Workspace } from './workspace'
 import { CustomerProject } from './project'
 import { PhoneAuth } from '@/features/phone-auth'
@@ -18,6 +19,8 @@ export function CustomerFlow({screen}: {screen: string}) {
   if (screen === 'client-name') return <PhoneAuth role="client" stage="register" />
   const frame = (title: string, children: React.ReactNode, intro?: string) => <Workspace screen={screen} title={title} intro={intro}>{children}</Workspace>
   switch (screen) {
+    case 'client-profile': return frame('Профиль заказчика', <CustomerAccount key={state.phone.client}/>)
+    case 'client-settings': return frame('Настройки', <CustomerAccount settings key={state.phone.client}/>)
     case 'client-chat': return frame('Сообщения',null)
     case 'client-favorites': return frame('Избранное',null)
     case 'client-notifications': return frame('Уведомления',null)

@@ -22,7 +22,7 @@ function useContextData() {
   const phone = state.phone.client
   const customer = state.customer
   const value = (name: string) => typeof customer[name] === 'string' ? customer[name] : ''
-  const key = phone && state.clients[phone] ? 'podelu:industry:' + mode + ':' + phone : ''
+  const key = phone && state.clients[phone] && state.customerAccounts?.[phone]?.prefill !== false ? 'podelu:industry:' + mode + ':' + phone : ''
   const save = (data: typeof customer) => update(draft => { Object.assign(draft.customer, data) })
   return {customer, value, key, save}
 }
