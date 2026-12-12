@@ -52,7 +52,10 @@ export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   },[messages?.length])
-  if (!allowed(state,team,id,side)) return null
+  const writable = allowed(state,team,id,side)
+  const ownArchive = !customer && state.active && state.accounts[state.active]?.identity === team.identity &&
+    team.verification === 'approved' && !!messages
+  if (!writable && !ownArchive) return null
 
   async function send(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -102,7 +105,7 @@ export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
         </div>
       })}
     </div>
-    <form onSubmit={send}>
+    {writable && <form onSubmit={send}>
       <textarea disabled={busy} name="message" rows={2} maxLength={3000} aria-label={customer ? 'Сообщение для '+peer : 'Сообщение'} placeholder="Напишите сообщение"/>
       <div className={s.actions}>
         <input disabled={busy} aria-label="Прикрепить файл" type="file" name="attachment" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt" onChange={() => setError('')}/>
@@ -110,7 +113,7 @@ export function Chat({team,id,side}:{team:Account;id:string;side:Side}) {
       </div>
       <small>До 10 МБ · только тестовые файлы. Хранятся в этом браузере.</small>
       {error && <span role="alert">{error}</span>}
-    </form>
+    </form>}
   </div>
 }
 
