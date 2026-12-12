@@ -2,7 +2,7 @@ import type { Account, DemoState, Project } from './store'
 
 export function publication(state:DemoState) {
   const {customer:c,publication:p} = state
-  return p && p.id === c.draftId && c.publishedAt && !c.chosenTeam &&
+  return p && (!p.version || p.version === c.version) && p.id === c.draftId && c.publishedAt && !c.chosenTeam &&
     (!('approval' in c) || (!!c.approval && c.approval === c.version)) ? p : undefined
 }
 
@@ -12,7 +12,7 @@ export function mayDiscuss(state:DemoState, team:Account, id:string) {
   if (selected) return selected === team.identity
   const invite = state.invites.find(i => i.id === id && i.recipient === team.identity)
   if (invite) return invite.status !== 'Отклонено'
-  return publication(state)?.id === id || (!!team.threads[id] && id !== state.customer.draftId)
+  return publication(state)?.id === id
 }
 
 export function chooseTeam(state:DemoState, identity:string) {
@@ -20,6 +20,8 @@ export function chooseTeam(state:DemoState, identity:string) {
   const id = c.draftId
   const team = Object.values(state.accounts).find(a => a.identity === identity)
   if (!team || typeof id !== 'string' || state.selections?.[id] || !mayDiscuss(state,team,id)) return
+  const version = team.orders?.[id]?.version
+  if (version && version !== c.version) return
   const reply = team.responses[id]
   if (!reply || !['Отправлен','В обсуждении','На рассмотрении'].includes(reply.status) ||
       !reply.fields.amount || !reply.fields.weeks) return

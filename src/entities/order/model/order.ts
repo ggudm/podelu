@@ -1,5 +1,6 @@
 export type Order = {
   id: string
+  version?: string
   title: string
   industry: string
   service?: string

@@ -54,10 +54,23 @@ function createDemoStore(key: string) {
   let state = initial
   let loaded = false
   const listeners = new Set<() => void>()
+  function sync(event:StorageEvent) {
+    if (event.storageArea !== window.localStorage || (event.key !== key && event.key !== null)) return
+    try {
+      const saved = window.localStorage.getItem(key)
+      state = saved ? {...initial,...JSON.parse(saved)} : initial
+      loaded = true
+      listeners.forEach(listener => listener())
+    } catch { /* Keep the last readable snapshot. */ }
+  }
   return {
     subscribe(listener: () => void) {
+      if (!listeners.size) window.addEventListener('storage',sync)
       listeners.add(listener)
-      return () => { listeners.delete(listener) }
+      return () => {
+        listeners.delete(listener)
+        if (!listeners.size) window.removeEventListener('storage',sync)
+      }
     },
     getServerSnapshot: () => initial,
     getSnapshot() {
@@ -75,6 +88,7 @@ function createDemoStore(key: string) {
       change(next)
       const c = next.customer
       if (next.publication && (c.draftId !== next.publication.id || !c.publishedAt ||
+          (next.publication.version && next.publication.version !== c.version) ||
           ('approval' in c && (!c.approval || c.approval !== c.version)))) {
         delete next.publication
         c.publishedAt = ''
