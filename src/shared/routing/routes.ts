@@ -17,6 +17,7 @@ export const productRoutes = {
   'provider-register': '/contractor/register',
   'provider-profile': '/contractor/profile',
   'provider-settings': '/contractor/settings',
+  'provider-review': '/contractor/review',
   'provider-verification': '/contractor/verification',
   'provider-portfolio': '/contractor/portfolio',
   'provider-case': '/contractor/case',

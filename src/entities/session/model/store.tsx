@@ -21,6 +21,8 @@ export type Account = {
   company: string
   identity: string
   verification: string
+  legalDraft?: Record<string, string>
+  verificationHistory?: {at: string; actor: 'manager' | 'contractor'; status: string; note: string}[]
   profile: Record<string, string | string[]>
   legal: Record<string, string>
   cases: PortfolioCase[]

@@ -354,6 +354,15 @@ export const screens = {
       ]
     ]
   },
+  "provider-review": {
+    "name": "Менеджер · проверка исполнителей",
+    "short": "Допуск исполнителей",
+    "role": "manager",
+    "path": "менеджер/review",
+    "description": "Демонстрационная очередь анкет и история решений менеджера.",
+    "elements": ["Полномочия", "Финансы и кейсы", "Решение с обоснованием"],
+    "links": [["Анкета исполнителя", "provider-verification"]]
+  },
   "provider-portfolio": {
     "name": "Профиль и портфолио",
     "short": "Портфолио",
@@ -683,6 +692,10 @@ export const groups = [
       "provider-case",
       "provider-public"
     ]
+  },
+  {
+    "title": "Менеджер",
+    "ids": ["provider-review"]
   },
   {
     "title": "Исполнитель · заказы",

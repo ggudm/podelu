@@ -37,7 +37,7 @@ export function ScreenMap({ active, children }: { active: string; children: Reac
       </Link></header>
       <nav className="side-body" aria-label="Экраны прототипа">
         <div className="filters" role="group" aria-label="Фильтр экранов">
-          {[['all', 'Все'], ['client', 'Заказчик'], ['provider', 'Исполнитель']].map(([value, label]) =>
+          {[['all', 'Все'], ['client', 'Заказчик'], ['provider', 'Исполнитель'], ['manager', 'Менеджер']].map(([value, label]) =>
             <button type="button" key={value} aria-pressed={role === value} onClick={() => setRole(value)}>{label}</button>)}
         </div>
         {groups.filter(group => group.ids.some(id => visible.includes(id))).map(group => <section className="screen-group" key={group.title}>
