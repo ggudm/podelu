@@ -8,16 +8,16 @@
 .tools{display:flex;align-items:center;gap:10px;margin-left:auto}
 .bar button,.bar .tools a{display:inline-flex;align-items:center;justify-content:center;color:#211f27;border:none;background:none;border-radius:12px;width:40px;height:40px;cursor:pointer}
 .bar button:hover,.bar .tools a:hover{background:#eeedf3}
-.rail{position:sticky;top:72px;display:flex;flex-direction:column;gap:5px;padding:22px 14px;height:calc(100dvh - 72px);overflow:auto;background:#f3f3f6;border-right:1px solid #e7e6ec}
+.rail{position:sticky;top:72px;display:flex;flex-direction:column;gap:5px;padding:22px 14px 42px;height:calc(100dvh - 72px);overflow:auto;background:#f3f3f6;border-right:1px solid #e7e6ec}
 .rail :is(a,button){display:flex;align-items:center;gap:12px;text-decoration:none;color:#2d2b34;font:inherit;font-size:16px;padding:14px;border:0;background:none;border-radius:14px;cursor:pointer;line-height:1.25}
 .rail svg{width:20px;height:20px;flex:none;stroke-width:1.8}
 .rail :is(a,button):hover,.rail [aria-current=page]{background:#e6e5ec}
 .rail [aria-current=page]{font-weight:600}
 .rail :is(a,button):first-child{background:#19181d;color:white;justify-content:center;padding-block:17px;margin-bottom:16px;border-radius:28px}
 .rail :is(a,button):first-child:hover{background:#5742be}
-.rail :nth-last-child(2){margin-top:auto}
+.rail > :nth-last-child(2){margin-top:auto}
 .shell :global(.next-body){grid-column:2;min-width:0;width:min(100% - 60px,1150px);padding:38px 0 80px}
-.shell :global(.next-body) h1{font-size:clamp(30px,3vw,44px);font-weight:600;margin:0 0 18px}
+.shell :global(.next-body) h1{font-size:clamp(30px,3vw,44px);font-weight:600;margin:0 0 18px;overflow-wrap:anywhere}
 .shell :global(.next-stack){min-width:0;grid-template-columns:minmax(0,1fr)}
 .auth{display:grid;grid-template-rows:auto 1fr;padding:22px 4vw 8vh;background:#f6f5fa}
 .auth :global(.next-body){align-self:center;max-width:580px;background:white;border-radius:32px;padding:clamp(24px,4vw,52px);border:1px solid #e7e5ef;width:100%;box-shadow:0 18px 70px #25204609}

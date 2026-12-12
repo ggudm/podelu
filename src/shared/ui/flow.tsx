@@ -12,9 +12,9 @@ export function Action({ to, children, primary = false }: { to: ScreenId; childr
   const path = useScreenPath()
   return <Link href={path(to)} className={primary ? 'primary' : 'secondary'}>{children}</Link>
 }
-export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs }: {
+export function Frame({ role, title, intro, children, hero, auth, navigation, toolbar, tabs, breadcrumb }: {
   role: 'client' | 'provider'; title: string; intro?: string; children: ReactNode; hero?: boolean
-  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode
+  auth?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
   const [collapsed, collapse] = useState(false)
@@ -22,6 +22,7 @@ export function Frame({ role, title, intro, children, hero, auth, navigation, to
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
   const content = <section className="next-body">
+    {breadcrumb}
     <div className={hero ? 'next-hero' : ''}><h1>{title}</h1>{intro && <p className="next-intro">{intro}</p>}</div>
     {tabs}
     <div className="next-stack">{children}</div>
