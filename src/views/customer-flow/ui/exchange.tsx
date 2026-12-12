@@ -103,7 +103,7 @@ export function Exchange({teams,delivery,open}:{
     <div className={e.links}>
       <Action to="client-dashboard">Главная заказчика</Action>
       {ready && <Action to="client-spec">ТЗ №{c.version || '1'}</Action>}
-      {active === 'catalog' && <small>Цены и сроки ориентировочные · демоданные</small>}
+      {active === 'catalog' && <small>Ориентиры каталога · демоданные</small>}
     </div>
   </div>
 }

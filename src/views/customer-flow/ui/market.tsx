@@ -106,10 +106,13 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
       {!replies.length && <p>Пока нет откликов от проверенных команд.</p>}
       {replies.map(({team,reply,account}) => {
         const fields = reply?.fields
+        const version = account.orders?.[id]?.version
+        const outdated = version && version !== c.version
         const active = mayDiscuss(state,account,id) && reply?.status !== 'Отозван'
         return <div key={team.id} className={s.sent}>
           <div className={s.row}><strong>{team.name}</strong>
             <span className={s.verified}>{reply?.status || 'Запрос уточнения'}</span></div>
+          {outdated && <small>Оценка относится к ТЗ №{version}. Попросите команду обновить условия.</small>}
           {fields && <>
             <strong>{Number(fields.amount).toLocaleString('ru-RU')} ₽ · {fields.weeks} нед. · {fields.pricing}</strong>
             <p>{fields.letter}</p>
@@ -117,7 +120,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
           </>}
           <div className={s.row}>
             <button className={s.link} onClick={() => open(team)}>Профиль команды</button>
-            {active && !chosen && fields && <button onClick={() => show(team)}>Выбрать исполнителя</button>}
+            {active && !outdated && !chosen && fields && <button onClick={() => show(team)}>Выбрать исполнителя</button>}
           </div>
           {active && <Conversation identity={team.id}/>}
         </div>
@@ -145,7 +148,7 @@ export function Market({teams,open,overview}:{teams:Candidate[];open:(team:Candi
               else {
                 current.draftId ||= crypto.randomUUID()
                 d.publication = {
-                  id:text(current,'draftId'), title:(text(c,'problem') || 'Проект').slice(0,100),
+                  id:text(current,'draftId'),version:text(c,'version'), title:(text(c,'problem') || 'Проект').slice(0,100),
                   industry:text(c,'industry'), problem:text(c,'problem'), summary:text(c,'scope'),
                   spec:listing(c),budget:Number(c.priceMax || c.priceMin) || undefined,
                   weeks:Number(c.weeksMax || c.weeksMin) || undefined,

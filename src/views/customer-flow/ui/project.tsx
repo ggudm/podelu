@@ -238,7 +238,7 @@ export function CustomerProject({screen}: {screen: string}) {
         </div>)}
         {!picked.length && <p>Выберите одну или несколько команд. Каждая получит отдельное предложение.</p>}
         <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>
-        <small>Демоданные. Результаты примеров не являются оценкой реальных компаний.</small>
+        <small>Результаты из демопроектов этого браузера. Примеры отмечены отдельно.</small>
       </aside>
     </div>}
     {preview && <Profile preview={preview} close={() => open(undefined)}/>}
