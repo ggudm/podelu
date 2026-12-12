@@ -71,7 +71,8 @@ test('частичная доставка, повтор только недос�
   expect(invites[0].recipient).not.toBe(invites[1].recipient)
   for (const item of invites) {
     expect(item.spec).toContain('версия 2')
-    expect(item.notes).toContain('Обсудим в четверг?')
+    expect(item.letter).toBe('Обсудим в четверг?')
+    expect(item.version).toBe('2')
     expect(item.notes).toContain('Есть выгрузка')
   }
   await page.goto('/customer/dashboard')

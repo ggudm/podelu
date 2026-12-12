@@ -70,9 +70,10 @@ export function useRequest() {
     try {
       if (values.attachment && !(await get(values.attachment))) return setIssue({message: 'Файл недоступен. Замените или удалите его.', missing: true})
       update(state => {
-        state.customer = {...values, draftId: crypto.randomUUID()}
+        state.pendingRequest = {...values, draftId: crypto.randomUUID()}
+        delete state.challenges?.client
+        delete state.confirmed.client
       })
-      draft.clear()
       navigate('client-login')
       setRedirecting(true)
     } catch {

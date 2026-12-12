@@ -3,11 +3,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X, ChevronDown } from '@/shared/ui/icons'
-import { useDemo } from '@/entities/session'
+import { invitationHistory, useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
 import { useNavigate } from '@/shared/routing/navigation'
 import { approved, snapshot, text } from '../model/specification'
-import { candidates, historyKey, list, terms, type Candidate } from '../model/project'
+import { candidates, list, terms, type Candidate } from '../model/project'
 import { rankTeams, type Recommendation } from '../model/ranking'
 import { Exchange } from './exchange'
 import { Catalog, Market } from './market'
@@ -45,7 +45,7 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
       {entry.demo && <p>Пример кейса и результата для демонстрации.</p>}
       <button onClick={() => setIndex(undefined)}>К профилю</button>
     </> : <>
-      <p>{team.about}</p><p>{team.skills.join(' · ')}</p>
+      <p>{team.about}</p>{team.details && <p>{team.details}</p>}<p>{team.skills.join(' · ')}</p>
       <h3>Подтверждённые кейсы</h3>
       {team.entries.length ? team.entries.map((item,i) =>
         <button key={i} onClick={() => setIndex(i)}>{item.title}<ArrowRight size={16}/></button>) : <p>Пока нет открытых кейсов.</p>}
@@ -119,18 +119,6 @@ function DeliveryStatus() {
   const {state, update} = useDemo()
   const c = state.customer
   const invites = state.invites.filter(item => item.id === c.draftId)
-  // Keep the statuses actually observed by this browser. Provider events live in the other flow.
-  useEffect(() => {
-    const changes = state.invites.filter(i => i.id === c.draftId && list(c,historyKey(i.recipient)).at(-1) !== i.status)
-    if (!changes.length) return
-    update(draft => {
-      for (const item of changes) {
-        const key = historyKey(item.recipient)
-        const previous = list(draft.customer,key)
-        if (previous.at(-1) !== item.status) draft.customer[key] = [...previous,item.status]
-      }
-    })
-  }, [state.invites,c,update])
   if (!invites.length) return null
   return <section className={s.panel}>
     <h2>Отправленные предложения</h2>
@@ -146,8 +134,10 @@ function DeliveryStatus() {
           draft.customer['seen:'+id] = item.status
         })}><Bell size={16}/>Новое событие · Отметить прочитанным</button>}
         <details><summary><ChevronDown size={16}/>История и отправленное ТЗ</summary>
-          <ol>{list(c,historyKey(id)).map((status,i) => <li key={i}>{status}</li>)}</ol>
-          <p>{item.spec}</p>{item.notes && <p>{item.notes}</p>}
+          <ol>{invitationHistory(state,item).map((status,i) => <li key={i}>{status}</li>)}</ol>
+          <p>{item.spec}</p>
+          {item.notes && <p>Примечания · {item.notes}</p>}
+          {item.letter && <p>Письмо · {item.letter}</p>}
         </details>
       </div>
     })}
