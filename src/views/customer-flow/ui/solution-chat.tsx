@@ -1,7 +1,7 @@
 // @role заказчик
 'use client'
 
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, MessageCircle, ChevronDown } from '@/shared/ui/icons'
 import { assess, pairs, savePairs, type Customer } from '../model/specification'
 import { list } from '../model/project'
@@ -38,6 +38,10 @@ export function SolutionChat({c,index,apply,close}:{
   const [mode,choose] = useState<Mode>(!pair.problem ? 'problem' : !pair.target ? 'target' : 'solution')
   const [input,type] = useState('')
   const [proposal,preview] = useState<{request:string; next:Pair}>()
+  const chat = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    chat.current?.scrollIntoView({block:'end', behavior:'instant'})
+  },[proposal])
   const changes = proposal ? fields.flatMap((field,i) =>
     proposal.next[field] === pair[field] ? [] : [labels[i] + ' · ' + proposal.next[field]]
   ) : []
@@ -47,7 +51,7 @@ export function SolutionChat({c,index,apply,close}:{
     preview({request:value.trim(),next:suggest(c,pair,mode,value.trim())})
     type('')
   }
-  return <section className={s.chat} aria-label="Чат по диагностике">
+  return <section ref={chat} className={s.chat} aria-label="Чат по диагностике">
     <strong><MessageCircle size={18}/>Уточнение диагностики</strong>
     <small>Демочат. Ответы формируются по шаблонам. Изменения применятся после проверки.</small>
     {history.length > 0 && <details><summary><ChevronDown size={16}/>История уточнений</summary>{history.map((line,i) => <p key={i}>{line}</p>)}</details>}

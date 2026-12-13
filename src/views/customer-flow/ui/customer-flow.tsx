@@ -30,7 +30,7 @@ export function CustomerFlow({screen}: {screen: string}) {
     case 'client-done':
       return frame('Заявка отправлена', <Analysis />)
     case 'client-brief':
-      return frame('Вопросы о бизнесе', <Brief key={value('draftId')} />, 'Ответы помогут уточнить задачу и подобрать решение.')
+      return frame('Вопросы о бизнесе', <Brief key={value('draftId')} />)
     case 'client-review':
       return frame('Профиль бизнеса и решения', <Review key={value('draftId')}/>, 'Сверьте данные перед формированием ТЗ. Рекомендации и оценка рассчитаны по демоправилам.')
     case 'client-spec':

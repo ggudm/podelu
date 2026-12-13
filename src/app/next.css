@@ -86,8 +86,8 @@
 .product .next-body :is(input[type=radio],input[type=checkbox]):not([role=switch]):not([hidden]) {
   border:1px solid #9297a6;border-radius:5px;background-color:white;
 }
-.product .next-body input[type=radio]:not([hidden]) {border-radius:50%}
-.product .next-body input[type=radio]:checked {background:white;border:5px solid var(--pd-brand)}
+.product .next-body input[type=radio]:not([role=switch]):not([hidden]) {border-radius:50%}
+.product .next-body input[type=radio]:checked:not([hidden]) {background:white;border:5px solid var(--pd-brand)}
 .product .next-body input[type=checkbox]:checked:not([role=switch]) {
   background:var(--pd-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='m3 8 3 3 7-7'/%3E%3C/svg%3E") center no-repeat;
   border-color:var(--pd-brand);

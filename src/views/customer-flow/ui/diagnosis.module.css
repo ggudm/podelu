@@ -57,3 +57,39 @@
   .panel li {transition:color .2s}
 }
 @keyframes questionIn {from {opacity:.35;translate:10px 0}}
+
+.interview {
+  display:grid;grid-template-columns:minmax(0,740px);justify-content:center;
+  gap:16px;align-items:start;padding-block:clamp(12px,5vh,60px);
+}
+.interview:has(.request[open]) {grid-template-columns:minmax(0,740px) minmax(260px,340px)}
+.request {justify-self:end;max-width:100%}
+.request summary {
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  color:#5441ae;font-size:15px;font-weight:550;padding:8px 0;
+}
+.request summary svg:last-child {transition:transform .2s}
+.request[open] {grid-area:1/2;justify-self:stretch;background:white;border:1px solid var(--pd-line);border-radius:18px;padding:16px 20px}
+.request[open] summary svg:last-child {transform:rotate(180deg);margin-left:auto}
+.request .sources {padding:12px 0;background:none;gap:16px}
+.request .sources h2 {display:none}
+.request blockquote {border-left:2px solid #b7adec;padding-left:14px}
+.interview .wizard {padding:clamp(22px,3.4vw,48px);gap:30px;border-radius:22px}
+.wizard .question {min-height:225px}
+.wizard .question legend,.wizard .question>label {font-size:clamp(23px,2vw,32px);font-weight:600;line-height:1.2;letter-spacing:-.04em}
+.wizard .question .choices {grid-template-columns:1fr}
+.wizard .choices label {border-radius:12px;font-weight:500;transition:background-color .2s,border-color .2s}
+.wizard .choices label:has(:checked) {color:#43319d;background:#f1eeff;border-color:#7966d3}
+.wizard .choices label:focus-within {outline:2px solid var(--pd-focus);outline-offset:2px}
+.wizard .line:last-child {padding-top:20px;border-top:1px solid var(--pd-line)}
+.wizard .line button {border-radius:12px}
+.wizard .line:last-child button:first-child {background:none;color:#555260;padding-left:0}
+.wizard .line:last-child .submit {padding:15px 26px;font-size:16px}
+@media(max-width:1080px) {
+  .interview:has(.request[open]) {grid-template-columns:minmax(0,740px)}
+  .request[open] {grid-area:auto}
+}
+@media(max-height:780px) {
+  .interview {padding-top:0;gap:8px}
+  .interview .wizard {gap:20px;padding:26px}
+}

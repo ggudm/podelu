@@ -7,7 +7,7 @@ import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Check, LoaderCircle } from '@/shared/ui/icons'
+import { ArrowRight, Check, ChevronDown, FileText, LoaderCircle } from '@/shared/ui/icons'
 import { get } from 'idb-keyval'
 import { useDemo } from '@/entities/session'
 import { AttachedBrief } from '@/features/request'
@@ -150,7 +150,11 @@ export function Brief() {
       </label>)}</div>
       {issue(name)}
     </fieldset>
-  return <div className={s.layout}>
+  return <div className={s.interview}>
+    <details className={s.request}>
+      <summary><FileText size={18}/>Мой запрос<ChevronDown size={16}/></summary>
+      <Sources/>
+    </details>
     <form className={s.panel+' '+s.wizard} noValidate method="post" onSubmit={async event => {
       event.preventDefault()
       if (!last) {
@@ -205,6 +209,5 @@ export function Brief() {
         <button className={s.submit} disabled={!isReady || isSubmitting}>{last ? 'Проверить информацию' : 'Далее'} <ArrowRight size={19}/></button>
       </div>
     </form>
-    <Sources />
   </div>
 }

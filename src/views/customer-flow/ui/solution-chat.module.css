@@ -12,3 +12,13 @@
 .preview{display:grid;gap:12px}
 .preview p:first-child{justify-self:end;background:#e5e0ff;padding:12px 16px;border-radius:18px 18px 3px 18px}
 .chat button.cancel{padding:4px;background:none}
+
+.chat {padding:18px;border-radius:14px;background:#f8f8fc;border:1px solid var(--pd-line);min-width:0}
+.chat form textarea {min-width:0;flex:1;line-height:1.5}
+.chat .prompts button {border-radius:10px;font-weight:450}
+.chat form {border-radius:12px;align-items:flex-end}
+.chat .preview {gap:16px}
+
+.chat {scroll-margin-bottom:158px}
+@container(max-width:890px){.chat {scroll-margin-bottom:230px}}
+@media(max-width:540px),(max-height:600px){.chat {scroll-margin-bottom:18px}}

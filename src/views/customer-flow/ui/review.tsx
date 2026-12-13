@@ -80,20 +80,24 @@ export function Review() {
         <Facts items={details.map(([key,label]) => [label, pair[key]])}/>
         {edit === 'chat'
           ? <SolutionChat c={c} index={index} apply={revise} close={() => setEdit(null)}/>
-          : <button className={s.primary} disabled={!!edit} onClick={() => setEdit('chat')}>Уточнить в чате<ArrowRight/></button>}
+          : <button className={s.discuss} disabled={!!edit} onClick={() => setEdit('chat')}>Уточнить в чате<ArrowRight/></button>}
       </section>
     </div>
-    <section className={s.summary}>
-      <div><small>Оценка проекта · демо</small><strong>{range.price} · {range.time}</strong></div>
-      <div><small>Желаемый срок</small><strong>{c.weeksMax ? (c.weeksMin ? c.weeksMin + '–' : 'До ') + c.weeksMax + ' нед.' : 'Пока не определён'}</strong></div>
-      <button disabled={!!edit} onClick={() => setEdit('deadline')}>{c.weeksMax ? 'Изменить срок' : 'Указать срок'}</button>
-    </section>
-    {edit === 'deadline' && <section className={s.panel}>
-      <Deadline c={c} save={revise} cancel={() => setEdit(null)}/>
-    </section>}
     {message && <p role="status">{message}</p>}
-    <div className={s.confirmBar}>
-      {!edit && <Action to="client-brief">Вернуться к вопросам</Action>}
+    {!edit && <Action to="client-brief">Вернуться к вопросам</Action>}
+    <div className={s.confirmBar} data-edit={edit}>
+      {edit === 'deadline' && <div className={s.deadline}>
+        <Deadline c={c} save={revise} cancel={() => setEdit(null)}/>
+      </div>}
+      <div className={s.estimateLine}>
+        <div><small>Оценка проекта · демо</small><strong>{range.price}</strong></div>
+        <div><small>Срок разработки</small><strong>{range.time}</strong></div>
+        <div><small>Желаемый срок</small>
+          <button className={s.changeDate} aria-label={c.weeksMax ? 'Изменить срок' : undefined} disabled={!!edit} onClick={() => setEdit('deadline')}>
+            {c.weeksMax ? <>{c.weeksMin ? c.weeksMin + '–' : 'До '}{c.weeksMax} нед. <Pencil/></> : 'Указать срок'}
+          </button>
+        </div>
+      </div>
       {(edit || !ready) && <span id="confirm-hint" role="status">{edit === 'chat'
         ? 'Примените изменения или закройте чат, чтобы перейти к ТЗ.'
         : edit ? 'Сохраните изменения или отмените редактирование.'

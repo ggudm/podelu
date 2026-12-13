@@ -1,6 +1,5 @@
 'use client'
 
-import { Illustration } from './illustration'
 import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
@@ -57,8 +56,8 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
-  const content = <section className="next-body">
-    {auth && <h1><Illustration subject="links" size={64}/>{title}</h1>}
+  const content = <section className="next-body" key={auth ? title : undefined}>
+    {auth && <h1>{title}</h1>}
     {breadcrumb}
     {intro && <p className="next-intro">{intro}</p>}
     {tabs}
@@ -69,7 +68,13 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
     <h1 className={s.barTitle} title={title}>{title}</h1>
     {toolbar && <div className={s.tools}>{toolbar}</div>}
   </header>
-  if (auth) return <div className={s.auth}>{logo}{content}</div>
+  if (auth) return <div className={s.auth}>
+    <aside className={s.art}>
+      <Image src="/coil.webp" alt="" width={680} height={680} priority/>
+      <p>{role === 'client' ? 'От задачи бизнеса к ИТ-решению' : 'ИТ-проекты для вашей команды'}</p>
+    </aside>
+    <div className={s.entry}>{logo}{content}</div>
+  </div>
   return <div className={s.shell} data-workspace data-bar-title={barTitle || undefined} data-role={role}>
     {header}
     <nav ref={rail} className={s.rail} aria-label="Разделы продукта">
