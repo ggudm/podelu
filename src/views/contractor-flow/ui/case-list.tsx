@@ -19,11 +19,13 @@ export function CaseList({account,publicMode}:{account:Account;publicMode:boolea
   </Card>
   return kinds.map((kind,i) => {
     const cases = items.filter(c => (c.fields.type || kinds[0]) === kind)
-    return cases.length > 0 && <section key={kind} className={ui.stack}>
+    return cases.length > 0 && <section key={kind} className={s.works}>
       <h2 className={s.heading}>{i ? 'Некоммерческие работы' : 'Коммерческие работы'} · {cases.length}</h2>
       {cases.map(item => <Card key={item.id} title={item.fields.title || 'Без названия'}>
         <div className={ui.tags}>{item.status}{item.fields.nda === 'yes' && ' · NDA · скрыт от заказчика'}</div>
         <p>{item.fields.summary}</p>
+        {item.fields.result && item.fields.result !== item.fields.summary &&
+          <div className={s.outcome}><strong>Результат</strong>{item.fields.result}</div>}
         {!publicMode && <>
           {item.history?.at(-1)?.note && <div className={ui.orderNote}>{item.history.at(-1)?.note}</div>}
           <CaseHistory item={item}/>

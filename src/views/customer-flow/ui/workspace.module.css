@@ -38,3 +38,10 @@
 .orders strong {grid-column:1/-1}
 .orders>button svg {display:none}
 }
+
+.orders>button span {justify-self:start;border-left:2px solid #b5acd9;padding-left:10px}
+.orders>button b {font-variant-numeric:tabular-nums}
+
+.saved article {border-radius:16px;gap:12px;padding:22px;display:flex;flex-direction:column}
+.saved article h2 {font:var(--pd-section)}
+.saved article footer {margin-top:auto;border-top:1px solid var(--pd-line);padding-top:14px}

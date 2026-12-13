@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { Upload } from '@/shared/ui/upload'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { providerCatalog } from '@/entities/order'
@@ -109,7 +110,7 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
           {input('entity')}{input('entityRelation')}</details>
         {documents.map(slot => <div className={s.document} key={slot}>
           <label className="field"><span>{labels[slot]}</span>
-            <input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={e => {
+            <Upload accept=".pdf,.png,.jpg,.jpeg" onChange={e => {
               const file = e.target.files?.[0]
               e.target.value = ''
               if (!file) return

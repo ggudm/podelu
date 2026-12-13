@@ -15,7 +15,7 @@
   gap:16px;
   padding:clamp(18px,2.4cqw,32px);
   border:1px solid var(--pd-line);
-  border-radius:26px;
+  border-radius:var(--pd-panel-radius);
   background:var(--pd-surface);
   grid-template-columns:minmax(0,1fr);
 }
@@ -24,7 +24,7 @@
   padding:12px 19px;
   min-height:44px;
   border:none;
-  border-radius:var(--pd-pill);
+  border-radius:var(--pd-control-radius);
   justify-self:start;
   background:var(--pd-soft);
   color:var(--pd-ink);
@@ -54,15 +54,15 @@
 .actions,.tags{display:flex;align-items:center;gap:var(--pd-space-3)}
 .cabinet .link,.cabinet .mainLink{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:46px;padding:10px 18px;font:var(--pd-body);border-radius:var(--pd-pill);
+  min-height:46px;padding:10px 18px;font:var(--pd-body);border-radius:var(--pd-control-radius);
   transition:background var(--pd-normal),color var(--pd-normal);
 }
 .cabinet .link:hover{background:var(--pd-soft)}
 
 .stack,.cabinet .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pd-gutter);align-content:start;min-width:0}
-.cabinet .panel{gap:16px;border-radius:26px;padding:clamp(20px,2.2cqw,32px)}
+.cabinet .panel{gap:16px;border-radius:var(--pd-panel-radius);padding:clamp(20px,2.2cqw,32px)}
 .panel :is(h2,h3,p){margin:0}
-.panel h2{font:var(--pd-title);letter-spacing:-.04em}
+.panel h2{font:var(--pd-section);letter-spacing:-.04em}
 .panel h3{font-size:18px;font-weight:550;letter-spacing:-.03em}
 .cabinet .link{background:var(--pd-surface);color:var(--pd-ink);box-shadow:inset 0 0 0 1px var(--pd-line)}
 .cabinet .mainLink{background:var(--pd-brand);color:var(--pd-on-brand)}
@@ -93,13 +93,13 @@
   .cabinet[data-screen="provider-order"] .stack{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
   .cabinet[data-screen="provider-order"] .stack>article:first-child{grid-row:span 2}
 }
-.cabinet:is([data-screen="provider-profile"],[data-screen="provider-settings"],[data-screen="provider-order"]) .stack>.panel:first-child{background:var(--pd-hero);color:var(--pd-paper);border:none}
+.cabinet:is([data-screen="provider-profile"],[data-screen="provider-settings"],[data-screen="provider-order"]) .stack>.panel:first-child{background:white;color:var(--pd-ink);border:1px solid var(--pd-line)}
 @container(max-width:720px){
   .columns{grid-template-columns:minmax(0,1fr)}
 }
 .market{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:var(--pd-gutter)}
 .conditions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.conditions strong{font:var(--pd-title);letter-spacing:-.04em}
+.conditions strong{font:var(--pd-section);letter-spacing:-.04em}
 .conditions span{color:var(--pd-muted)}
 .cabinet .panel button{max-width:100%}
 .cabinet form textarea{min-height:110px;resize:vertical}
@@ -163,9 +163,9 @@
 .cabinet[data-screen="provider-verification"] .stack{max-width:760px;margin:8px auto 0;width:100%}
 .legalIntro,.receipt>div:first-child,.orderNote{display:grid;justify-items:start;gap:10px}
 .legalIntro{padding:10px 0}
-.legalIntro h2,.receipt h2{margin:0;font:var(--pd-title);letter-spacing:-.04em}
+.legalIntro h2,.receipt h2{margin:0;font:var(--pd-section);letter-spacing:-.04em}
 .legalIntro p,.receipt p{margin:0;color:var(--pd-muted);line-height:1.55}
-.receipt{display:grid;gap:24px;padding:clamp(22px,4cqw,42px);border:1px solid var(--pd-line);border-radius:26px;background:var(--pd-surface)}
+.receipt{display:grid;gap:24px;padding:clamp(22px,4cqw,42px);border:1px solid var(--pd-line);border-radius:var(--pd-panel-radius);background:var(--pd-surface)}
 .receipt h2{font-size:clamp(25px,3cqw,32px);line-height:1.15;margin-top:8px}
 .orderNote{padding:18px 20px;background:#f4f2fd;border-radius:var(--pd-radius-md)}
 .orderNote strong{font-weight:550}
@@ -178,3 +178,12 @@
 .tags .bookmark {display:grid;place-items:center;margin-left:auto;width:36px;height:36px;border:none;border-radius:50%;background:#f4f3f9;cursor:pointer;color:#625e75}
 .tags .bookmark:hover,.tags .bookmark[aria-pressed=true] {background:#ede9ff;color:#604acb}
 .tags .bookmark[aria-pressed=true] svg {fill:currentColor}
+
+.cabinet[data-screen=provider-case] form {max-width:880px;margin-inline:auto;width:100%}
+.cabinet[data-screen=provider-case] form textarea {min-height:84px}
+.cabinet .panel {border:1px solid var(--pd-line);background:white}
+.cabinet .panel h2 {font:var(--pd-section)}
+.cabinet .panel :is(p,small) {line-height:1.55}
+
+.cabinet[data-screen=provider-settings] .panel {padding:22px}
+.cabinet[data-screen=provider-favorites] .panel {border-radius:14px;padding:20px}

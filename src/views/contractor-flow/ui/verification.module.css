@@ -8,6 +8,12 @@
 .queue {display:flex;flex-direction:column;gap:8px}
 .queue strong {padding:12px}
 @media(max-width:960px){.queue {flex-direction:row;align-items:center}}
-.queue button.team {display:grid;gap:4px;padding:14px;text-align:left;min-width:155px;border-radius:16px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.queue button.team[aria-pressed=true] {background:var(--pd-surface);box-shadow:0 0 0 1px var(--pd-line)}
+.queue button.team {display:grid;gap:4px;padding:14px;text-align:left;min-width:155px;border-radius:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.queue button.team[aria-pressed=true] {background:#ebe9fb;color:#392d84;box-shadow:inset 3px 0 #624dcc}
 .team:hover {color:var(--pd-brand)}
+
+.queue button.team {font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.queue .team small {font-size:13px}
+.queue button.team:hover {background:white;color:#392d84}
+.facts dd {font-weight:550;overflow-wrap:anywhere}
+.history li {border-top:1px solid var(--pd-line);padding-block:12px}

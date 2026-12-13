@@ -124,12 +124,16 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
       const projects = completed(account).filter(project => project.kind === 'safe' && project.status === 'Принят' && (!publicMode || publicResult(project)))
       const verified = projects.filter(project => project.metricsStatus === 'Проверено')
       return frame(publicMode ? 'Публичный профиль' : 'Профиль и портфолио', <>
+        <div className={styles.identity}>
         <Card title={account.company || account.name}>
           <Logo value={account.profile.logo} />
           <p>{[account.profile.format, account.profile.workMode, account.profile.teamSize && 'Человек в команде — ' + account.profile.teamSize].filter(Boolean).join(' · ')}</p>
           <p>{statuses[account.verification]}</p><p>{account.profile.about}</p>
           {(!publicMode || account.profile.hideRegion !== 'yes') && <p>{account.profile.region}</p>}
+          <details className={styles.expertise}>
+            <summary>Специализация и технологии</summary>
           {catalogs.map(({name, label}) => Array.isArray(account.profile[name]) && <p key={name}><strong>{label} </strong>{account.profile[name].join(', ')}</p>)}
+          </details>
           {account.profile.minBudget && <p>Проекты от {Number(account.profile.minBudget).toLocaleString('ru-RU')} ₽</p>}
           {account.profile.achievements && <p className="preserve-lines"><strong>Достижения </strong>{account.profile.achievements}</p>}
           <div className={ui.actions}>
@@ -153,6 +157,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
             {stats.history.map((row,i) => <p key={i}>{row.at && new Date(row.at).toLocaleDateString('ru-RU')} · {row.title} · {row.status} · {row.timing} · {row.disputed ? 'Был спор' : 'Без споров'} · {row.level}</p>)}
           </details>}
         </Card>
+        </div>
         <CaseList account={account} publicMode={publicMode}/>
         {verified.length > 0 ? <h2>Безопасные сделки</h2> : !publicMode &&
           <Card title="Безопасные сделки"><p>Здесь появятся результаты сделок после проверки замеров.</p></Card>}

@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { Upload } from '@/shared/ui/upload'
 import ui from './cabinet.module.css'
 import { Button } from '@/shared/ui/kit'
 
@@ -48,7 +49,7 @@ export function LogoEditor() {
     <p>Фото или логотип сохраняется сразу. PNG, JPEG или WebP до 5 МБ.</p>
     <div className={ui.actions}>
       <Logo value={profile.logo} />
-      <input type="file" aria-label="Фото или логотип" style={{maxWidth: '100%'}} disabled={busy}
+      <Upload aria-label="Фото или логотип" style={{maxWidth: '100%'}} disabled={busy}
         accept="image/jpeg,image/png,image/webp" onChange={event => {
           const file = event.target.files?.[0]
           event.target.value = ''

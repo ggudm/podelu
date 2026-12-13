@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель, куратор
 'use client'
 
+import { Upload } from '@/shared/ui/upload'
 import { ChevronDown } from '@/shared/ui/icons'
 import { SelectField } from '@/shared/ui/select-field'
 import {useState,type FormEvent} from 'react'
@@ -90,7 +91,7 @@ function Stage({team,id,role}:Props) {
     {last && <div className={s.note}><strong>{workRoles[last.actor]} · {workLabels[last.action]}</strong>
       {last.note && <p>{last.note}</p>}{last.file && <MaterialLink file={last.file}/>}</div>}
     {!action && <div className={s.actions}>{ops.map((op,i) =>
-      <Button key={op} variant={i === 0 ? undefined : 'outline'} onClick={() => choose(op)}>{title(op)}</Button>)}</div>}
+      <Button key={op} data-risk={op === 'dispute' || op === 'cancel' || undefined} variant={i === 0 ? undefined : 'outline'} onClick={() => choose(op)}>{title(op)}</Button>)}</div>}
     {action && <form onSubmit={submit}>
       <h3>{title(action)}</h3>
       {labels[action] && <p>{labels[action]}</p>}
@@ -102,7 +103,7 @@ function Stage({team,id,role}:Props) {
       {!['reserve','pay','approve','accept'].includes(action) &&
         <label>{['materials','deliver'].includes(action) ? 'Описание материалов' : 'Причина решения'}<textarea name="note" rows={3}/></label>}
       {['materials','deliver','revise','dispute'].includes(action) &&
-        <label>Файл до 10 МБ<input type="file" name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>}
+        <label>Файл до 10 МБ<Upload name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>}
       {error && <p role="alert">{error}</p>}
       <div className={s.actions}><Button type="submit" disabled={busy}>Подтвердить действие</Button>
         <Button variant="outline" disabled={busy} onClick={() => {choose(undefined);setError('')}}>Назад</Button></div>

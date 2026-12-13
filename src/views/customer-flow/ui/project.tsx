@@ -93,26 +93,9 @@ function TeamCard({team, checked, toggle, open}: {
       </div>
     </div>
     <p>{team.about}</p>
-    <div className={s.skills}>
-      {!!team.directions.length && <div><small>Направления</small>
-        <div className={s.tags}>{team.directions.map(item => <span key={item}>{item}</span>)}</div>
-      </div>}
-      {!!stack.length && <div><small>Стек</small><span>{stack.join(' · ')}</span></div>}
-    </div>
     <div className={s.reason}>
       <strong>Почему рекомендуем</strong>
-      <div className={s.position}>
-        <b>Место №{withHistory ? rank : base}</b>
-        {base !== rank && <span>{withHistory ? 'Без истории' : 'С историей'} · №{withHistory ? base : rank}</span>}
-      </div>
       {team.reasons.map(reason => <p key={reason}>{reason}</p>)}
-      <p>{!withHistory ? 'Учитываем только соответствие задаче.' :
-        !result ? 'Нет истории для сравнения. Балл не изменился.' :
-        !team.score ? 'Опыт по другим задачам не влияет на подбор.' :
-        !adjustment ? 'Нет однозначной динамики. Балл не изменился.' :
-        adjustment > 0 ? 'Положительная динамика проверенных показателей повысила оценку.' :
-        'По итогам сделок показатель ухудшился. Это снизило оценку.'}</p>
-      {withHistory && base !== rank && !adjustment && <p>Место изменилось из-за результатов других команд.</p>}
       {result && <button className={s.link} onClick={() => open({team,result,showCase:true})}>
         {team.useExamples ? 'Демокейс' : 'Проверенный кейс'} · {result.title}<ArrowRight size={16}/>
       </button>}
@@ -123,10 +106,31 @@ function TeamCard({team, checked, toggle, open}: {
       </button>
       {team.featured.outcome && <p>{team.featured.outcome}</p>}
     </div>}
+    <details className={s.details}>
+      <summary>Компетенции и расчёт рейтинга</summary>
+    <div className={s.skills}>
+      {!!team.directions.length && <div><small>Направления</small>
+        <div className={s.tags}>{team.directions.map(item => <span key={item}>{item}</span>)}</div>
+      </div>}
+      {!!stack.length && <div><small>Стек</small><span>{stack.join(' · ')}</span></div>}
+    </div>
+      <div className={s.position}>
+        <b>Место №{withHistory ? rank : base}</b>
+        {base !== rank && <span>{withHistory ? 'Без истории' : 'С историей'} · №{withHistory ? base : rank}</span>}
+      </div>
+
+      <p>{!withHistory ? 'Учитываем только соответствие задаче.' :
+        !result ? 'Нет истории для сравнения. Балл не изменился.' :
+        !team.score ? 'Опыт по другим задачам не влияет на подбор.' :
+        !adjustment ? 'Нет однозначной динамики. Балл не изменился.' :
+        adjustment > 0 ? 'Положительная динамика проверенных показателей повысила оценку.' :
+        'По итогам сделок показатель ухудшился. Это снизило оценку.'}</p>
+      {withHistory && base !== rank && !adjustment && <p>Место изменилось из-за результатов других команд.</p>}
     <div className={s.stats}>
       <span>Профессиональный опыт<b>Подтверждено кейсов · {team.entries.filter(entry => !entry.demo).length}</b></span>
       <span>Надёжность по сделкам<b>{team.useExamples && result ? result.delivery : team.level}</b></span>
     </div>
+    </details>
     <button onClick={() => open({team,result})}>Открыть профиль</button>
   </article>
 }

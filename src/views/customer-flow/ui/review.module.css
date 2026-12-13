@@ -1,7 +1,7 @@
 .root{display:grid;gap:22px;font:var(--pd-body);color:#151419}
 .columns,.document{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 .document{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-.panel,.summary{display:grid;min-width:0;gap:22px;padding:clamp(20px,2.2vw,32px);border-radius:28px;background:white;border:1px solid #e4e2eb;overflow-wrap:anywhere}
+.panel,.summary{display:grid;min-width:0;gap:22px;padding:clamp(20px,2.2vw,32px);border-radius:16px;background:white;border:1px solid #e4e2eb;overflow-wrap:anywhere}
 .panel h2,.panel h3,.panel dl,.panel p,.panel dd,.root>p{margin:0}
 .panel h2{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:550;line-height:1.16;letter-spacing:-.04em}
 .panel h2 svg{color:var(--pd-brand,#624dcc);flex:none}
@@ -11,7 +11,7 @@
 .panel dd,.panel p{font-size:16px;line-height:1.48;white-space:pre-wrap}
 .buttons,.summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .root>.buttons,.summary{justify-content:space-between}
-.root button,.root a{display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:start;border:0;border-radius:28px;padding:12px 17px;background:#f1eff7;color:#463777;font-size:15px;line-height:1.3;cursor:pointer;text-decoration:none}
+.root button,.root a{display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:start;border:0;border-radius:16px;padding:12px 17px;background:#f1eff7;color:#463777;font-size:15px;line-height:1.3;cursor:pointer;text-decoration:none}
 .root button svg{width:17px;height:17px}
 .root button[aria-pressed=true]{background:#161519;color:white}
 .root button.primary,.root button[type=submit],.root a:global(.primary){background:var(--pd-brand,#624dcc);color:white}
@@ -50,3 +50,10 @@
   .confirmBar a{padding:0 8px;font-size:14px}
   .confirmBar button.primary{width:100%;padding:12px 14px;min-height:50px;font-size:16px;gap:8px}
 }
+
+.document article {line-height:1.65;padding:clamp(20px,3vw,44px)}
+.document article h2 {font-size:26px;letter-spacing:-.04em}
+.document article h3 {font:var(--pd-section);margin-bottom:10px}
+.document article section {padding-top:24px}
+.document article p {max-width:72ch;color:#343747}
+.columns .panel h2 {font:var(--pd-section)}

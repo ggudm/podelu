@@ -4,18 +4,31 @@
 import { SelectField } from '@/shared/ui/select-field'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { alerts, conversations, focusProject, markRead, mayDiscuss, useDemo, type InboxSide, type AlertItem } from '@/entities/session'
 import { providerMarketOrders } from '@/entities/order'
 import { useScreenPath } from '@/shared/routing/navigation'
-import { Bell, Check, MessageCircle, Search } from '@/shared/ui/icons'
+import { BadgeCheck, Bell, Briefcase, Check, FileText, FolderOpen, MessageCircle, Search } from '@/shared/ui/icons'
 import { Button } from '@/shared/ui/kit'
 import { Chat, ReplyHistory } from './negotiation'
 import s from './inbox.module.css'
 
+const eventIcons = {
+  chat: MessageCircle, invite: Briefcase, reply: MessageCircle, project: FolderOpen,
+  verification: BadgeCheck, case: FileText, result: BadgeCheck,
+}
+
 function query(peer:string,id:string) {
   return '?'+new URLSearchParams({peer,order:id}).toString()
 }
+function messageTime(at:string) {
+  const date = new Date(at)
+  if (!Number.isFinite(date.getTime())) return ''
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
+    : date.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})
+}
+
 function avatar(name:string) {
   return <span className={s.avatar} aria-hidden>{name.replace(/^(ООО|ИП|Студия|Группа|Бюро)\s+/, '').replace(/[«»"]/g,'').slice(0,2).toUpperCase()}</span>
 }
@@ -35,7 +48,12 @@ function Threads({side}:{side:InboxSide}) {
   const rows = conversations(state,side)
   const wanted = params.get('order') || (customer ? state.customer.draftId : state.orderId)
   const requested = params.get('peer')
-  const active = rows.find(r => r.id === wanted && (!requested || r.peer === requested)) || (!requested && rows[0])
+  const active = rows.find(r => r.id === wanted && (!requested || r.peer === requested)) ?? (requested ? undefined : rows[0])
+  const unread = alerts(state,side).filter(item => item.kind === 'chat' && !item.read)
+  const opened = unread.find(item => item.peer === active?.peer && item.id === active?.id)
+  useEffect(() => {
+    if (opened) update(draft => markRead(draft,side,[opened]))
+  },[opened,side,update])
   if (!active && requested) return <section className={s.empty}><h2>Переписка недоступна</h2>
     <Link href={base}>Все диалоги</Link></section>
   if (!active) return <section className={s.empty}><MessageCircle size={32}/><h2>Пока нет переписок</h2>
@@ -44,6 +62,7 @@ function Threads({side}:{side:InboxSide}) {
   const {id,team,peer,name} = active
   const projects = rows.filter(r => r.peer === peer)
   const matches = rows.filter(r => [r.name,r.title,customer ? r.team.name : ''].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
+  const unreadPeers = new Set(unread.map(item => item.peer))
   const contacts = matches.filter((row,i) => matches.findIndex(r => r.peer === row.peer) === i)
     .map(row => row.peer === peer && !search.trim() ? active : row)
   const sample = providerMarketOrders.some(o => o.id === id)
@@ -62,7 +81,11 @@ function Threads({side}:{side:InboxSide}) {
       <div className={s.people}>
         {contacts.map(row => <Link key={row.peer} className={s.person} aria-current={row.peer === peer ? 'true' : undefined}
           href={base+query(row.peer,row.id)} scroll={false}>
-          {avatar(row.name)}<span title={row.title}><strong>{row.name}</strong><small>{row.preview || row.title}</small></span>
+          {avatar(row.name)}<span title={row.title}><span className={s.contactTitle}>
+            {unreadPeers.has(row.peer) && <span className={s.unread} role="img" aria-label="Новые сообщения"/>}
+            <strong>{row.name}</strong>
+            {row.at && <time dateTime={row.at}>{messageTime(row.at)}</time>}
+          </span><small>{row.preview || row.title}</small></span>
         </Link>)}
         {!contacts.length && <p>Собеседники не найдены</p>}
       </div>
@@ -83,6 +106,11 @@ function Threads({side}:{side:InboxSide}) {
       <Chat key={JSON.stringify([team.identity,id])} side={side} team={team} id={id} peerName={name}/>
     </section>
   </div>
+}
+
+function EventIcon({kind}:{kind:AlertItem['kind']}) {
+  const Icon = eventIcons[kind]
+  return <Icon size={19}/>
 }
 
 export function Notifications({side}:{side:InboxSide}) {
@@ -114,7 +142,7 @@ export function Notifications({side}:{side:InboxSide}) {
         if (customer) focusProject(d,item.id)
         else if (item.id) d.orderId = item.id
       })}>
-        <span className={s.avatar}>{item.kind === 'chat' ? <MessageCircle size={20}/> : <Bell size={20}/>}</span>
+        <span className={s.avatar}><EventIcon kind={item.kind}/></span>
         <span><strong>{item.title}</strong><small>{item.detail}</small></span>
       </Link>
       {item.at && <time dateTime={item.at}>{new Date(item.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</time>}

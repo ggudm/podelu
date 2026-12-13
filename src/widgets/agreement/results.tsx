@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель, куратор
 'use client'
 
+import { Upload } from '@/shared/ui/upload'
 import { ChevronDown } from '@/shared/ui/icons'
 import {useState,type FormEvent} from 'react'
 import {providerMarketOrders} from '@/entities/order'
@@ -87,7 +88,7 @@ function Review({team,id,role}:Props) {
           <label>Фактические затраты, ₽<input name="cost" type="number" min="0" step="0.01" required defaultValue={m?.cost}/></label></div>
         <label>Эффект внедрения<textarea aria-label="Эффект внедрения" name="effect" required defaultValue={m?.effect}/></label>
         <label>Подтверждающий материал<textarea aria-label="Подтверждающий материал" name="evidence" required defaultValue={m?.evidence} placeholder="Укажите источник и способ проверки"/></label>
-        <label>Приложить доказательство до 10 МБ<input type="file" name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>
+        <label>Приложить доказательство до 10 МБ<Upload name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>
       </>}
       {role === 'curator' && duplicateEvidence(state,p) && <p role="alert">Этот файл уже приложен к другой сделке. Проверьте обоснование и оставьте комментарий.</p>}
       {role === 'curator' && <label>Комментарий к проверке<textarea name="note"/></label>}

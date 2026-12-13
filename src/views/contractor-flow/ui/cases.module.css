@@ -4,3 +4,10 @@
 .check input {width:20px;height:20px;accent-color:var(--pd-brand)}
 .tabs {display:flex;gap:8px;flex-wrap:wrap}
 .heading {font:var(--pd-title);margin:12px 0 0}
+
+.works {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px}
+.works .heading {grid-column:1/-1;margin:12px 0 0}
+.works article {align-content:start;overflow-wrap:anywhere}
+.works article button {justify-self:start}
+.outcome {display:grid;gap:4px;border-top:1px solid var(--pd-line);padding-top:12px}
+.outcome strong {color:#166247;font-size:13px}

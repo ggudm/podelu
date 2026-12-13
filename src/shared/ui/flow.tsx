@@ -57,6 +57,7 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
   const content = <section className="next-body">
+    {auth && <h1>{title}</h1>}
     {breadcrumb}
     {intro && <p className="next-intro">{intro}</p>}
     {tabs}
@@ -67,7 +68,7 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
     <h1 className={s.barTitle} title={title}>{title}</h1>
     {toolbar && <div className={s.tools}>{toolbar}</div>}
   </header>
-  if (auth) return <div className={s.auth}>{header}{content}</div>
+  if (auth) return <div className={s.auth}>{logo}{content}</div>
   return <div className={s.shell} data-workspace data-bar-title={barTitle || undefined} data-role={role}>
     {header}
     <nav ref={rail} className={s.rail} aria-label="Разделы продукта">

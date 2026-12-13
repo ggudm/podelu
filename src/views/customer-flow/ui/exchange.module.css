@@ -17,7 +17,7 @@
 .box textarea{min-height:76px;resize:vertical}
 .box [role=alert]{color:#a02446}
 .results{align-content:start;gap:18px}
-.card{padding:clamp(22px,2.25vw,34px)}
+.card{padding:clamp(20px,2vw,28px);border-radius:var(--pd-panel-radius)}
 .card[data-picked=true]{border-color:#624dcc}
 .card h2{margin:5px 0 7px;font-size:21px;letter-spacing:-.035em}
 .card p{color:#484651;font-size:15px}
