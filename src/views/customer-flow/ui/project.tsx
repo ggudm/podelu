@@ -108,7 +108,7 @@ function TeamCard({team, checked, toggle, open}: {
       {team.featured.outcome && <p>{team.featured.outcome}</p>}
     </div>}
     <details className={s.details}>
-      <summary>Компетенции и расчёт рейтинга</summary>
+      <summary><ChevronDown size={16}/>Компетенции и расчёт рейтинга</summary>
     <div className={s.skills}>
       {!!team.directions.length && <div><small>Направления</small>
         <div className={s.tags}>{team.directions.map(item => <span key={item}>{item}</span>)}</div>

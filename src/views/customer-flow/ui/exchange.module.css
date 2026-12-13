@@ -5,7 +5,7 @@
 .page .tabs a[aria-current],.page .tabs a:hover{color:#17161b;border-color:#624dcc}
 .layout{display:grid;grid-template-columns:clamp(234px,28%,310px) minmax(0,1fr);align-items:start;gap:18px}
 .layout aside,.results,.filters,.box{display:grid;gap:14px;min-width:0}
-.layout aside{position:sticky;top:86px;max-height:calc(var(--workspace-height,100dvh) - 102px);overflow:auto}
+.layout aside{position:sticky;top:min(86px,calc(var(--workspace-height,100dvh) - var(--panel-height,0px) - 16px))}
 .filters,.box,.card{background:white;border:1px solid #e5e4e9;border-radius:19px;min-width:0}
 .filters,.box{padding:17px}
 .filters label,.box label{display:grid;gap:6px;font-size:13px;font-weight:500;min-width:0}
@@ -35,7 +35,7 @@
 .links small{margin-left:auto}
 @container(max-width:740px){
   .layout{grid-template-columns:minmax(0,1fr)}
-  .layout aside{position:static;max-height:none;overflow:visible}
+  .layout aside{position:static}
   .actions>div{width:100%}
   .card{padding:16px}
   .page .tabs{gap:16px}

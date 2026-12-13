@@ -6,8 +6,8 @@
 .chat .modes button{background:#e8e3fa;padding:9px 14px;font-size:15px}
 .chat .modes button[aria-pressed=true],.preview .modes button:first-child{background:#624dcc;color:white}
 .chat form{display:flex;align-items:flex-end;gap:10px;border:1px solid #dfd9f0;border-radius:16px;background:white;padding:10px}
-.chat form:focus-within{border-color:#624dcc}
-.chat form textarea{background:transparent;border:none;padding:6px;outline:0;font-size:16px;min-height:64px}
+.chat form:has(textarea:focus){border-color:var(--pd-focus);box-shadow:0 0 0 1px var(--pd-focus)}
+.chat form textarea[aria-label],.chat form textarea[aria-label]:focus-visible{background:transparent;border:none;padding:6px;outline:0;font-size:16px;min-height:64px}
 .chat form button[type=submit]{padding:12px;flex:none}
 .preview{display:grid;gap:12px}
 .preview p:first-child{justify-self:end;background:#e5e0ff;padding:12px 16px;border-radius:18px 18px 3px 18px}
