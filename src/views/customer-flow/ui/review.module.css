@@ -1,6 +1,5 @@
 .root{display:grid;gap:22px;font:var(--pd-body);color:#151419}
 .columns,.document{display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-.document{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .panel{display:grid;min-width:0;gap:22px;padding:clamp(20px,2.2vw,32px);border-radius:16px;background:white;border:1px solid #e4e2eb;overflow-wrap:anywhere}
 .panel h2,.panel h3,.panel dl,.panel p,.panel dd,.root>p{margin:0}
 .panel h2{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:550;line-height:1.16;letter-spacing:-.04em}
@@ -25,7 +24,6 @@
 @media(max-width:820px){.columns,.document{grid-template-columns:minmax(0,1fr)}}
 .columns .panel h2 svg{color:#624dcc}
 .columns .panel:first-child dl>div+div{border-top:1px solid #eeedf3;padding-top:14px}
-@media(min-width:961px) and (max-width:1180px){.document{grid-template-columns:minmax(0,1fr) 350px}}
 
 .columns{align-items:stretch;grid-auto-rows:1fr}
 .columns>.panel{display:flex;flex-direction:column}
@@ -85,3 +83,23 @@
 
 .deadline button:first-child:not([aria-label]) {background:var(--pd-brand);color:white}
 @media(max-width:820px){.columns {grid-auto-rows:auto}}
+
+/* Техническое задание */
+.root:has(.document){container-type:inline-size}
+.document{grid-template-columns:190px minmax(0,1fr) minmax(320px,29%);gap:18px}
+.document article section{scroll-margin-top:100px}
+.document article p{max-width:76ch;white-space:pre-wrap}
+.document aside{padding:22px;gap:16px}
+.contents{position:sticky;top:96px;display:grid;gap:16px;padding-block:16px}
+.contents nav{display:grid;gap:4px}
+.contents nav a{display:flex;gap:10px;color:#514e60;text-decoration:none;font-size:14px;padding:9px 0}
+.contents nav span{color:var(--pd-brand,#624dcc);font-variant-numeric:tabular-nums}
+.contents nav a:hover,.contents nav a:focus-visible{color:#523bc1;text-decoration:underline}
+.contents details{display:none}
+@container(max-width:970px){
+  .document{grid-template-columns:minmax(0,1fr)}
+  .contents{position:static;padding:0}
+  .contents>strong,.contents>nav{display:none}
+  .contents details{display:block}
+  .contents summary{font-weight:550;cursor:pointer}
+}

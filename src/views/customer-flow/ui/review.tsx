@@ -4,7 +4,7 @@
 import { DocumentReveal } from './document-reveal'
 import { Illustration } from '@/shared/ui/illustration'
 import { useState } from 'react'
-import { ArrowRight, Building2, Pencil, ScanSearch } from '@/shared/ui/icons'
+import { ArrowRight, Building2, ChevronDown, Pencil, ScanSearch } from '@/shared/ui/icons'
 import { useDemo } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
 import { Action } from '@/shared/ui/flow'
@@ -119,11 +119,19 @@ export function Specification() {
     <h2>Сначала подтвердите диагностику</h2><Action to="client-review">К результатам диагностики</Action>
   </section>
   const locked = approved(c)
+  const contents = <nav aria-label="Разделы ТЗ">
+    {Object.entries(sections).map(([key,title],i) =>
+      <a key={key} href={'#spec-'+key}><span>0{i+1}</span>{title}</a>)}
+  </nav>
   return <div className={s.root}>
     <div className={s.document}>
+      <div className={s.contents}>
+        <strong>Оглавление</strong>{contents}
+        <details><summary><ChevronDown size={16}/>Оглавление</summary>{contents}</details>
+      </div>
       <DocumentReveal>
         <h2><Illustration subject="document" size={48}/>Версия {c.version}</h2>
-        {Object.entries(sections).map(([key,title]) => <section key={key}><h3>{title}</h3><p>{text(c,key)}</p></section>)}
+        {Object.entries(sections).map(([key,title]) => <section key={key} id={'spec-'+key} tabIndex={-1}><h3>{title}</h3><p>{text(c,key)}</p></section>)}
         <Action to="client-review">Вернуться к диагностике</Action>
       </DocumentReveal>
       <aside className={s.panel}>

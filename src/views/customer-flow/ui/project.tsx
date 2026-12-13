@@ -59,6 +59,51 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
   </dialog>
 }
 
+function Comparison({teams,close}:{teams:Recommendation[];close:()=>void}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [ids,setIds] = useState(() => teams.slice(0,2).map(team => team.id))
+  const pair = ids.every(id => teams.some(team => team.id === id))
+    ? ids.map(id => teams.find(team => team.id === id)!)
+    : teams.slice(0,2)
+  useEffect(() => {
+    const node = dialog.current!
+    node.showModal()
+    return () => node.close()
+  }, [])
+  return <dialog ref={dialog} className={s.comparison} aria-labelledby="compare-title" onCancel={close}>
+    <header>
+      <div className={s.row}>
+        <h2 id="compare-title">Сравнение команд</h2>
+        <button aria-label="Закрыть сравнение" onClick={close}><X size={18}/></button>
+      </div>
+      <div className={s.pair}>
+        {pair.map((team,i) => <div key={team.id}>
+          <strong>{team.name}</strong>
+          {teams.length > 2 && <button aria-label={'Сменить команду ' + (i+1)} onClick={() => {
+            const options = teams.filter(t => t !== pair[1-i])
+            const next = options[(options.indexOf(team)+1)%options.length]
+            setIds(pair.map((t,j) => i === j ? next.id : t.id))
+          }}>Сменить<ArrowRight size={15}/></button>}
+        </div>)}
+      </div>
+    </header>
+    <div className={s.matrix}>
+      {pair.map(team => {
+        const result = team.history.result
+        return <section key={team.id} aria-label={team.name}>
+          <h3>{team.name}</h3>
+          <div><small>{result && team.useExamples ? 'Результат · демо' : 'Результат'}</small>
+            {result?.outcome || team.featured?.outcome || 'Нет данных о результате'}</div>
+          <div><small>Компетенции</small>{team.skills.join(' · ') || team.about}</div>
+          <div><small>Проверка</small><span className={s.verified}><BadgeCheck size={17}/>Компания проверена</span>
+            Подтверждено кейсов · {team.entries.filter(entry => !entry.demo).length}</div>
+          <div><small>Надёжность</small>{team.useExamples && result ? result.delivery + ' · демо' : team.level}</div>
+        </section>
+      })}
+    </div>
+  </dialog>
+}
+
 function TeamCard({team, checked, toggle, open}: {
   team: Recommendation; checked: boolean; toggle: () => void; open: (value: Preview) => void
 }) {
@@ -179,8 +224,10 @@ export function CustomerProject({screen}: {screen: string}) {
   const teams = candidates(state)
   const sent = state.invites.filter(i => i.id === c.draftId).map(i => i.recipient)
   const available = teams.filter(team => !sent.includes(team.id))
+  const [comparing,setComparing] = useState(false)
   const ranked = rankTeams(available,withHistory)
   const picked = list(c,'picked').filter(id => !sent.includes(id))
+  const chosen = ranked.filter(team => picked.includes(team.id))
   const failed = list(c,'failed').filter(id => picked.includes(id))
   const {price,time} = terms(c)
   const patch = (values: typeof c) => update(draft => { Object.assign(draft.customer,values) })
@@ -250,6 +297,8 @@ export function CustomerProject({screen}: {screen: string}) {
         {picked.map(id => <div key={id} className={s.row}><span>{name(id)}</span>
           <button aria-label={'Убрать ' + name(id)} onClick={() => patch({picked:picked.filter(key => key !== id),failed:failed.filter(key => key !== id)})}><X size={16}/></button>
         </div>)}
+        {chosen.length >= 2 && <button onClick={() => setComparing(true)}>Сравнить команды</button>}
+        {comparing && chosen.length >= 2 && <Comparison teams={chosen} close={() => setComparing(false)}/>}
         {!picked.length && <p>Выберите одну или несколько команд. Каждая получит отдельное предложение.</p>}
         <button className={s.primary} onClick={() => navigate('client-exchange')}>Продолжить на бирже<ArrowRight size={17}/></button>
         <small>Результаты из демопроектов этого браузера. Примеры отмечены отдельно.</small>

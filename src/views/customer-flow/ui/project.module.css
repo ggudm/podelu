@@ -96,3 +96,23 @@
 .root .panel {gap:16px}
 
 .withArt {display:flex;align-items:center;gap:14px}
+
+.comparison{margin:auto;border:0;border-radius:22px;background:white;color:inherit;width:min(900px,94vw);max-height:85dvh;padding:0;overflow:auto;overscroll-behavior:contain}
+.comparison::backdrop{background:#12101880}
+.comparison header{position:sticky;top:0;background:white;padding:20px 24px 0;z-index:1}
+.pair,.matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.pair{margin-top:18px;border-bottom:2px solid #624dcc;padding-bottom:14px;color:#4935ae}
+.pair>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pair button{padding:5px 8px;font-size:13px}
+.matrix{padding:0 24px 14px}
+.matrix section{display:grid;grid-template-rows:subgrid;grid-row:span 4}
+.matrix h3{display:none}
+.matrix section>div{display:grid;align-content:start;gap:6px;padding:18px 0}
+.matrix section>div+div{border-top:1px solid #e6e4ed}
+@media(max-width:700px){
+  .matrix{display:block}
+  .matrix section{display:block}
+  .matrix h3{display:block;padding-top:18px}
+  .pair{font-size:13px;gap:12px}
+  .comparison header{padding:14px 16px 0}
+}
