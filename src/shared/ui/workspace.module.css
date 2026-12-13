@@ -36,7 +36,7 @@
 .auth :global(.next-actions) button{background:#624dcc;color:white}
 .auth :global(.form-error){font-size:15px}
 .bar .barTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;padding-left:24px;border-left:1px solid var(--pd-line);font:550 clamp(25px,2.2vw,34px)/1.1 var(--pd-font);letter-spacing:-.05em}
-.shell[data-role=provider] .rail{overscroll-behavior:contain;gap:7px;scrollbar-width:thin}
+.shell[data-role=provider] .rail{overscroll-behavior:contain;gap:7px}
 .shell[data-role=provider] .rail a{min-height:54px;font-size:16px;flex-shrink:0}
 .shell[data-role=provider] .rail svg{width:24px;height:24px}
 .shell :global(.next-body) :is(button:global(.primary),button:global(.secondary),a:global(.primary),a:global(.secondary)){border-radius:var(--pd-pill)}

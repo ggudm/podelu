@@ -133,8 +133,6 @@
       min-height:0;
       overflow-y:auto;
       overscroll-behavior-y:contain;
-      scrollbar-width:thin;
-      scrollbar-color:var(--pd-line) transparent;
       scroll-padding-block:16px;
     }
     .market>.results{
