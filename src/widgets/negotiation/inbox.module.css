@@ -7,19 +7,23 @@
 .people {display:grid;align-content:start;gap:4px;overflow:auto;max-height:calc(100dvh - 238px)}
 .person,.head,.notice a,.choose,.filters,.notice {display:flex;align-items:center;gap:12px;min-width:0}
 .person,.notice a,.action {color:inherit;text-decoration:none}
-.person {border-radius:16px;padding:14px 10px}
+.person {border-radius:10px;padding:10px;gap:9px}
+.person .avatar {width:34px;height:34px;font-size:12px}
 .person:hover,.notice:hover {background:#f6f5fa}
 .person[aria-current] {background:#ede9ff;color:#392983}
 .person>span:last-child,.notice a>span:last-child {min-width:0;display:grid;gap:4px}
+.person>span:last-child {gap:2px;grid-template-columns:minmax(0,1fr)}
 .person :is(strong,small) {text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .avatar {width:42px;height:42px;border-radius:50%;display:inline-grid;place-items:center;flex:none;background:#edebf7;color:#5642bb;font-weight:600;font-size:14px}
 .person[aria-current] .avatar,.head .avatar {background:#624dcc;color:white}
 .inbox small,.feed small,.notice time {font-size:14px;color:#676478;line-height:1.4}
-.person strong,.notice strong {font-size:16px;font-weight:600}
+.notice strong {font-size:16px;font-weight:600}
+.person strong {font-size:14px;font-weight:600;line-height:20px}
+.inbox .person small {font-size:13px;line-height:18px}
 .inbox a.person {display:flex;text-decoration:none;color:#211f2a}
 .inbox a.person[aria-current] {color:#473698}
-.thread {display:flex;flex-direction:column;gap:14px;min-width:0;padding:22px;min-height:min(680px,calc(100dvh - 145px));overflow-wrap:anywhere}
-.head {flex-wrap:wrap;border-bottom:1px solid #edebf3;padding-bottom:16px}
+.thread {--inset:22px;display:flex;flex-direction:column;gap:14px;min-width:0;padding:var(--inset);min-height:min(680px,calc(100dvh - 145px));overflow-wrap:anywhere}
+.head {flex-wrap:wrap;border-bottom:1px solid #edebf3;margin-inline:calc(-1 * var(--inset));padding:0 var(--inset) 16px}
 .head h2,.empty h2 {font-size:20px;margin:0;letter-spacing:-.035em}
 .action {margin-left:auto;font-size:14px;font-weight:550;color:#5240bd}
 .choose {font-size:14px;color:#676478}
@@ -47,7 +51,7 @@
   .contacts {border-right:0;border-bottom:1px solid #e7e5ee}
   .people {display:flex;overflow-x:auto}
   .person {min-width:225px;max-width:250px}
-  .thread {padding:15px;min-height:0}
+  .thread {--inset:15px;min-height:0}
 }
 @container(max-width:640px){
   .notice {flex-wrap:wrap;padding:14px;gap:8px}

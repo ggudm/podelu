@@ -62,7 +62,7 @@ function Threads({side}:{side:InboxSide}) {
       <div className={s.people}>
         {contacts.map(row => <Link key={row.peer} className={s.person} aria-current={row.peer === peer ? 'true' : undefined}
           href={base+query(row.peer,row.id)} scroll={false}>
-          {avatar(row.name)}<span><strong>{row.name}</strong><small>{row.title}</small><small>{row.preview}</small></span>
+          {avatar(row.name)}<span title={row.title}><strong>{row.name}</strong><small>{row.preview || row.title}</small></span>
         </Link>)}
         {!contacts.length && <p>Собеседники не найдены</p>}
       </div>
