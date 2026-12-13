@@ -26,7 +26,7 @@ export function publicProfile(account:Account) {
   const skills = ['services','technologies','solutions'].flatMap(list)
   const cases = account.cases
     .filter(visibleCase)
-    .map(({id,fields}) => ({id,title:fields.title,summary:fields.summary}))
+    .map(({id,fields,photos}) => ({id,title:fields.title,summary:fields.summary,photos}))
   const projects = completed(account)
   const results = projects.flatMap(p => {
     const result = publicResult(p)

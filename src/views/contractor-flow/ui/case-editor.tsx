@@ -1,9 +1,11 @@
 // @role исполнитель
 'use client'
 
+import { CaseGallery, photoKey } from '@/shared/ui/case-gallery'
 import { ChevronDown } from '@/shared/ui/icons'
 import { SelectField } from '@/shared/ui/select-field'
 import { Upload } from '@/shared/ui/upload'
+import { delMany } from 'idb-keyval'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { providerCatalog } from '@/entities/order'
@@ -19,6 +21,8 @@ import s from './cases.module.css'
 export function CaseEditor({item}:{item?:PortfolioCase}) {
   const {account,update} = useDemo()
   const navigate = useNavigate()
+  const [photos,setPhotos] = useState<{id:string;file?:File}[]>(() => (item?.photos ?? []).map(id => ({id})))
+  const [loadingPhotos,setLoadingPhotos] = useState(false)
   const [files,setFiles] = useState<Files>(item?.documents ?? {})
   const [uploads,setUploads] = useState<Partial<Record<Slot,File>>>({})
   const [fileErrors,setFileErrors] = useState<Partial<Record<Slot,string>>>({})
@@ -35,6 +39,24 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
     <Card title={item.fields.title}><p>Дождитесь решения менеджера.</p><Action to="provider-portfolio">К портфолио</Action></Card>
   </Frame>
 
+  async function addPhotos(files:File[]) {
+    if (!files.length) return
+    setError('')
+    if (photos.length + files.length > 6) return setError('В кейс можно добавить до 6 фото.')
+    setLoadingPhotos(true)
+    try {
+      for (const file of files) {
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024)
+          return setError('Выберите PNG, JPEG или WebP до 10 МБ каждый.')
+        const bitmap = await createImageBitmap(file)
+        bitmap.close()
+      }
+      const added = files.map(file => ({id:crypto.randomUUID(),file}))
+      setPhotos(previous => [...previous,...added])
+    } catch {setError('Не удалось открыть изображение. Выберите другой файл.')}
+    finally {setLoadingPhotos(false)}
+  }
+
   function changeFile(slot:Slot,file?:File) {
     setError('')
     setFileErrors(old => ({...old,[slot]:undefined}))
@@ -43,7 +65,7 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
   }
 
   async function save(review:boolean) {
-    if (!account || busy) return
+    if (!account || busy || loadingPhotos) return
     const fields:Record<string,string> = Object.fromEntries(Object.entries(getValues()).map(([k,v]) => [k,v?.trim() ?? '']))
     fields.nda = nda ? 'yes' : ''
     fields.summary = summary(fields)
@@ -61,7 +83,8 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
           return
         }
       }
-      const stored = await storeDocuments(selected,commercial ? uploads : {})
+      const additions = photos.flatMap(({id,file}):[string,File][] => file ? [[photoKey(id),file]] : [])
+      const stored = await storeDocuments(selected,commercial ? uploads : {},additions)
       let saved = false
       update(draft => {
         const target = draft.active && draft.accounts[draft.active]
@@ -70,16 +93,19 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
         if (current?.status === 'На проверке' || current?.status !== item?.status ||
           current?.history?.length !== item?.history?.length) return
         const status = review ? 'На проверке' : 'Черновик'
-        const entry = {id:item?.id ?? crypto.randomUUID(),fields,documents:stored,status,history:history(current,status)}
+        const entry = {id:item?.id ?? crypto.randomUUID(),fields,photos:photos.map(photo => photo.id),documents:stored,status,history:history(current,status)}
         target.cases = [entry,...target.cases.filter(c => c.id !== entry.id)]
         delete draft.editCase
         saved = true
       })
       if (!saved) {
+        await delMany(additions.map(([key]) => key))
         await discardRemoved(stored,item?.documents ?? {})
         setError('Кейс изменился в другой вкладке. Откройте его заново.')
         return
       }
+      const removed = (item?.photos ?? []).filter(id => !photos.some(photo => photo.id === id))
+      if (removed.length) await delMany(removed.map(photoKey))
       await discardRemoved(item?.documents ?? {},stored).catch(() => setError('Не удалось очистить старые файлы'))
       navigate('provider-portfolio')
     } catch {setError('Не удалось сохранить файлы. Проверьте доступ к хранилищу браузера.')}
@@ -110,6 +136,16 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
       {input('title')}
       <div className={s.pair}>{input('period')}{input('role')}</div>
       {input('task',true)}{input('solution',true)}{input('stack')}{input('result',true)}
+      <h2>Фото и скриншоты работы</h2>
+      <p>До 6 изображений в PNG, JPEG или WebP, до 10 МБ каждое. В демо они сохраняются в этом браузере.</p>
+      <small>{nda ? 'Закрытый кейс виден только вам и менеджеру.' : 'После проверки фото появятся в открытом профиле. Скройте личные данные и добавляйте только разрешённые материалы.'}</small>
+      <CaseGallery photos={photos} title={values.title || 'Пример работы'} remove={busy ? undefined : id => setPhotos(list => list.filter(photo => photo.id !== id))}/>
+      {photos.length < 6 && <Upload aria-label="Добавить фото работы" multiple accept="image/jpeg,image/png,image/webp" disabled={busy || loadingPhotos}
+        onChange={event => {
+          void addPhotos(Array.from(event.target.files ?? []))
+          event.target.value = ''
+        }}/>}
+      {loadingPhotos && <span role="status">Проверяем изображения…</span>}
       {commercial ? <>
         <h2>Подтверждение работы</h2>
         <p>Только для проверки менеджером. Используйте тестовые файлы PDF, PNG или JPEG до 10 МБ каждый. Они сохраняются в этом браузере.</p>
@@ -145,8 +181,8 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
       {item?.status === 'Подтверждён' && <p>После сохранения кейс исчезнет из публичного профиля до повторной проверки.</p>}
       {error && <p role="alert">{error}</p>}
       <div className={ui.actions}>
-        <Button disabled={busy} onClick={() => save(true)}>Отправить на проверку</Button>
-        <Button disabled={busy} type="submit" variant="outline">Сохранить черновик</Button>
+        <Button disabled={busy || loadingPhotos} onClick={() => save(true)}>Отправить на проверку</Button>
+        <Button disabled={busy || loadingPhotos} type="submit" variant="outline">Сохранить черновик</Button>
         <Action to="provider-portfolio">Отмена</Action>
       </div>
     </form>

@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { CaseGallery } from '@/shared/ui/case-gallery'
 import { Illustration } from '@/shared/ui/illustration'
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X, ChevronDown } from '@/shared/ui/icons'
@@ -41,6 +42,7 @@ function Profile({preview, close}: {preview: Preview; close: () => void}) {
       <p>{result.delivery}</p>
       <button onClick={() => show(undefined)}>К профилю</button>
     </> : entry ? <>
+      <CaseGallery title={entry.title} photos={(entry.photos ?? []).map(id => ({id}))}/>
       <p>{team.name}</p><p>{entry.summary}</p>
       {entry.outcome && <strong>{entry.outcome}</strong>}
       {entry.demo && <p>Пример кейса и результата для демонстрации.</p>}

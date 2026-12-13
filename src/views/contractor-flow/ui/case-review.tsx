@@ -1,6 +1,7 @@
 // @role менеджер
 'use client'
 
+import { CaseGallery } from '@/shared/ui/case-gallery'
 import { useState } from 'react'
 import { useDemo, type Account, type PortfolioCase } from '@/entities/session'
 import { Button } from '@/shared/ui/kit'
@@ -54,6 +55,7 @@ export function CaseReview({account,item}:{account:Account;item:PortfolioCase}) 
     {documents.map(slot => files[slot] && <div key={slot} className={ui.actions}>
       <strong>{labels[slot]}</strong><DocumentLink file={files[slot]}/>
     </div>)}
+    <CaseGallery title={fields.title} photos={(item.photos ?? []).map(id => ({id}))}/>
     <CaseHistory item={item}/>
     {item.status === 'На проверке' && <>
       <label className="field"><span>Комментарий по кейсу</span>

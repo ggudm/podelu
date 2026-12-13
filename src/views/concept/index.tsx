@@ -1,13 +1,14 @@
 // @role заказчик
 'use client'
 
+import { ProcessSteps } from '@/shared/ui/process-steps'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useScreenPath } from '@/shared/routing/navigation'
 import { useRef, useState } from 'react'
 import { caseExamples,publicProfile,useDemo } from '@/entities/session'
 import { useRequest } from '@/features/request'
-import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, FileText, ScanSearch, Users, Lightbulb, TrendingUp, CircleHelp } from '@/shared/ui/icons'
+import { ArrowDownRight, ArrowUpRight, ArrowRight, ArrowUp, Plus, Check, X, Lightbulb, TrendingUp, CircleHelp } from '@/shared/ui/icons'
 import s from './concept.module.css'
 
 const choices = [
@@ -26,15 +27,21 @@ function RelatedCases({problem}:{problem:string}) {
   const published = Object.values(state.accounts).flatMap(account => publicProfile(account)?.results || [])
   const tokens = problem.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w => w.length >= 4)
   const ranked = [
-    ...published.map(item => ({...item,score:1+tokens.filter(w => item.title.toLowerCase().includes(w.slice(0,5))).length*3,source:'Проверенный кейс'})),
-    ...Object.values(caseExamples).map(item => ({...item,score:item.keywords.filter(re => re.test(problem)).length*2,source:'Демокейс'})),
+    ...published.map(item => ({...item,cover:undefined,score:1+tokens.filter(w => item.title.toLowerCase().includes(w.slice(0,5))).length*3,source:'Проверенный кейс'})),
+    ...Object.entries(caseExamples).map(([id,item]) => ({...item,cover:'/cases/'+id+'.webp',score:item.keywords.filter(re => re.test(problem)).length*2,source:'Демокейс'})),
   ].sort((a,b) => b.score-a.score).slice(0,3)
   const hasMatch = ranked.some(item => item.score >= 2)
   return <section className={s.showcase} id="cases">
     <h2>{hasMatch ? 'Похожие проекты и их результаты' : 'Примеры проектов'}</h2>
     <div className={s.cases}>{ranked.map((item,i) => <article key={item.title+i}>
+      {item.cover ? <Image className={s.caseCover} src={item.cover} width={1200} height={750} unoptimized alt={'Интерфейс · '+item.title}/> :
+        <div className={s.measurement}>
+          <span>{item.title}</span>
+          <b>{item.outcome.replace('Итоговый замер — ','')}</b>
+          <span>{item.summary}</span>
+        </div>}
       <small>{item.source}{item.score >= 2 && ' · По вашему запросу'}</small><h3>{item.title}</h3>
-      <p>{item.summary}</p><strong>{item.outcome}</strong>
+      {item.cover ? <><p>{item.summary}</p><strong>{item.outcome}</strong></> : <p>Результат внедрения после приёмки проекта.</p>}
     </article>)}</div>
   </section>
 }
@@ -70,9 +77,9 @@ function RequestForm() {
 }
 
 const steps = [
-  [ScanSearch, 'Уточняем задачу', 'Вы описываете ситуацию и отвечаете на несколько вопросов о бизнесе.'],
-  [FileText, 'Готовим ТЗ', 'Вы уточняете решение в чате, проверяете ТЗ и указываете желаемый бюджет и сроки.'],
-  [Users, 'Подбираем команду', 'Вы сравниваете опыт подрядчиков и приглашаете одного или нескольких обсудить проект.'],
+  ['Уточняем задачу', 'Вы описываете ситуацию и отвечаете на несколько вопросов о бизнесе.'],
+  ['Готовим ТЗ', 'Вы уточняете решение в чате, проверяете ТЗ и указываете желаемый бюджет и сроки.'],
+  ['Подбираем команду', 'Вы сравниваете опыт подрядчиков и приглашаете одного или нескольких обсудить проект.'],
 ] as const
 
 const questions = [
@@ -118,12 +125,7 @@ export function Concept() {
       <RequestForm />
       <section id="how" className={s.details}>
         <h2>Как работает ПоДелу</h2>
-        <ol className={s.steps}>
-          {steps.map(([Icon,title,text],index) => <li key={title}>
-            <span>0{index+1}</span><Icon size={28}/>
-            <div><h3>{title}</h3><p>{text}</p></div>
-          </li>)}
-        </ol>
+        <ProcessSteps steps={steps}/>
       </section>
       <section id="faq" className={s.faq}><h2>Частые вопросы</h2>
         {questions.map(([title, text]) => <details key={title}><summary>{title}<Plus /></summary><p>{text}</p></details>)}

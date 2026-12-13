@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { CaseGallery } from '@/shared/ui/case-gallery'
 import { EmptyState } from '@/shared/ui/illustration'
 import { type Account, useDemo, visibleCase } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
@@ -27,6 +28,7 @@ export function CaseList({account,publicMode}:{account:Account;publicMode:boolea
       <h2 className={s.heading}>{i ? 'Некоммерческие работы' : 'Коммерческие работы'} · {cases.length}</h2>
       {ordered.map(item => <Card key={item.id} title={item.fields.title || 'Без названия'}>
         <div className={ui.tags}>{item.status}{item.fields.nda === 'yes' && ' · NDA · скрыт от заказчика'}</div>
+        <CaseGallery title={item.fields.title} photos={(item.photos ?? []).map(id => ({id}))}/>
         {item === lead ? <div className={s.lead}>
           <div>
             <small>{[item.fields.industry,item.fields.period,item.fields.role].filter(Boolean).join(' · ')}</small>

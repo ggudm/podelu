@@ -8,6 +8,7 @@ import type { Order } from '@/entities/order'
 import { providerDemoAccounts } from '@/entities/account'
 
 export type PortfolioCase = {
+  photos?: string[]
   id: string
   fields: Record<string, string>
   status: string

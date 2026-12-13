@@ -6,8 +6,8 @@ export const list = (c: Customer, key: string) => Array.isArray(c[key]) ? c[key]
 function profile(account: NonNullable<ReturnType<typeof publicProfile>>, c: Customer) {
   const sample = examples[account.identity]
   const query = [c.problem, c.goal, c.scope, c.notes, c.areas].join(' ').toLowerCase()
-  const entries = account.cases.map(({title,summary}) => ({title,summary,outcome:'',demo:false}))
-  if (sample) entries.push({title:sample.title, summary:sample.summary, outcome:sample.outcome, demo:true})
+  const entries = account.cases.map(({title,summary,photos}) => ({title,summary,photos,outcome:'',demo:false}))
+  if (sample) entries.push({photos:[account.identity],title:sample.title, summary:sample.summary, outcome:sample.outcome, demo:true})
   const skills = [...new Set([...(sample?.skills ?? []),...account.skills])]
   const matches = skills.filter(skill => query.includes(skill.toLowerCase()))
   const hits = sample?.keywords.filter(word => word.test(query)).length ?? 0
