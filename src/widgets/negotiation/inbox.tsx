@@ -44,6 +44,7 @@ function Threads({side}:{side:InboxSide}) {
   const router = useRouter()
   const params = useSearchParams()
   const [search,setSearch] = useState('')
+  const [showContacts,setContacts] = useState(false)
   const customer = side === 'customer'
   const base = path(customer ? 'client-chat' : 'provider-chat')
   const rows = conversations(state,side)
@@ -75,13 +76,16 @@ function Threads({side}:{side:InboxSide}) {
   function focus() {
     update(d => {if (customer) focusProject(d,id); else d.orderId = id})
   }
-  return <div className={s.inbox}>
+  return <div className={s.inbox} data-contacts={showContacts}>
+    <button className={s.conversations} aria-expanded={showContacts} onClick={() => setContacts(!showContacts)}>
+      <MessageCircle size={18}/>{showContacts ? 'Вернуться к переписке' : 'Все диалоги · '+new Set(rows.map(row => row.peer)).size}
+    </button>
     <nav className={s.contacts} aria-label="Собеседники">
       <label className={s.search}><Search size={18}/><input type="search" aria-label="Поиск собеседника или проекта"
         placeholder="Имя, компания или проект" value={search} onChange={e => setSearch(e.target.value)}/></label>
       <div className={s.people}>
         {contacts.map(row => <Link key={row.peer} className={s.person} aria-current={row.peer === peer ? 'true' : undefined}
-          href={base+query(row.peer,row.id)} scroll={false}>
+          href={base+query(row.peer,row.id)} onClick={() => {setContacts(false);setSearch('')}} scroll={false}>
           {avatar(row.name)}<span title={row.title}><span className={s.contactTitle}>
             {unreadPeers.has(row.peer) && <span className={s.unread} role="img" aria-label="Новые сообщения"/>}
             <strong>{row.name}</strong>

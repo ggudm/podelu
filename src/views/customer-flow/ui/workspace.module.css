@@ -48,3 +48,8 @@
 
 .tools>span:has(select){flex:0 1 260px}
 @media(max-width:720px){.tools>span:has(select){flex-basis:100%}}
+
+@media(max-width:600px){
+  .tabs{gap:4px 14px;justify-content:space-between}
+  .tabs a{font-size:14px;min-height:44px;display:flex;align-items:center}
+}

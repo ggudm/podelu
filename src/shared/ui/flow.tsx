@@ -4,8 +4,8 @@ import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
 import Link from 'next/link'
-import { createContext, useContext, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react'
-import { FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from './icons'
+import { createContext, useId, useSyncExternalStore, useContext, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react'
+import { Menu, X, FolderOpen, Briefcase, MessageCircle, Settings, Images, ArrowLeftRight } from './icons'
 import s from './workspace.module.css'
 
 export function Action({ to, children, primary = false }: { to: ScreenId; children: ReactNode; primary?: boolean }) {
@@ -47,12 +47,21 @@ function useRailMotion() {
   return rail
 }
 
+const phoneQuery = '(max-width: 960px)'
+function subscribePhone(change:()=>void) {
+  const media = window.matchMedia(phoneQuery)
+  media.addEventListener('change',change)
+  return () => media.removeEventListener('change',change)
+}
+
 export function Frame({ role, title, intro, children, auth, barTitle, navigation, toolbar, tabs, breadcrumb }: {
   role: Role; title: string; intro?: string; children: ReactNode
   auth?: boolean; barTitle?: boolean; navigation?: ReactNode; toolbar?: ReactNode; tabs?: ReactNode; breadcrumb?: ReactNode
 }) {
   const path = useScreenPath()
   const rail = useRailMotion()
+  const menuId = useId()
+  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false)
   const logo = <Link className={s.logo} href={path(role === 'client' ? 'home-client' : 'home-provider')}>
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
@@ -64,6 +73,7 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
     <div className="next-stack">{children}</div>
   </section>
   const header = <header className={s.bar}>
+    <button className={s.menu} popoverTarget={menuId} aria-label="Открыть меню"><Menu size={23}/></button>
     {logo}
     <h1 className={s.barTitle} title={title}>{title}</h1>
     {toolbar && <div className={s.tools}>{toolbar}</div>}
@@ -77,7 +87,11 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
   </div>
   return <div className={s.shell} data-workspace data-bar-title={barTitle || undefined} data-role={role}>
     {header}
-    <nav ref={rail} className={s.rail} aria-label="Разделы продукта">
+    <nav ref={rail} className={s.rail} aria-label="Разделы продукта" id={menuId} popover={phone ? 'auto' : undefined}
+      onClick={event => {
+        if (phone && (event.target as Element).closest('a, button') && rail.current?.matches(':popover-open')) rail.current.hidePopover()
+      }}>
+      {phone && <div className={s.menuHead}>Меню<button aria-label="Закрыть меню"><X/></button></div>}
       {navigation ?? <>
         <Link href={path('provider-market')}><Briefcase/>Заказы</Link>
         <Link href={path('provider-chat')}><MessageCircle/>Сообщения</Link>

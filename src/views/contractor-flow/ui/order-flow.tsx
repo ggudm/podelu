@@ -40,6 +40,7 @@ function trackOrderEdges(list: HTMLDivElement | null) {
 }
 
 function MarketFilters({values, change, industries}: {industries: string[]; values: Filters; change: (next: Filters) => void}) {
+  const [filtersOpen,setFiltersOpen] = useState(false)
   const bind = (name: string) => ({
     name, value: values[name] ?? '',
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -51,10 +52,13 @@ function MarketFilters({values, change, industries}: {industries: string[]; valu
       {options.map(option => <option key={option}>{option}</option>)}
     </SelectField></label>
   const count = ['solution', 'service', 'budget', 'weeks'].filter(key => values[key]).length
-  return <form className={ui.filters} aria-label="Фильтры заказов" onSubmit={event => event.preventDefault()}>
+  return <form data-open={filtersOpen} className={ui.filters} aria-label="Фильтры заказов" onSubmit={event => event.preventDefault()}>
     <label className={ui.search}><Search size={20} aria-hidden />
       <input type="search" aria-label="Поиск по заказам" placeholder="Поиск по заказам" {...bind('query')} />
     </label>
+    <button type="button" className={ui.mobileToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+      Фильтры{(count || values.industry || values.technology) ? ' · '+(count+Number(!!values.industry)+Number(!!values.technology)) : ''}<ChevronDown size={18}/>
+    </button>
     {select('industry', 'Отрасль', industries, 'Все отрасли')}
     {select('technology', 'Технология', providerCatalog.technologies, 'Все технологии')}
     <details>
@@ -114,8 +118,8 @@ export function OrderFlow({screen}: {screen: string}) {
     go('chat')
   }
   const tabs = <nav className={ui.tabs} aria-label="Источники заказов">
-    <Action to="provider-market">Открытая биржа</Action><Action to="provider-invites">Предложения сотрудничества{invites.filter(item => item.status === 'Новое').length ? ' · ' + invites.filter(item => item.status === 'Новое').length : ''}</Action>
-    <Action to="provider-replies">Мои отклики</Action>
+    <Action to="provider-market"><span className={ui.longTab}>Открытая биржа</span><span className={ui.shortTab}>Биржа</span></Action><Action to="provider-invites"><span className={ui.longTab}>Предложения сотрудничества</span><span className={ui.shortTab}>Приглашения</span>{invites.filter(item => item.status === 'Новое').length ? ' · ' + invites.filter(item => item.status === 'Новое').length : ''}</Action>
+    <Action to="provider-replies"><span className={ui.longTab}>Мои отклики</span><span className={ui.shortTab}>Отклики</span></Action>
   </nav>
   const frame = (title: string, body: React.ReactNode) => <Frame title={title}>{body}</Frame>
   const respond = (item: Order) => {
@@ -280,7 +284,7 @@ export function OrderFlow({screen}: {screen: string}) {
       {!approved && !invite && respond(order)}
       {project ? <Action to={project.kind === 'external' ? 'provider-external' : 'provider-offer'}>Открыть проект</Action>
         : response?.status === 'Отклонён' ? <p>Выбрана другая команда</p> : approved && canDiscuss && <div className={ui.actions}>
-          {response && response.status !== 'Отозван' ? <Action to="provider-replies">Мои отклики</Action>
+          {response && response.status !== 'Отозван' ? <Action to="provider-replies"><span className={ui.longTab}>Мои отклики</span><span className={ui.shortTab}>Отклики</span></Action>
             : <Action primary to="provider-response">{invite ? 'Предложить свои условия' : 'Откликнуться'}</Action>}
           <Button variant="outline" onClick={() => openThread(order)}>{invite ? 'Обсудить предложение' : 'Уточнить детали перед оценкой'}</Button>
           {invite && !state.selections?.[order.id] && <Button variant="outline" onClick={() => {

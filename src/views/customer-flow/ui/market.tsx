@@ -17,6 +17,7 @@ import type { Candidate } from '../model/project'
 import s from './project.module.css'
 
 export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[];sidebar?:ReactNode;children:(team:T)=>ReactNode}) {
+  const [filtersOpen,setFiltersOpen] = useState(false)
   const panel = useRef<HTMLElement>(null)
   const hasSidebar = Boolean(sidebar)
   useEffect(() => {
@@ -49,11 +50,12 @@ export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[]
       {!sidebar && <button aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal size={16}/>Фильтры</button>}
     </div>
     {sidebar && <>
+      <button type="button" className={e.mobileToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Фильтры<ChevronDown size={18}/></button>
       {selectField('industry','Все отрасли')}
       {selectField('technology','Все технологии')}
       <button className={e.more} aria-expanded={expanded} onClick={() => toggle(!expanded)}>Ещё фильтры<ChevronDown size={18}/></button>
     </>}
-    {expanded && <div className={s.filters}>
+    {expanded && <div data-extra className={s.filters}>
       {!sidebar && selectField('industry')}
       {selectField('kind')}
       {selectField('skill')}
@@ -72,7 +74,7 @@ export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[]
     : results.map(children)
   if (!sidebar) return <>{fields}{cards}</>
   return <div className={e.layout}>
-    <aside ref={panel}><div className={e.filters}>{fields}</div>{sidebar}</aside>
+    <aside ref={panel}><div data-open={filtersOpen} className={e.filters}>{fields}</div>{sidebar}</aside>
     <div className={e.results}>
       {cards}
       {!active && !results.length && <p className={s.panel}>{teams.length ? 'Измените фильтры или запрос.' : 'Нет доступных подрядчиков.'}</p>}

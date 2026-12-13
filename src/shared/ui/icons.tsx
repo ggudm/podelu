@@ -35,6 +35,7 @@ import FilterHorizontalIcon from '@hugeicons/core-free-icons/FilterHorizontalIco
 import Sun03Icon from '@hugeicons/core-free-icons/Sun03Icon'
 import ChartIncreaseIcon from '@hugeicons/core-free-icons/ChartIncreaseIcon'
 import UserGroupIcon from '@hugeicons/core-free-icons/UserGroupIcon'
+import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon'
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon'
 
 type Props = Omit<HugeiconsIconProps, 'icon' | 'altIcon' | 'showAlt'>
@@ -82,4 +83,5 @@ export const SlidersHorizontal = glyph(FilterHorizontalIcon)
 export const Sun = glyph(Sun03Icon)
 export const TrendingUp = glyph(ChartIncreaseIcon)
 export const Users = glyph(UserGroupIcon)
+export const Menu = glyph(Menu01Icon)
 export const X = glyph(Cancel01Icon)
