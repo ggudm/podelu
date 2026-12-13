@@ -3,8 +3,7 @@
 
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
-import { Dialog } from 'radix-ui'
-import { ChevronDown, Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings, X } from '@/shared/ui/icons'
+import { Search, ArrowRight, Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings } from '@/shared/ui/icons'
 import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
 import { Frame } from '@/shared/ui/flow'
 import { Inbox, Notifications } from '@/widgets/negotiation'
@@ -22,9 +21,7 @@ export function Workspace({screen,title,intro,children}: {
 }) {
   const {state,update} = useDemo()
   const path = useScreenPath()
-  const navigate = useNavigate()
   const projects = state.phone.client === showcaseClient ? state.showcaseProjects : undefined
-  const [projectsOpen,setProjectsOpen] = useState(false)
   const c = state.customer
   const project = text(c,'draftId')
   const teams = candidates(state)
@@ -32,21 +29,9 @@ export function Workspace({screen,title,intro,children}: {
   const sent = state.invites.filter(i => i.id === project)
   const muted = state.customerAccounts?.[state.phone.client || '']?.muted ?? (c.muted === 'yes')
   const unread = alerts(state,'customer').filter(item => !item.read)
-  function selectProject(id:string) {
-    update(draft => {
-      const entry = draft.showcaseProjects?.[id]
-      if (!entry) return
-      draft.customer = entry.customer
-      draft.publication = entry.publication
-      draft.orderId = id
-    })
-    setProjectsOpen(false)
-    navigate('client-dashboard')
-  }
   const navigation = <>
     <Link href={path('home-client') + '#request'}><Plus/>Новый проект</Link>
-    {projects ? <button onClick={() => setProjectsOpen(true)}><FolderOpen/>Мои проекты · {Object.keys(projects).length}</button>
-      : <Link href={path('client-dashboard')} aria-current={screen === 'client-dashboard' ? 'page' : undefined}><FolderOpen/>Мои проекты</Link>}
+    <Link href={path('client-projects')} aria-current={['client-projects','client-dashboard'].includes(screen) ? 'page' : undefined}><FolderOpen/>Мои проекты{projects && ' · '+Object.keys(projects).length}</Link>
     <Link href={path('client-match')} aria-current={screen === 'client-match' ? 'page' : undefined}><Building2/>Подрядчики</Link>
     <Link href={path('client-exchange')} aria-current={screen === 'client-exchange' ? 'page' : undefined}><Briefcase/>Биржа</Link>
     <Link href={path('client-chat')} aria-current={screen === 'client-chat' ? 'page' : undefined}><MessageCircle/>Сообщения</Link>
@@ -60,7 +45,7 @@ export function Workspace({screen,title,intro,children}: {
     <Link className={s.bell} aria-label="Открыть уведомления" href={path('client-notifications')}><Bell size={21}/>{!muted && unread.length > 0 && <b>{unread.length}</b>}</Link>
     <Link aria-label="Профиль" aria-current={screen === 'client-profile' ? 'page' : undefined} href={path('client-profile')}><CircleUserRound size={24}/></Link>
   </>
-  const content = screen === 'client-chat' ? <Inbox side="customer"/> :
+  const content = screen === 'client-projects' ? <Projects/> : screen === 'client-chat' ? <Inbox side="customer"/> :
     screen === 'client-notifications' ? <Notifications side="customer"/> :
     screen === 'client-favorites' ? <section className={s.saved}>
       {saved.length ? saved.map(t => {
@@ -84,35 +69,62 @@ export function Workspace({screen,title,intro,children}: {
   const projectPage = !exchange && tabs.some(([id]) => id === screen) && !!project
   const heading = projectPage && screen === 'client-dashboard' ? (text(c,'problem') || text(c,'goal') || title) : title
   const trail = projectPage && <div className={s.trail}>
-    {projects ? <button className={s.projectPicker} onClick={() => setProjectsOpen(true)}>Все заказы · {Object.keys(projects).length} <ChevronDown size={16}/></button>
-      : <Link href={path('client-dashboard')}>Мои проекты</Link>}<span>/</span>{tabs.find(([id]) => id === screen)?.[1]}
+    <Link href={path('client-projects')}>Мои проекты</Link><span>/</span>{tabs.find(([id]) => id === screen)?.[1]}
   </div>
   const tabsBar = projectPage && <nav className={s.tabs} aria-label="Разделы проекта">
     {tabs.map(([id,label]) => <Link href={path(id)} key={id} aria-current={id === screen ? 'page' : undefined}>{label}</Link>)}
   </nav>
   return <>
     <Frame role="client" barTitle={exchange} breadcrumb={trail} title={heading.length > 95 ? heading.slice(0,92) + '…' : heading} intro={intro || (heading !== title ? title : undefined)} navigation={navigation} toolbar={toolbar} tabs={tabsBar}><div key={project} style={{display:'contents'}}>{content}</div></Frame>
-    <Dialog.Root open={projectsOpen} onOpenChange={setProjectsOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay className={s.overlay}/>
-        <Dialog.Content className={s.modal} aria-describedby={undefined}>
-          <Dialog.Close aria-label="Закрыть"><X/></Dialog.Close>
-          <Dialog.Title>Мои проекты</Dialog.Title>
-          {projects && <div className={s.orders}>
-            {Object.entries(projects).map(([id,{customer}]) => {
-              const selected = state.selections?.[id]
-              const team = Object.values(state.accounts).find(a => a.identity === selected)
-              const invite = state.invites.find(i => i.id === id)
-              const status = team?.projects[id]?.status || (selected ? 'Исполнитель выбран' :
-                invite?.status || (customer.publishedAt ? 'На бирже' : customer.approval ? 'Подбор исполнителя' : 'Черновик'))
-              return <button key={id} aria-current={id === project ? 'true' : undefined} onClick={() => selectProject(id)}>
-                <strong>{text(customer,'problem') || 'Новый проект'}</strong>
-                <span>{status}{customer.priceMax && ' · '+Number(customer.priceMax).toLocaleString('ru-RU')+' ₽'}</span>
-              </button>
-            })}
-          </div>}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   </>
+}
+
+function Projects() {
+  const {state,update} = useDemo()
+  const navigate = useNavigate()
+  const [search,setSearch] = useState('')
+  const [filter,setFilter] = useState('')
+  const current = text(state.customer,'draftId')
+  const demo = state.phone.client === showcaseClient && state.showcaseProjects
+  const entries = demo ? Object.entries(demo) : current ? [[current,{customer:state.customer}] as const] : []
+  const rows = entries.map(([id,entry]) => {
+    const customer = id === current ? state.customer : entry.customer
+    const selected = state.selections?.[id]
+    const team = Object.values(state.accounts).find(a => a.identity === selected)
+    const invite = state.invites.find(i => i.id === id)
+    const status = team?.projects[id]?.status || (selected ? 'Исполнитель выбран' :
+      invite?.status || (customer.publishedAt ? 'На бирже' : customer.approval ? 'Подбор исполнителя' : 'Черновик'))
+    const title = text(customer,'problem') || text(customer,'goal') || 'Новый проект'
+    const budget = Number(customer.priceMax)
+    return {id,title,status,budget}
+  })
+  const shown = rows.filter(row => (!filter || row.status === filter) &&
+    row.title.toLowerCase().includes(search.trim().toLowerCase()))
+  function open(id:string) {
+    if (demo && id !== current) update(draft => {
+      const entry = draft.showcaseProjects?.[id]
+      if (!entry) return
+      draft.customer = entry.customer
+      draft.publication = entry.publication
+      draft.orderId = id
+    })
+    navigate('client-dashboard')
+  }
+  if (!rows.length) return <section className={s.orders}><h2>Пока нет проектов</h2>
+    <button onClick={() => navigate('home-client')}>Создать проект <ArrowRight/></button></section>
+  return <section className={s.orders} aria-label="Список проектов">
+    <div className={s.tools}>
+      <label><Search/><input type="search" aria-label="Поиск проектов" placeholder="Поиск по названию" value={search} onChange={e => setSearch(e.target.value)}/></label>
+      <select aria-label="Статус проекта" value={filter} onChange={e => setFilter(e.target.value)}>
+        <option value="">Все статусы</option>
+        {[...new Set(rows.map(row => row.status))].map(status => <option key={status}>{status}</option>)}
+      </select>
+    </div>
+    <div className={s.columns}><span>Проект</span><span>Статус</span><span>Бюджет</span></div>
+    {shown.map(row => <button key={row.id} onClick={() => open(row.id)}>
+      <strong>{row.title}</strong><span>{row.status}</span>
+      <b>{row.budget ? row.budget.toLocaleString('ru-RU')+' ₽' : 'По договорённости'}</b><ArrowRight/>
+    </button>)}
+    {!shown.length && <p>По этим условиям проектов нет. <button onClick={() => {setFilter('');setSearch('')}}>Сбросить фильтры</button></p>}
+  </section>
 }

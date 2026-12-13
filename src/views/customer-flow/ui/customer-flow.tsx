@@ -21,6 +21,7 @@ export function CustomerFlow({screen}: {screen: string}) {
   switch (screen) {
     case 'client-profile': return frame('Профиль заказчика', <CustomerAccount key={state.phone.client}/>)
     case 'client-settings': return frame('Настройки', <CustomerAccount settings key={state.phone.client}/>)
+    case 'client-projects': return frame('Мои проекты',null)
     case 'client-chat': return frame('Сообщения',null)
     case 'client-favorites': return frame('Избранное',null)
     case 'client-notifications': return frame('Уведомления',null)

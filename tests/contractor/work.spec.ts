@@ -14,8 +14,8 @@ async function act(p:Page,name:string,note?:string) {
 
 test.beforeEach(async ({page}) => {
   await page.goto('/customer/dashboard?demo=1')
-  await button(page,'Мои проекты · 12').click()
-  await page.getByRole('dialog').getByText('Контроль доставок').click()
+  await page.getByRole('link',{name:'Мои проекты · 12'}).click()
+  await page.getByRole('region',{name:'Список проектов'}).getByText('Контроль доставок').click()
   await expect(button(page,'Перенести срок')).toBeVisible()
 })
 

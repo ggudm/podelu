@@ -3,8 +3,8 @@ import {test,expect} from '@playwright/test'
 test('B7 · напоминание, нет базы, закрытый отчёт заказчика и проверка',async ({page}) => {
   test.setTimeout(60000)
   await page.goto('/customer/dashboard?demo=1')
-  await page.getByRole('button',{name:'Мои проекты · 12'}).click()
-  await page.getByRole('dialog').getByText('Цифровая приёмка товара').click()
+  await page.getByRole('link',{name:'Мои проекты · 12'}).click()
+  await page.getByRole('region',{name:'Список проектов'}).getByText('Цифровая приёмка товара').click()
   await expect(page.getByText('Кейс опубликован',{exact:true})).toBeVisible()
   await page.evaluate(() => {
     const key = 'podelu-product-demo-v1-showcase'

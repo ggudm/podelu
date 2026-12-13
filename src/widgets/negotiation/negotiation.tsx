@@ -1,13 +1,12 @@
 // @role заказчик, исполнитель
 'use client'
 
-import { ChevronDown } from '@/shared/ui/icons'
+import { ArrowUp, Paperclip, X, ChevronDown } from '@/shared/ui/icons'
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react'
 import { del, get, set } from 'idb-keyval'
 import { providerMarketOrders } from '@/entities/order'
 import { projectState, mayDiscuss, useDemo, type Account, type DemoState, type Message, type Reply } from '@/entities/session'
 import { NavigationMode } from '@/shared/routing/navigation'
-import { Button } from '@/shared/ui/kit'
 import s from './negotiation.module.css'
 
 type Side = 'customer' | 'contractor'
@@ -49,6 +48,8 @@ export function Chat({team,id,side,peerName}:{team:Account;id:string;side:Side;p
   const prefix = JSON.stringify(['podelu-chat',mode,team.identity,id])
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
+  const [filename,setFilename] = useState('')
+  const attachmentInput = useRef<HTMLInputElement>(null)
   const log = useRef<HTMLDivElement>(null)
   const messages = team.threads[id]
   const customer = side === 'customer'
@@ -92,6 +93,7 @@ export function Chat({team,id,side,peerName}:{team:Account;id:string;side:Side;p
         return
       }
       form.reset()
+      setFilename('')
     } catch { setError('Не удалось сохранить сообщение. Проверьте хранилище браузера.') }
     finally { setBusy(false) }
   }
@@ -103,19 +105,37 @@ export function Chat({team,id,side,peerName}:{team:Account;id:string;side:Side;p
         const message:Exclude<Message,string> = typeof entry === 'string' ? {author:'contractor',text:entry} : entry
         const mine = message.author === side
         return <div key={i} className={s.bubble} data-mine={mine}>
-          <small>{mine ? 'Вы' : peer} {message.at && <time dateTime={message.at}>{new Date(message.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</time>}</small>
+          {message.at && <time dateTime={message.at}>{new Date(message.at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</time>}
           {message.text && <span>{message.text}</span>}
           {message.file && <Download file={message.file} prefix={prefix}/>}
         </div>
       })}
     </div>
     {writable && <form onSubmit={send}>
-      <textarea disabled={busy} name="message" rows={2} maxLength={3000} aria-label={customer ? 'Сообщение для '+peer : 'Сообщение'} placeholder="Напишите сообщение"/>
-      <div className={s.actions}>
-        <input disabled={busy} aria-label="Прикрепить файл" type="file" name="attachment" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt" onChange={() => setError('')}/>
-        <Button disabled={busy} type="submit">{customer ? 'Отправить сообщение' : 'Отправить'}</Button>
+      {filename && <div className={s.file}>{filename}
+        <button type="button" aria-label="Убрать файл" disabled={busy} onClick={() => {
+          if (attachmentInput.current) attachmentInput.current.value = ''
+          setFilename('')
+          setError('')
+        }}><X/></button>
+      </div>}
+      <div className={s.composer}>
+        <input ref={attachmentInput} hidden disabled={busy} aria-label="Прикрепить файл" type="file" name="attachment"
+          accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt" onChange={event => {
+            setFilename(event.target.files?.[0]?.name || '')
+            setError('')
+          }}/>
+        <button type="button" disabled={busy} aria-label="Добавить вложение" title="Файл до 10 МБ · хранится в этом браузере"
+          onClick={() => attachmentInput.current?.click()}><Paperclip size={21}/></button>
+        <textarea disabled={busy} name="message" rows={1} maxLength={3000} aria-label={customer ? 'Сообщение для '+peer : 'Сообщение'}
+          placeholder="Напишите сообщение" onKeyDown={event => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              event.currentTarget.form?.requestSubmit()
+            }
+          }}/>
+        <button disabled={busy} type="submit" aria-label={customer ? 'Отправить сообщение' : 'Отправить'} title="Отправить"><ArrowUp size={22}/></button>
       </div>
-      <small>До 10 МБ · только тестовые файлы. Хранятся в этом браузере.</small>
       {error && <span role="alert">{error}</span>}
     </form>}
   </div>

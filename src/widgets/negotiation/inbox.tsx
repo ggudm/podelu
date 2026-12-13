@@ -77,7 +77,7 @@ function Threads({side}:{side:InboxSide}) {
       {projects.length > 1 ? <label className={s.choose}>Проект
         <SelectField value={id} onChange={e => router.push(base+query(peer,e.target.value),{scroll:false})}>
           {projects.map(row => <option value={row.id} key={row.id}>{row.title}</option>)}
-        </SelectField></label> : <strong>{active.title}</strong>}
+        </SelectField></label> : <strong className={s.chatTitle}>{active.title}</strong>}
       {response && <ReplyHistory key={id} reply={response}/>}
       {!writable && <p>Обсуждение закрыто. История доступна для чтения.</p>}
       <Chat key={JSON.stringify([team.identity,id])} side={side} team={team} id={id} peerName={name}/>

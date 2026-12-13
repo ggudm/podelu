@@ -31,9 +31,11 @@
 .thread>div:last-child {flex:1;grid-template-rows:1fr auto}
 .thread [role=log]>div {width:fit-content}
 .thread [role=log] {min-height:160px}
-.thread form[class],.thread>div form {gap:10px;border-radius:18px;padding:14px;background:#fbfaff;border:1px solid #e1dfea}
-.thread form textarea {resize:vertical}
-.thread form input[type=file] {width:min(100%,300px);padding:3px;border:none;background:transparent}
+.thread .chatTitle {font-size:14px;color:#666377;font-weight:500}
+.thread [role=log]>div {padding:10px 15px;max-width:80%;font-size:15px;line-height:1.45;gap:3px}
+.thread .action {background:#f4f2fd;color:#5541b7;padding:8px 14px;border-radius:18px}
+.thread .head h2 {font-size:17px}
+.thread .head small {font-size:13px}
 .empty {background:white;display:grid;justify-items:center;text-align:center;gap:14px;padding:52px 20px;border-radius:20px;color:#554e6d}
 .empty p {margin:0}
 .feed {display:grid;gap:10px;align-content:start}
