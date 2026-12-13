@@ -45,3 +45,20 @@ test('Диагностика, подбор и сокращённая карто�
   await team.getByRole('button',{name:/Все направления/}).click()
   await expect(page.getByRole('dialog')).toContainText('Аналитика данных')
 })
+
+test('Выбор ответа сохраняет квадратные размеры до и после нажатия', async ({page}) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({width, height:800})
+    for (const [step, type] of [['priority','radio'], ['areas','checkbox']]) {
+      await page.goto('/customer/brief?demo=1#'+step)
+      const input = page.locator('input[type='+type+']').first()
+      await expect(input).toBeVisible()
+      await expect(input).toHaveCSS('border-radius', type === 'radio' ? '50%' : '5px')
+      const size = () => input.evaluate(el => [el.offsetWidth, el.offsetHeight])
+      expect(await size()).toEqual([18,18])
+      await input.check()
+      await expect(input).toBeChecked()
+      expect(await size()).toEqual([18,18])
+    }
+  }
+})

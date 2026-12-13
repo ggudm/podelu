@@ -84,6 +84,7 @@
   appearance:none;flex-shrink:0;accent-color:var(--pd-brand);
 }
 .product .next-body :is(input[type=radio],input[type=checkbox]):not([role=switch]):not([hidden]) {
+  padding:0;box-sizing:border-box;
   border:1px solid #9297a6;border-radius:5px;background-color:white;
 }
 .product .next-body input[type=radio]:not([role=switch]):not([hidden]) {border-radius:50%}
