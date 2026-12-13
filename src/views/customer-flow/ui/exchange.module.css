@@ -3,7 +3,11 @@
 .page .tabs a,.page .profile,.page .save,.page .more,.page .links a{background:transparent;padding:0;border-radius:0;color:#17161b;font-weight:500}
 .page .tabs a{padding:15px 0 12px;white-space:nowrap;color:#686670;border-bottom:2px solid transparent}
 .page .tabs a[aria-current],.page .tabs a:hover{color:#17161b;border-color:#624dcc}
-.layout{display:grid;grid-template-columns:clamp(234px,28%,310px) minmax(0,1fr);align-items:start;gap:18px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(234px,28%,310px);align-items:start;gap:18px}
+@container(width > 740px){
+  .layout > aside{grid-area:1 / 2}
+  .layout > .results{grid-area:1 / 1}
+}
 .layout aside,.results,.filters,.box{display:grid;gap:14px;min-width:0}
 .layout aside{position:sticky;top:min(86px,calc(var(--workspace-height,100dvh) - var(--panel-height,0px) - 16px))}
 .filters,.box,.card{background:white;border:1px solid #e5e4e9;border-radius:19px;min-width:0}
