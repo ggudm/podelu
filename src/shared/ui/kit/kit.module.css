@@ -49,7 +49,6 @@
 .info{--tone:var(--pd-info)}
 .error{--tone:var(--pd-danger)}
 .badge,.alert{color:var(--tone);background:color-mix(in srgb,var(--tone) 8%,var(--pd-surface))}
-.badge::before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}
 .alert{padding:14px 18px;border-radius:var(--pd-radius-md)}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--pd-lavender);color:#221452;display:inline-grid;place-items:center;border:2px solid var(--pd-surface);font-weight:600}
 .group{display:inline-flex}

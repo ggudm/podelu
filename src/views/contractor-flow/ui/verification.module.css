@@ -9,7 +9,7 @@
 .queue strong {padding:12px}
 @media(max-width:960px){.queue {flex-direction:row;align-items:center}}
 .queue button.team {display:grid;gap:4px;padding:14px;text-align:left;min-width:155px;border-radius:10px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.queue button.team[aria-pressed=true] {background:#ebe9fb;color:#392d84;box-shadow:inset 3px 0 #624dcc}
+.queue button.team[aria-pressed=true] {background:#ebe9fb;color:#392d84}
 .team:hover {color:var(--pd-brand)}
 
 .queue button.team {font-size:14px;line-height:1.4;overflow-wrap:anywhere}
