@@ -2,7 +2,6 @@
 .select.select select{appearance:none;width:100%;margin:0;padding-inline-end:40px!important}
 @supports (appearance:base-select){
   .select.select select{appearance:base-select;display:flex;align-items:center}
-  .select select::picker-icon{content:none;display:none}
 }
 .select>svg{pointer-events:none;position:absolute;right:14px;color:#464350;transition:transform .15s}
 .select select:open+svg{transform:rotate(180deg)}

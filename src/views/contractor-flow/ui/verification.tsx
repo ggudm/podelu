@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { SelectField } from '@/shared/ui/select-field'
 import { useState } from 'react'
 import { useDemo, type Account } from '@/entities/session'
 import { Badge, Button } from '@/shared/ui/kit'
@@ -96,9 +97,9 @@ export function Verification({account,order}:{account:Account;order?:string}) {
     </section>
     {!receipt && <form onSubmit={e => {e.preventDefault(); persist(false)}}>
       <label className="field"><span>Юридический статус</span>
-        <select value={data.type ?? ''} onChange={e => change({type:e.target.value,comment:data.comment ?? ''})}>
+        <SelectField value={data.type ?? ''} onChange={e => change({type:e.target.value,comment:data.comment ?? ''})}>
           <option value="">Выберите вариант</option>{types.map(type => <option key={type}>{type}</option>)}
-        </select>
+        </SelectField>
       </label>
       {data.type && <>
         {!personal && <Button type="button" variant="outline" onClick={() => change({...data,...example(data.type,account.name)})}>Подставить пример по ИНН</Button>}

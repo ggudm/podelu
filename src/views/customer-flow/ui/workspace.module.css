@@ -45,3 +45,6 @@
 .saved article {border-radius:16px;gap:12px;padding:22px;display:flex;flex-direction:column}
 .saved article h2 {font:var(--pd-section)}
 .saved article footer {margin-top:auto;border-top:1px solid var(--pd-line);padding-top:14px}
+
+.tools>span:has(select){flex:0 1 260px}
+@media(max-width:720px){.tools>span:has(select){flex-basis:100%}}

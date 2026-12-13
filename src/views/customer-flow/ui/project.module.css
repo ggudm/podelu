@@ -19,8 +19,6 @@
 .team label{cursor:pointer}
 .team input{margin:0;accent-color:#624dcc;width:17px;height:17px}
 .verified{color:#14674d}
-.reason{border-left:3px solid #9384df;color:#343241;padding:2px 0 2px 14px;font-size:15px}
-.reason p{margin-top:6px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #eeecf4;padding-top:16px}
 .stats span,.root small{color:#656271;font-size:14px}
 .stats b{display:block;color:#14141a;font-weight:500;margin-top:5px}
@@ -77,13 +75,10 @@
 .compare button[aria-pressed=true]{background:#19181d;color:white}
 .position{margin-top:10px;gap:12px}
 .position span{font-size:14px;color:#62578e}
-.reason button.link{margin-top:8px;text-decoration:underline;text-underline-offset:3px;max-width:100%}
-.reason button.link svg{flex:none}
 
 .team .details {border-top:1px solid var(--pd-line);padding-top:14px;color:var(--pd-muted);font-size:14px}
 .team .details summary {text-decoration:none;font-weight:500}
 .details[open]>*+* {margin-top:12px}
-.team .reason strong {font-size:13px;color:#5642b4}
 .team h3 {font-size:19px}
 .team .verified {font-size:13px}
 .team .selection label {border-radius:10px}
@@ -116,3 +111,11 @@
   .pair{font-size:13px;gap:12px}
   .comparison header{padding:14px 16px 0}
 }
+
+.reason{display:grid;gap:8px;border-top:1px solid var(--pd-line);padding-top:18px;font-size:15px}
+.reason p{color:#555362}
+.root .reason .caseRow{display:flex;justify-self:stretch;justify-content:space-between;text-align:left;padding:14px 16px;background:#f7f7fa;color:#19181e;font-weight:550}
+.caseRow span{display:grid;gap:4px}
+.caseRow small{font-weight:400}
+.caseRow svg{flex:none;color:var(--pd-brand)}
+.root .reason .caseRow:hover{background:#f1effb;filter:none}

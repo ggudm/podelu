@@ -1,6 +1,7 @@
 // @role исполнитель, менеджер
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import { useState } from 'react'
 import type { PortfolioCase } from '@/entities/session'
 import { Button } from '@/shared/ui/kit'
@@ -30,7 +31,7 @@ export function DocumentLink({file}:{file:NonNullable<Files[Slot]>}) {
 export function CaseHistory({item}:{item:PortfolioCase}) {
   if (!item.history?.length) return null
   return <details>
-    <summary>История кейса · {item.history.length}</summary>
+    <summary><ChevronDown size={16}/>История кейса · {item.history.length}</summary>
     <ol className={s.history}>{item.history.slice().reverse().map((row,i) =>
       <li key={row.at+i}><strong>{row.status}</strong>
         <small>{new Date(row.at).toLocaleString('ru-RU')}</small>

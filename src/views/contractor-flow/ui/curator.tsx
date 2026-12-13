@@ -1,6 +1,7 @@
 // @role куратор
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
 import {useState} from 'react'
 import {due,negotiating,threadOrder,useDemo} from '@/entities/session'
 import {Work,Results} from '@/widgets/agreement'
@@ -28,7 +29,7 @@ export function Curator() {
   </div>}>
     {active ? <>
       <Card title={active.title}><p>{active.team.company} · ТЗ №{active.p.terms.version}</p>
-        <details><summary>Договорённости сторон</summary><p>{active.p.terms.scope}</p>
+        <details><summary><ChevronDown size={16}/>Договорённости сторон</summary><p>{active.p.terms.scope}</p>
           <p>Изменения · {active.p.terms.changes}</p><p>Отмена · {active.p.terms.cancel}</p></details></Card>
       <Results team={active.team} id={active.id} role="curator"/>
       <Work team={active.team} id={active.id} role="curator"/>

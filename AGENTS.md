@@ -33,3 +33,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Сначала проверь текущую ветку и прочитай [границы работ](docs/parallel.md). В customer/* веди отметки только в docs/customer/tasks.md, в contractor/* — только в docs/contractor/tasks.md. Сводный [план](PoDelu-Flow-Plan.md), общие маршруты, карта, авторизация, стили, модели и зависимости обновляются отдельно в shared/* одним интегратором. Если понадобилось изменение общей части, опиши его в журнале своей роли и выдели отдельный PR. Не исправляй файлы другой роли заодно. Перед PR запусти npm run check:scope и проверки из README.
 
 Для иконок интерфейса используй Hugeicons через `@/shared/ui/icons`. В раскрывающихся блоках заменяй браузерный маркер `summary` на `ChevronDown`.
+
+Для выпадающих списков используй `SelectField` из `@/shared/ui/select-field`. Нативный `select` размещай только внутри этого компонента.

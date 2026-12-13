@@ -60,11 +60,15 @@ function Review({team,id,role}:Props) {
   }
   return <>
     <div className={s.heading}><h2>Эффект внедрения</h2><strong role="status">{p.metricsStatus || 'Ожидает замера'}</strong></div>
-    <div className={s.stats}>{keys.map(k => <div key={k}>
+    <div className={s.metrics}>{keys.map(k => <div key={k}>
       <strong>{t['metric'+k]}</strong>
-      <b>{t['baseline'+k] || 'Нет базы'}{m && ' → '+(m['measured'+k] || '—')} {t['unit'+k]}</b>
+      <dl>
+        <div><dt>До внедрения</dt><dd>{t['baseline'+k] ? t['baseline'+k]+' '+t['unit'+k] : 'Нет базы'}</dd></div>
+        <div><dt>После внедрения</dt><dd>{m?.['measured'+k] ? m['measured'+k]+' '+t['unit'+k] : 'Нет замера'}</dd></div>
+      </dl>
       {!t['baseline'+k] && <small>Без исходного значения эффект не сравниваем. {t['plan'+k]}</small>}
-      <small>{[t['source'+k],t['method'+k],t['owner'+k]].filter(Boolean).join(' · ')}</small>
+      <small>Источник · {t['source'+k] || 'Не указан'}</small>
+      <small>{[t['method'+k],t['owner'+k]].filter(Boolean).join(' · ')}</small>
       <small>Повторный замер · {t['date'+k] || 'Дата не назначена'}</small>
     </div>)}</div>
     {role === 'customer' && <small>За подтверждённые данные возможен возврат части комиссии при любом результате. Условия уточняются. В демо начислений нет.</small>}

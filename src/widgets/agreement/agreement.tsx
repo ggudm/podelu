@@ -73,7 +73,11 @@ function Panel({team,order,side,kind}:Props) {
     <details><summary><ChevronDown size={16}/>Содержание ТЗ</summary><p>{order.spec}</p></details>
     {project && <>
       <div className={s.status} role="status">
-        <strong>Версия {project.versions.length} · {project.status}</strong>
+        <div className={s.summary}>
+          <strong>{project.terms.amount ? Number(project.terms.amount).toLocaleString('ru-RU')+' ₽' : 'Цена не указана'}</strong>
+          <strong>{project.terms.weeks ? project.terms.weeks+' нед.' : 'Срок не указан'}</strong>
+          <strong>Версия {project.versions.length} · {project.status}</strong>
+        </div>
         <span>Инициатор · {partyName[author]}</span>
         {project.agreement?.accepted && <span>Обе стороны подтвердили версию {project.agreement.accepted}</span>}
         {project.agreement?.note && <p>{project.agreement.note}</p>}

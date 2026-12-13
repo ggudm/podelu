@@ -112,7 +112,7 @@ export function Chat({team,id,side,peerName}:{team:Account;id:string;side:Side;p
       })}
     </div>
     {writable && <form onSubmit={send}>
-      {filename && <div className={s.file}>{filename}
+      {filename && <div className={s.file}><Paperclip size={16}/><span>{filename}</span>
         <button type="button" aria-label="Убрать файл" disabled={busy} onClick={() => {
           if (attachmentInput.current) attachmentInput.current.value = ''
           setFilename('')

@@ -41,8 +41,7 @@
 @supports (appearance:base-select){
   select,select::picker(select){appearance:base-select}
   select::picker(select){border-radius:18px;padding:6px;border:1px solid #dedce7;background:#fff;box-shadow:0 14px 44px #1e14301f;margin-block:5px;max-height: min(360px,48vh);font:var(--pd-body)}
-  select::picker-icon{color:#615b71;margin-inline-start:auto;align-self:center}
-  select:open::picker-icon{rotate:180deg}
+  select::picker-icon{display:none;content:none}
   select option{background:white;color:#262330;padding:12px 16px;gap:10px;border-radius:12px;font-size:16px;line-height:1.35;cursor:pointer}
   select option:is(:hover,:focus){outline:none;background:#f3f2f8}
   select option:checked{color:#503aba;background:#efebff;font-weight:550}

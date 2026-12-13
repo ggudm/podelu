@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { SelectField } from '@/shared/ui/select-field'
 import { EmptyState } from '@/shared/ui/illustration'
 import { ArrowRight, Bookmark, ChevronDown, Search } from '@/shared/ui/icons'
 import { Button, Badge } from '@/shared/ui/kit'
@@ -45,10 +46,10 @@ function MarketFilters({values, change, industries}: {industries: string[]; valu
       change({...values, [name]: event.target.value}),
   })
   const select = (name: string, label: string, options: readonly string[], all: string) =>
-    <label>{label}<select {...bind(name)}>
+    <label>{label}<SelectField {...bind(name)}>
       <option value="">{all}</option>
       {options.map(option => <option key={option}>{option}</option>)}
-    </select></label>
+    </SelectField></label>
   const count = ['solution', 'service', 'budget', 'weeks'].filter(key => values[key]).length
   return <form className={ui.filters} aria-label="Фильтры заказов" onSubmit={event => event.preventDefault()}>
     <label className={ui.search}><Search size={20} aria-hidden />
@@ -273,7 +274,7 @@ export function OrderFlow({screen}: {screen: string}) {
         {order.letter && <p className="preserve-lines">Письмо заказчика · {order.letter}</p>}</>}</Card>
     <Card title="Желаемые условия"><p>Бюджет: {order.budget ? order.budget.toLocaleString('ru-RU') + ' ₽' : 'по договорённости'} · срок: {order.weeks ? order.weeks + ' нед.' : 'по договорённости'}</p>
       {invite && <>
-        <details><summary>История приглашения</summary>
+        <details><summary><ChevronDown size={16}/>История приглашения</summary>
           <ol>{invitationHistory(state,invite).map((status,i) => <li key={i}>{status}</li>)}</ol>
         </details></>}{response && <p>{response.status}</p>}
       {!approved && !invite && respond(order)}

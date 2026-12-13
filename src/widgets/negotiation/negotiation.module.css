@@ -19,3 +19,9 @@
 .history summary {cursor:pointer;font-weight:500;color:#5141ae}
 .history ol {padding:0;margin:6px 0}
 .history li {border-top:1px solid #e6e5ed;padding:12px 0;gap:5px}
+
+.chat .file{justify-self:start;max-width:100%;padding-left:12px;border-radius:12px;background:#f4f2fc}
+.file span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file svg{flex:none}
+.chat .composer textarea[name=message]:focus-visible{outline:none}
+.chat .composer:has(textarea:focus){border-color:var(--pd-focus);box-shadow:0 0 0 1px var(--pd-focus)}

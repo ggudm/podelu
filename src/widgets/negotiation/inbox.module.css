@@ -1,10 +1,10 @@
 .inbox,.feed {container-type:inline-size;min-width:0;color:#19181f}
-.inbox {display:grid;grid-template-columns:minmax(250px,31%) minmax(0,1fr);border:1px solid #e4e3eb;border-radius:14px;overflow:hidden;background:white}
+.inbox {display:grid;grid-template-columns:300px minmax(0,1fr);border:1px solid #e4e3eb;border-radius:14px;overflow:hidden;background:white}
 .contacts {padding:10px;display:flex;flex-direction:column;gap:12px;min-width:0;border-right:1px solid #e7e5ee;background:#fbfbfd}
 .search {display:flex;align-items:center;gap:8px;border:1px solid #dfdee7;background:white;color:#777484;border-radius:14px;padding:0 12px}
 .search:focus-within {outline:2px solid #7459df}
 .search input[type=search]:not([type=checkbox]) {min-width:0;width:100%;font:inherit;font-size:14px;border:0;background:none;padding:10px 0;outline:none}
-.people {display:grid;align-content:start;gap:4px;overflow:auto;max-height:calc(100dvh - 238px)}
+.people {display:grid;align-content:start;gap:4px;overflow:auto;max-height:calc(var(--workspace-height,100dvh) - 224px)}
 .person,.head,.notice a,.choose,.filters,.notice {display:flex;align-items:center;gap:12px;min-width:0}
 .person,.notice a,.action {color:inherit;text-decoration:none}
 .person {border-radius:10px;padding:10px;gap:9px}
@@ -22,7 +22,7 @@
 .inbox .person small {font-size:13px;line-height:18px}
 .inbox a.person {display:flex;text-decoration:none;color:#211f2a}
 .inbox a.person[aria-current] {color:#473698}
-.thread {--inset:22px;display:flex;flex-direction:column;gap:14px;min-width:0;padding:var(--inset);min-height:calc(var(--workspace-height,100dvh) - 132px);overflow-wrap:anywhere}
+.thread {--inset:22px;display:flex;flex-direction:column;gap:14px;min-width:0;padding:var(--inset);min-height:calc(var(--workspace-height,100dvh) - 112px);overflow-wrap:anywhere}
 .head {flex-wrap:wrap;border-bottom:1px solid #edebf3;margin-inline:calc(-1 * var(--inset));padding:0 var(--inset) 16px}
 .head h2,.empty h2 {font-size:20px;margin:0;letter-spacing:-.035em}
 .action {margin-left:auto;font-size:14px;font-weight:550;color:#5240bd}
@@ -66,10 +66,11 @@
 .contactTitle time {font-size:11px;color:#626879;font-variant-numeric:tabular-nums}
 .thread .head {padding-bottom:14px}
 .thread .head .avatar {width:36px;height:36px;font-size:13px}
+.thread .choose>span:has(select){flex:1}
 .thread .choose select {min-height:36px;padding:6px 12px;font-size:14px}
 @media(min-width:1101px){
   .thread>div:last-child {min-height:0;grid-template-rows:minmax(0,1fr) auto}
-  .thread {height:max(530px,calc(var(--workspace-height,100dvh) - 132px));overflow:auto}
+  .thread {height:max(530px,calc(var(--workspace-height,100dvh) - 112px));overflow:auto}
   .thread [role=log] {min-height:120px}
 }
 
@@ -81,3 +82,11 @@
 
 .unread {width:7px;height:7px;flex:none;background:var(--pd-brand);border-radius:50%;align-self:center}
 .contactTitle strong {margin-right:auto}
+
+.thread .head :is(.choose,.chatTitle){flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+.thread .head .chatTitle{font-size:15px;color:#322e40}
+.head>div{min-width:0}
+@media(min-width:1101px){
+  .contacts{min-height:0;height:max(530px,calc(var(--workspace-height,100dvh) - 112px))}
+  .contacts .people{min-height:0;max-height:none}
+}

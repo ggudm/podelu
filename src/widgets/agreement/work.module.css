@@ -19,7 +19,21 @@
 .panel .actions button:first-child {background:#604acc;color:white}
 
 .actions {border-top:1px solid var(--pd-line);padding-top:16px}
-.actions button[data-risk] {color:#a32c41;background:white;border:1px solid #ebccd2}
-.actions button[data-risk]:hover {background:#fff1f3}
+.risks button {color:#a32c41;background:white;border:1px solid #ebccd2}
+.risks button:hover {background:#fff1f3}
 .stats b {font-variant-numeric:tabular-nums}
 .stats div {background:#f6f7fa;border-radius:10px}
+
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:18px;padding-block:18px;border-block:1px solid var(--pd-line)}
+.overview>div{display:grid;align-content:start;gap:5px}
+.overview b{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.overview [role=status]{color:#503cb2}
+.risks{display:flex;gap:10px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--pd-line)}
+.panel .heading strong{background:transparent;padding:0}
+
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.metrics>div{display:grid;align-content:start;gap:8px;border-top:1px solid var(--pd-line);padding-top:18px}
+.metrics dl{display:grid;grid-template-columns:1fr 1fr;margin:8px 0;gap:14px}
+.metrics dt{font-size:14px;color:#625e72}
+.metrics dd{font-size:clamp(18px,1.6vw,26px);font-weight:550;margin:4px 0;font-variant-numeric:tabular-nums}
+.metrics dl>div+div{padding-left:14px;border-left:1px solid var(--pd-line);color:#513bb3}

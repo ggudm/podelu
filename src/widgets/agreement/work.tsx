@@ -44,6 +44,8 @@ function Stage({team,id,role}:Props) {
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const ops = workActions(p,role)
+  const risks = ops.filter(op => ['cancel','dispute','refund'].includes(op))
+  const primary = ops.filter(op => !risks.includes(op))
   const request = p.work?.request
   const records = p.work?.records || []
   const last = records.at(-1)
@@ -73,15 +75,18 @@ function Stage({team,id,role}:Props) {
     } catch {setError('Не удалось сохранить действие. Проверьте хранилище браузера.')}
     finally {setBusy(false)}
   }
+  const files = records.flatMap(record => record.file ? [record.file] : [])
   return <>
-    <div className={s.heading}><h2>{p.status === 'Принят' && <Illustration subject="trophy"/>}Исполнение сделки</h2><strong role="status">{status}</strong></div>
-    <div className={s.stats}>
+    <div className={s.heading}><h2>{p.status === 'Принят' && <Illustration subject="trophy"/>}Исполнение сделки</h2><small>Куратор · Елена</small></div>
+    <div className={s.overview}>
       <div><small>{balance}</small><b>{sum}</b></div>
       <div><small>Срок сдачи</small><b>{deadline(p) ? new Date(deadline(p)).toLocaleDateString('ru-RU',{timeZone:'UTC'}) : p.terms.weeks+' нед.'}</b></div>
-      <div><small>Куратор</small><b>Елена</b></div>
+      <div><small>Статус</small><b role="status">{status}</b></div>
     </div>
-    <p>{p.terms.stages || p.terms.scope}</p>
-    <p><strong>Критерии приёмки</strong> · {p.terms.acceptance}</p>
+    {ops.length > 0 && <h3>Следующий шаг</h3>}
+    {!ops.length && !paid && !request && <p>{p.status === 'Ожидает резервирования'
+      ? 'Заказчик должен зарезервировать сумму сделки.'
+      : p.status === 'Принят' ? 'Ожидаем подтверждения расчёта заказчиком.' : 'Ожидаем действия участников сделки.'}</p>}
     {request && <div className={s.note}>
       <strong>{workRoles[request.by]} · {workLabels[request.kind]}</strong>
       <p>{request.note}</p>
@@ -91,8 +96,8 @@ function Stage({team,id,role}:Props) {
     </div>}
     {last && <div className={s.note}><strong>{workRoles[last.actor]} · {workLabels[last.action]}</strong>
       {last.note && <p>{last.note}</p>}{last.file && <MaterialLink file={last.file}/>}</div>}
-    {!action && <div className={s.actions}>{ops.map((op,i) =>
-      <Button key={op} data-risk={op === 'dispute' || op === 'cancel' || undefined} variant={i === 0 ? undefined : 'outline'} onClick={() => choose(op)}>{title(op)}</Button>)}</div>}
+    {!action && primary.length > 0 && <div className={s.actions}>{primary.map((op,i) =>
+      <Button key={op} variant={i === 0 ? undefined : 'outline'} onClick={() => choose(op)}>{title(op)}</Button>)}</div>}
     {action && <form onSubmit={submit}>
       <h3>{title(action)}</h3>
       {labels[action] && <p>{labels[action]}</p>}
@@ -109,11 +114,20 @@ function Stage({team,id,role}:Props) {
       <div className={s.actions}><Button type="submit" disabled={busy}>Подтвердить действие</Button>
         <Button variant="outline" disabled={busy} onClick={() => {choose(undefined);setError('')}}>Назад</Button></div>
     </form>}
+    <details><summary><ChevronDown size={16}/>Этапы и критерии приёмки</summary>
+      <p>{p.terms.stages || p.terms.scope}</p>
+      <p><strong>Критерии приёмки</strong> · {p.terms.acceptance}</p>
+    </details>
     <small>Деморежим · Деньги не переводятся. Файлы хранятся в этом браузере.</small>
     <details><summary><ChevronDown size={16}/>Журнал проекта · {p.events.length}</summary>
       <ol>{p.events.slice(0,p.events.length-records.length).map((event,i) => <li key={i}>{event}</li>)}
         {records.map((r,i) => <li key={i}><small>{new Date(r.at).toLocaleString('ru-RU')} · {workRoles[r.actor]}</small>
           <p>{workLabels[r.action]} {r.note && '· '+r.note}</p>{r.file && <MaterialLink file={r.file}/>}</li>)}</ol>
     </details>
+    {files.length > 0 && <details><summary><ChevronDown size={16}/>Документы · {files.length}</summary>
+      <ul>{files.map(file => <li key={file.key}><MaterialLink file={file}/></li>)}</ul>
+    </details>}
+    {!action && risks.length > 0 && <div className={s.risks}>{risks.map(op =>
+      <Button key={op} variant="outline" onClick={() => choose(op)}>{title(op)}</Button>)}</div>}
   </>
 }

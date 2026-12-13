@@ -3,7 +3,7 @@
 
 import { Illustration } from '@/shared/ui/illustration'
 import { Button } from '@/shared/ui/kit'
-import { ArrowUpRight } from '@/shared/ui/icons'
+import { ArrowUpRight, ChevronDown } from '@/shared/ui/icons'
 import ui from './cabinet.module.css'
 
 import { useNavigate, useScreenPath } from '@/shared/routing/navigation'
@@ -133,7 +133,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
           <p>{statuses[account.verification]}</p><p>{account.profile.about}</p>
           {(!publicMode || account.profile.hideRegion !== 'yes') && <p>{account.profile.region}</p>}
           <details className={styles.expertise}>
-            <summary>Специализация и технологии</summary>
+            <summary><ChevronDown size={16}/>Специализация и технологии</summary>
           {catalogs.map(({name, label}) => Array.isArray(account.profile[name]) && <p key={name}><strong>{label} </strong>{account.profile[name].join(', ')}</p>)}
           </details>
           {account.profile.minBudget && <p>Проекты от {Number(account.profile.minBudget).toLocaleString('ru-RU')} ₽</p>}
@@ -155,7 +155,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
           <strong>{stats.level}</strong>
           <p>Просрочки · {stats.late} · Споры · {stats.disputes} · Возвраты · {stats.refunds}</p>
           <small>{publicMode ? 'Только опубликованные кейсы.' : 'Учтены завершённые сделки.'} Уровень в демо учитывает сроки, приёмку, расчёт и проверку. Продвижение на него не влияет.</small>
-          {!publicMode && !!stats.history.length && <details><summary>История уровня</summary>
+          {!publicMode && !!stats.history.length && <details><summary><ChevronDown size={16}/>История уровня</summary>
             {stats.history.map((row,i) => <p key={i}>{row.at && new Date(row.at).toLocaleDateString('ru-RU')} · {row.title} · {row.status} · {row.timing} · {row.disputed ? 'Был спор' : 'Без споров'} · {row.level}</p>)}
           </details>}
         </Card>

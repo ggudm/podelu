@@ -142,16 +142,16 @@ function TeamCard({team, checked, toggle, open}: {
     <div className={s.reason}>
       <strong>Почему рекомендуем</strong>
       {team.reasons.map(reason => <p key={reason}>{reason}</p>)}
-      {result && <button className={s.link} onClick={() => open({team,result,showCase:true})}>
-        {team.useExamples ? 'Демокейс' : 'Проверенный кейс'} · {result.title}<ArrowRight size={16}/>
+      {result ? <button className={s.caseRow} onClick={() => open({team,result,showCase:true})}>
+        <span>{team.useExamples ? 'Демокейс' : 'Проверенный кейс'} · {result.title}
+          <small>{result.outcome}</small>
+        </span><ArrowRight size={17}/>
+      </button> : team.featured && <button className={s.caseRow} onClick={() => open({team,caseIndex:team.entries.indexOf(team.featured!)})}>
+        <span>{team.featured.demo && 'Пример · '}{team.featured.title}
+          {team.featured.outcome && <small>{team.featured.outcome}</small>}
+        </span><ArrowRight size={17}/>
       </button>}
     </div>
-    {team.featured && <div>
-      <button className={s.link} onClick={() => open({team,result,caseIndex:team.entries.indexOf(team.featured!)})}>
-        {team.featured.title}<ArrowRight size={16}/>
-      </button>
-      {team.featured.outcome && <p>{team.featured.outcome}</p>}
-    </div>}
     <details className={s.details}>
       <summary><ChevronDown size={16}/>Компетенции и расчёт рейтинга</summary>
     <div className={s.skills}>

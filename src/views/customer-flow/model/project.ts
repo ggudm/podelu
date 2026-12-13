@@ -14,8 +14,9 @@ function profile(account: NonNullable<ReturnType<typeof publicProfile>>, c: Cust
   const related = entries.find(entry => entry.title?.toLowerCase().split(/\s+/).some(word => word.length > 4 && query.includes(word)))
   const featured = related || entries[0]
   const reasons: string[] = []
-  if (matches.length) reasons.push('Для вашей задачи у команды есть компетенции в области ' + matches.join(', ') + '.')
-  if (featured && (hits || related)) reasons.push('Похожая задача в кейсе «' + featured.title + '».')
+  if (matches.length) reasons.push('Под задачу подходят навыки команды — ' + matches.join(', ') + '.')
+  if (!matches.length && hits && sample) reasons.push(sample.summary)
+  else if (!matches.length && related) reasons.push('У команды есть опыт по вашей задаче — «' + related.title + '».')
   if (!reasons.length) reasons.push(skills.length ? 'Смежный опыт — ' + skills.slice(0,2).join(', ') + '. Уточните соответствие требованиям на встрече.' : 'Компания прошла проверку. Совпадений по опыту пока нет.')
   const details = [account.format, account.workMode, account.region, account.industries].flat().filter(Boolean).join(' · ')
   return {id:account.identity, name:account.company, about:account.about || sample?.about || '', details,

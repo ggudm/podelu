@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { SelectField } from '@/shared/ui/select-field'
 import { EmptyState } from '@/shared/ui/illustration'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
@@ -116,10 +117,10 @@ function Projects() {
   return <section className={s.orders} aria-label="Список проектов">
     <div className={s.tools}>
       <label><Search/><input type="search" aria-label="Поиск проектов" placeholder="Поиск по названию" value={search} onChange={e => setSearch(e.target.value)}/></label>
-      <select aria-label="Статус проекта" value={filter} onChange={e => setFilter(e.target.value)}>
+      <SelectField aria-label="Статус проекта" value={filter} onChange={e => setFilter(e.target.value)}>
         <option value="">Все статусы</option>
         {[...new Set(rows.map(row => row.status))].map(status => <option key={status}>{status}</option>)}
-      </select>
+      </SelectField>
     </div>
     <div className={s.columns}><span>Проект</span><span>Статус</span><span>Бюджет</span></div>
     {shown.map(row => <button key={row.id} onClick={() => open(row.id)}>

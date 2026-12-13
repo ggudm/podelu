@@ -1,6 +1,8 @@
 // @role исполнитель
 'use client'
 
+import { ChevronDown } from '@/shared/ui/icons'
+import { SelectField } from '@/shared/ui/select-field'
 import { Upload } from '@/shared/ui/upload'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -101,9 +103,9 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
     <form onSubmit={e => {e.preventDefault();void save(false)}}>
       <h2>О проекте</h2>
       <div className={s.pair}>
-        <label className="field"><span>Тип кейса</span><select {...register('type')}>{kinds.map(k => <option key={k}>{k}</option>)}</select></label>
-        <label className="field"><span>Отрасль</span><select {...register('industry')}><option value="">Выберите отрасль</option>
-          {providerCatalog.industries.map(k => <option key={k}>{k}</option>)}</select></label>
+        <label className="field"><span>Тип кейса</span><SelectField {...register('type')}>{kinds.map(k => <option key={k}>{k}</option>)}</SelectField></label>
+        <label className="field"><span>Отрасль</span><SelectField {...register('industry')}><option value="">Выберите отрасль</option>
+          {providerCatalog.industries.map(k => <option key={k}>{k}</option>)}</SelectField></label>
       </div>
       {input('title')}
       <div className={s.pair}>{input('period')}{input('role')}</div>
@@ -112,7 +114,7 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
         <h2>Подтверждение работы</h2>
         <p>Только для проверки менеджером. Используйте тестовые файлы PDF, PNG или JPEG до 10 МБ каждый. Они сохраняются в этом браузере.</p>
         {input('price')}
-        <details open={!!values.entity}><summary>Работали через другое юрлицо</summary>
+        <details open={!!values.entity}><summary><ChevronDown size={16}/>Работали через другое юрлицо</summary>
           {input('entity')}{input('entityRelation')}</details>
         {documents.map(slot => <div className={s.document} key={slot}>
           <label className="field"><span>{labels[slot]}</span>

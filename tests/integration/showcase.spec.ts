@@ -37,3 +37,15 @@ test('Демо · вход без кода, связанные проекты и
   await expect(page.getByText('Обычная заявка',{exact:true})).toBeVisible()
   expect(await page.evaluate(key => localStorage.getItem(key),key)).toBe(original)
 })
+
+test('Фильтры обеих ролей используют одну стрелку Hugeicons', async ({page}) => {
+  for (const path of ['/contractor/market','/customer/exchange','/customer/projects']) {
+    await page.goto(path+'?demo=1')
+    const fields = page.locator('select:visible')
+    await expect(fields.first()).toBeVisible()
+    for (const field of await fields.all()) {
+      await expect(field.locator('+ svg')).toBeVisible()
+      await expect.poll(() => field.evaluate(node => getComputedStyle(node,'::picker-icon').display)).toBe('none')
+    }
+  }
+})
