@@ -84,7 +84,6 @@ export function Review() {
       </section>
     </div>
     {message && <p role="status">{message}</p>}
-    {!edit && <Action to="client-brief">Вернуться к вопросам</Action>}
     <div className={s.confirmBar} data-edit={edit}>
       {edit === 'deadline' && <div className={s.deadline}>
         <Deadline c={c} save={revise} cancel={() => setEdit(null)}/>
@@ -102,11 +101,14 @@ export function Review() {
         ? 'Примените изменения или закройте чат, чтобы перейти к ТЗ.'
         : edit ? 'Сохраните изменения или отмените редактирование.'
         : 'Для каждой задачи укажите проблему и желаемый результат.'}</span>}
-      <button className={s.primary} disabled={!ready || !!edit}
-        aria-describedby={edit || !ready ? 'confirm-hint' : undefined} onClick={() => {
-        if (!c.confirmed) save({...documentFields(c), confirmed:'yes', version:String(Number(c.version || 0) + 1), approval:''})
-        navigate('client-spec')
-      }}>{c.confirmed ? 'Открыть ТЗ' : 'Подтвердить и сформировать ТЗ'}<ArrowRight/></button>
+      <div className={s.confirmActions}>
+        {!edit && <Action to="client-brief">Назад</Action>}
+        <button className={s.primary} disabled={!ready || !!edit}
+          aria-describedby={edit || !ready ? 'confirm-hint' : undefined} onClick={() => {
+          if (!c.confirmed) save({...documentFields(c), confirmed:'yes', version:String(Number(c.version || 0) + 1), approval:''})
+          navigate('client-spec')
+        }}>{c.confirmed ? 'Открыть ТЗ' : 'Подтвердить и сформировать ТЗ'}<ArrowRight/></button>
+      </div>
     </div>
   </div>
 }

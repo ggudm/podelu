@@ -62,16 +62,20 @@
 .estimateLine strong {font-size:17px;font-weight:600;letter-spacing:-.02em}
 .estimateLine button.changeDate {background:none;color:#5541af;padding:0;border-radius:4px;font-weight:550;min-height:25px}
 .confirmBar>span {order:2;flex-basis:100%;color:var(--pd-muted);font-size:14px}
-.confirmBar button.primary {margin-left:auto;min-height:54px;padding:14px 22px;font-size:16px;font-weight:600;border-radius:12px}
+.confirmActions {display:flex;align-items:stretch;gap:10px;margin-left:auto}
+.confirmActions a {border-radius:12px;padding-inline:20px;font-weight:550}
+.confirmBar button.primary {min-height:54px;padding:14px 22px;font-size:16px;font-weight:600;border-radius:12px}
 .confirmBar button.primary:disabled {opacity:1;background:#eeedf5;color:#696579}
 .deadline {flex-basis:100%;padding:4px 0 16px;border-bottom:1px solid var(--pd-line)}
 .confirmBar[data-edit=deadline] {max-height:65vh;overflow:auto}
-.confirmBar[data-edit=deadline] > :is(.estimateLine,button.primary,span) {display:none}
+.confirmBar[data-edit=deadline] > :is(.estimateLine,.confirmActions,span) {display:none}
 @container(max-width:890px) {
   .confirmBar {padding:14px;gap:12px}
   .estimateLine {flex-basis:100%;justify-content:space-between;gap:8px 14px}
   .estimateLine strong {font-size:15px}
-  .confirmBar button.primary {width:100%;min-height:46px}
+  .confirmActions {width:100%}
+  .confirmActions a {padding-inline:12px}
+  .confirmBar button.primary {flex:1;min-height:46px;padding:12px;font-size:15px}
   .root:has(.confirmBar) :is(button,input,textarea,select,a) {scroll-margin-bottom:230px}
 }
 @media(max-height:600px),(max-width:540px) {
