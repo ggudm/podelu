@@ -187,3 +187,42 @@
 
 .cabinet[data-screen=provider-settings] .panel {padding:22px}
 .cabinet[data-screen=provider-favorites] .panel {border-radius:14px;padding:20px}
+
+/* Projects share a single list, with aligned commercial terms. */
+.cabinet[data-screen=provider-projects] .stack:has(.projectRow) {
+  gap:0;
+  background:white;
+  border:1px solid var(--pd-line);
+  border-radius:var(--pd-panel-radius);
+  overflow:hidden;
+}
+.stack .projectRow {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(175px,24%) minmax(125px,16%) 20px;
+  align-items:center;
+  gap:22px;
+  width:100%;
+  padding:22px 24px;
+  text-align:left;
+  background:white;
+  color:var(--pd-ink);
+  border:0;
+  font:var(--pd-body);
+  cursor:pointer;
+}
+.projectRow + .projectRow {border-top:1px solid var(--pd-line)}
+.stack .projectRow:hover {background:#faf9ff}
+.stack .projectRow:focus-visible {outline:2px solid var(--pd-focus);outline-offset:-3px}
+.projectName,.projectTerms {display:grid;gap:5px;min-width:0}
+.projectName strong,.projectTerms strong {font-size:17px;font-weight:600;letter-spacing:-.025em}
+.projectName span,.projectTerms span,.projectRow svg {color:var(--pd-muted);font-size:14px}
+.projectName span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projectTerms {text-align:right;font-variant-numeric:tabular-nums}
+.projectStatus {font-size:14px;color:#484b59}
+.projectStatus[data-action=true],.projectRow:hover svg {color:var(--pd-brand)}
+@container (max-width:760px) {
+  .stack .projectRow {grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px}
+  .projectTerms {grid-area:1/2}
+  .projectStatus {grid-column:1/-1}
+  .projectRow svg {display:none}
+}

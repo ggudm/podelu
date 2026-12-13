@@ -2,7 +2,7 @@
 'use client'
 
 import { EmptyState } from '@/shared/ui/illustration'
-import { Bookmark, ChevronDown, Search } from '@/shared/ui/icons'
+import { ArrowRight, Bookmark, ChevronDown, Search } from '@/shared/ui/icons'
 import { Button, Badge } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
 
@@ -224,8 +224,25 @@ export function OrderFlow({screen}: {screen: string}) {
       if (!approved) return frame('Мои проекты', access)
       return frame('Мои проекты', <>{Object.entries(account?.projects ?? {}).map(([id, item]) => {
         const target = find(id)
-        return target && row(target, 'Открыть проект', () => go(item.kind === 'external' ? 'external'
-          : negotiating.includes(item.status) ? 'offer' : 'work', target), item.status)
+        if (!target) return null
+        const needsReview = item.status === 'Оффер отправлен' && item.agreement?.proposer === 'customer'
+        const status = item.status !== 'Оффер отправлен' ? item.status
+          : needsReview ? 'Проверьте условия заказчика' : 'Ждём ответа заказчика'
+        const step = item.kind === 'external' ? 'external' : negotiating.includes(item.status) ? 'offer' : 'work'
+        const amount = Number(item.terms.amount) || target.budget
+        const weeks = Number(item.terms.weeks) || target.weeks
+        return <button key={id} type="button" className={ui.projectRow} onClick={() => go(step,target)}>
+          <span className={ui.projectName}>
+            <strong>{target.title}</strong>
+            <span>{[target.industry,target.problem].filter(Boolean).join(' · ')}</span>
+          </span>
+          <span className={ui.projectStatus} data-action={needsReview}>{status}</span>
+          <span className={ui.projectTerms}>
+            <strong>{amount == null ? 'По договорённости' : amount.toLocaleString('ru-RU') + ' ₽'}</strong>
+            {weeks && <span>{weeks} нед.</span>}
+          </span>
+          <ArrowRight size={19} aria-hidden="true"/>
+        </button>
       })}{!Object.keys(account?.projects ?? {}).length && <EmptyState subject="deal" title="Проектов пока нет"><p>Когда согласуете условия с заказчиком, проект появится здесь.</p><Action to="provider-market">Открыть биржу</Action></EmptyState>}</>)
     case 'provider-chat':
       return frame('Сообщения',approved ? <Inbox side="contractor"/> : access)
