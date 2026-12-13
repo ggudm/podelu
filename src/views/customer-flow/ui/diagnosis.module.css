@@ -50,3 +50,10 @@
 .panel legend {font-size:22px;font-weight:600;letter-spacing:-.025em}
 .choices label:has(:checked) {background:#f4f2ff;border-color:#7665cc}
 .choices label {cursor:pointer;min-height:46px}
+
+@media(prefers-reduced-motion:no-preference){
+  .question {animation:questionIn .28s ease-out}
+  .progress span {transition:background-color .24s}
+  .panel li {transition:color .2s}
+}
+@keyframes questionIn {from {opacity:.35;translate:10px 0}}

@@ -52,6 +52,14 @@ export function Verification({account,order}:{account:Account;order?:string}) {
     setSaved(draftOnly)
     setEditing(draftOnly)
   }
+  const examples:Record<string,string> = {
+    inn:data.type === types[0] ? '10 цифр' : '12 цифр', otherInn:'10 цифр',
+    registrationId:data.type === types[0] ? '13 цифр' : '15 цифр',
+    legalName:data.type === types[0] ? 'ООО «Маяк»' : 'Иванов Александр Сергеевич',
+    representative:'Иванов Александр Сергеевич', role:'Генеральный директор',
+    authority:'Устав или реквизиты доверенности', turnover:'1500000',
+    relation:'Например, работали по договору субподряда', comment:'Что учесть при проверке документов?',
+  }
   function input(key:string,label:string) {
     const check = key === 'selfStatus' || key === 'other'
     const numeric = ['inn','registrationId','otherInn'].includes(key)
@@ -65,9 +73,9 @@ export function Verification({account,order}:{account:Account;order?:string}) {
       }}/>{label}</label>
     return <label className="field" key={key}><span>{label}</span>
       {key === 'comment' || key === 'relation'
-        ? <textarea {...props} rows={3} value={data[key] ?? ''} onChange={e => change({...data,[key]:e.target.value})}/>
+        ? <textarea {...props} placeholder={examples[key]} rows={3} value={data[key] ?? ''} onChange={e => change({...data,[key]:e.target.value})}/>
         : <input {...props} inputMode={numeric ? 'numeric' : 'text'} value={data[key] ?? ''}
-          placeholder={key === 'authority' ? 'Устав или реквизиты доверенности' : undefined}
+          placeholder={examples[key]}
           onChange={e => change({...data,[key]:e.target.value})}/>}</label>
   }
   return <Frame title="Юридические данные">

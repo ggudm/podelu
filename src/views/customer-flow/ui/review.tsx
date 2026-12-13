@@ -1,8 +1,10 @@
 // @role заказчик
 'use client'
 
+import { DocumentReveal } from './document-reveal'
+import { Illustration } from '@/shared/ui/illustration'
 import { useState } from 'react'
-import { ArrowRight, Building2, FileText, Pencil, ScanSearch } from '@/shared/ui/icons'
+import { ArrowRight, Building2, Pencil, ScanSearch } from '@/shared/ui/icons'
 import { useDemo } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
 import { Action } from '@/shared/ui/flow'
@@ -113,11 +115,11 @@ export function Specification() {
   const locked = approved(c)
   return <div className={s.root}>
     <div className={s.document}>
-      <article className={s.panel}>
-        <h2><FileText/>Версия {c.version}</h2>
+      <DocumentReveal>
+        <h2><Illustration subject="document" size={48}/>Версия {c.version}</h2>
         {Object.entries(sections).map(([key,title]) => <section key={key}><h3>{title}</h3><p>{text(c,key)}</p></section>)}
         <Action to="client-review">Вернуться к диагностике</Action>
-      </article>
+      </DocumentReveal>
       <aside className={s.panel}>
         <h2>Условия проекта</h2>
         <p className={s.estimate}>Ориентир в демо<br/><b>{range.price} · {range.time}</b></p>

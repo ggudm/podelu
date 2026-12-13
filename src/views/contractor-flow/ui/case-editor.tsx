@@ -84,10 +84,16 @@ export function CaseEditor({item}:{item?:PortfolioCase}) {
     finally {setBusy(false)}
   }
 
+  const examples:Record<string,string> = {
+    title:'Автоматизация обработки заказов', period:'Март — июнь 2026', role:'Разработка и интеграция',
+    task:'Какую задачу поставил заказчик?', solution:'Что изменили в работе команды?',
+    stack:'TypeScript, PostgreSQL, 1С', result:'Сократили время обработки заявки с 30 до 5 минут',
+    price:'450000', entity:'ООО «Маяк»', entityRelation:'Например, выполняли разработку как субподрядчик',
+  }
   function input(key:keyof typeof labels,long=false) {
     return <label className="field" key={key}><span>{labels[key]}</span>{long
-      ? <textarea rows={3} {...register(key)}/>
-      : <input inputMode={key === 'price' ? 'numeric' : 'text'} {...register(key)}/>}</label>
+      ? <textarea rows={3} placeholder={examples[key]} {...register(key)}/>
+      : <input placeholder={examples[key]} inputMode={key === 'price' ? 'numeric' : 'text'} {...register(key)}/>}</label>
   }
 
   return <Frame title={item ? 'Редактировать кейс' : 'Добавить кейс'}>

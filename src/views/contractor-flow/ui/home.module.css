@@ -185,3 +185,8 @@
   .orders>div{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.page *{transition:none!important}}
+
+@media(prefers-reduced-motion:no-preference){
+  .hero h1 {animation:intro .38s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes intro {from {opacity:.55;translate:0 9px}}

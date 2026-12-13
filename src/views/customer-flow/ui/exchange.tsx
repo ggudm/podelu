@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import { useSyncExternalStore, type ReactNode } from 'react'
 import { useDemo } from '@/entities/session'
 import { Action } from '@/shared/ui/flow'
@@ -56,7 +57,7 @@ export function Exchange({teams,delivery,open}:{
         <button aria-label={'Убрать ' + name(id)} onClick={() => toggle(id)}><X size={16}/></button>
       </div>)}
       <label>Сопроводительное письмо
-        <textarea maxLength={2000} placeholder="Необязательно" value={text(c,'letter')}
+        <textarea maxLength={2000} placeholder="Например, предложите удобное время для обсуждения проекта" value={text(c,'letter')}
           onChange={event => update(d => {d.customer.letter = event.target.value})}/>
       </label>
       <small>Каждая команда получит отдельное приглашение, ТЗ и примечания.</small>
@@ -100,7 +101,7 @@ export function Exchange({teams,delivery,open}:{
     }}</Catalog>}
     {active === 'sent' && <div className={e.results}>
       {draft && <aside>{draft}</aside>}
-      {sent.length ? delivery : <section className={s.panel}><h2>Приглашений пока нет</h2><a href="#catalog">Выбрать подрядчиков</a></section>}
+      {sent.length ? delivery : <EmptyState subject="envelope" title="Приглашений пока нет"><p>Выберите команды из каталога и отправьте им техническое задание.</p><a href="#catalog">Выбрать подрядчиков</a></EmptyState>}
     </div>}
     {active === 'replies' && (ready ? <Market teams={teams} overview={false}
       open={team => open({team})}/> : draft)}

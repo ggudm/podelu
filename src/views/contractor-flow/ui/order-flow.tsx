@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import { Bookmark, ChevronDown, Search } from '@/shared/ui/icons'
 import { Button, Badge } from '@/shared/ui/kit'
 import ui from './cabinet.module.css'
@@ -186,7 +187,7 @@ export function OrderFlow({screen}: {screen: string}) {
         </Card>}
         {isFetching && <p role="status">Обновляем заказы…</p>}
         {isError && <Card><p>Обновление не удалось. Показаны исходные демозаказы.</p><Button variant="outline" onClick={refetch}>Повторить</Button></Card>}
-        {matches.length ? matches.map(item => row(item, 'Смотреть заказ', () => go('order', item))) : <Card title="Заказы не найдены" />}
+        {matches.length ? matches.map(item => row(item, 'Смотреть заказ', () => go('order', item))) : <EmptyState subject="search" title="Заказы не найдены"><p>Попробуйте другой запрос или уберите один из фильтров.</p></EmptyState>}
         </div>
         </div>
         </div>
@@ -194,7 +195,7 @@ export function OrderFlow({screen}: {screen: string}) {
     }
     case 'provider-invites':
       return frame('Предложения сотрудничества', <>{tabs}{!approved ? access : invites.length ? invites.map(item =>
-        row(item, 'Открыть приглашение', () => go('order', item), item.status)) : <Card title="Пока нет предложений" />}</>)
+        row(item, 'Открыть приглашение', () => go('order', item), item.status)) : <EmptyState subject="envelope" title="Пока нет предложений"><p>Добавьте примеры работ, чтобы заказчикам было проще оценить ваш опыт.</p><Action to="provider-portfolio">К портфолио</Action></EmptyState>}</>)
     case 'provider-replies':
       if (!approved) return frame('Мои отклики', <>{tabs}{access}</>)
       return frame('Мои отклики', <>{tabs}
@@ -218,14 +219,14 @@ export function OrderFlow({screen}: {screen: string}) {
               if (entry && entry.status !== 'Отклонено') entry.status = a.threads[id] ? 'В обсуждении' : 'Новое'
             }
           })}>Отозвать</Button>}</>)
-      })}{!Object.keys(account?.responses ?? {}).length && <Card title="Откликов пока нет" />}</>)
+      })}{!Object.keys(account?.responses ?? {}).length && <EmptyState subject="response" title="Откликов пока нет"><p>Здесь можно следить за ответами заказчиков и уточнять условия.</p><Action to="provider-market">Найти заказ</Action></EmptyState>}</>)
     case 'provider-projects':
       if (!approved) return frame('Мои проекты', access)
       return frame('Мои проекты', <>{Object.entries(account?.projects ?? {}).map(([id, item]) => {
         const target = find(id)
         return target && row(target, 'Открыть проект', () => go(item.kind === 'external' ? 'external'
           : negotiating.includes(item.status) ? 'offer' : 'work', target), item.status)
-      })}{!Object.keys(account?.projects ?? {}).length && <Card title="Проектов пока нет" />}</>)
+      })}{!Object.keys(account?.projects ?? {}).length && <EmptyState subject="deal" title="Проектов пока нет"><p>Когда согласуете условия с заказчиком, проект появится здесь.</p><Action to="provider-market">Открыть биржу</Action></EmptyState>}</>)
     case 'provider-chat':
       return frame('Сообщения',approved ? <Inbox side="contractor"/> : access)
     case 'provider-notifications':
@@ -237,8 +238,8 @@ export function OrderFlow({screen}: {screen: string}) {
         return item ? [item] : []
       })
       return frame('Избранное',saved.length ? saved.map(item => row(item,'Смотреть заказ',() => go('order',item))) :
-        <Card title="Нет сохранённых заказов"><p>Нажмите на закладку рядом с заказом на бирже.</p>
-          <Action to="provider-market">Открыть биржу</Action></Card>)
+        <EmptyState subject="bookmark" title="Нет сохранённых заказов"><p>Нажмите на закладку рядом с заказом на бирже.</p>
+          <Action to="provider-market">Открыть биржу</Action></EmptyState>)
     }
   }
   if (!order || (!approved && (invite || account?.orders?.[order.id]))) return frame('Заказ недоступен', <Action to="provider-market">К бирже</Action>)

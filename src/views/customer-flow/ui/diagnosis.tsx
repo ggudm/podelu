@@ -1,12 +1,13 @@
 // @role заказчик
 'use client'
 
+import { Illustration } from '@/shared/ui/illustration'
 import { SelectField } from '@/shared/ui/select-field'
 import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, Check, LoaderCircle, ScanSearch } from '@/shared/ui/icons'
+import { ArrowRight, Check, LoaderCircle } from '@/shared/ui/icons'
 import { get } from 'idb-keyval'
 import { useDemo } from '@/entities/session'
 import { AttachedBrief } from '@/features/request'
@@ -87,7 +88,7 @@ export function Analysis() {
   }, [attachment, error, next, router, step])
   return <div className={s.layout}>
     <section className={s.panel}>
-      <div className={s.line}><ScanSearch size={26}/><span>Шаг {step + 1} из {stages.length}</span></div>
+      <div className={s.line}><Illustration subject="layers" size={72}/><span>Шаг {step + 1} из {stages.length}</span></div>
       <progress value={step + 1} max={stages.length} aria-label="Анализ заявки" />
       <ol aria-live="polite">{stages.map((stage, index) =>
         <li key={stage} aria-current={index === step ? 'step' : undefined}>
@@ -191,7 +192,7 @@ export function Brief() {
         </label>}
         {current === 'expected' && <label>{path.result}
           <textarea {...register('expected')} maxLength={1500} aria-invalid={!!errors.expected}
-            placeholder={priority === 'Выручка' ? 'Например, увеличить средний чек на 10%' : 'Опишите, что должно измениться'} />
+            placeholder={priority === 'Выручка' ? 'Например, увеличить средний чек на 10%' : 'Например, сократить обработку заявки с 30 до 5 минут'} />
           {issue('expected')}
         </label>}
         {current === 'additional' && <label>Дополнительные проблемы (необязательно)

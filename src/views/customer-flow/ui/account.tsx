@@ -73,7 +73,7 @@ export function CustomerAccount({settings=false}:{settings?:boolean}) {
         }}>{cancel}</Form> : <>
         <dl>
           <div><dt>Телефон для входа</dt><dd>{number}</dd></div>
-          <div><dt>Рабочая почта</dt><dd>{account?.email || 'Не указана'}</dd></div>
+          <div><dt>Рабочая почта</dt><dd>{account?.email || <button type="button" disabled={!!edit} onClick={() => setEdit('person')}>Добавить почту</button>}</dd></div>
         </dl>
         {settings ? <Link href={path('client-profile')}>Открыть профиль <ArrowRight size={18}/></Link> :
           editButton('person','Изменить личные данные')}
@@ -108,7 +108,8 @@ export function CustomerAccount({settings=false}:{settings?:boolean}) {
             <Form fields={company} defaults={business} label="Сохранить компанию" submit={values => save({business:strings(values)})}>{cancel}</Form>
           </> : <>
             <dl className={s.facts}>{company.map(f => <div key={f.name}>
-              <dt>{f.label}</dt><dd>{business[f.name] || 'Не указано'}</dd>
+              <dt>{f.label}</dt><dd>{business[f.name] || <button type="button" disabled={!!edit} aria-label={'Заполнить · '+f.label}
+                onClick={() => setEdit('company')}>Заполнить</button>}</dd>
             </div>)}</dl>
             {!account?.business && <p>Здесь показаны данные текущей заявки. Сохраните компанию в профиле для следующих проектов.</p>}
           </>}

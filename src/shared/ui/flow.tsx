@@ -1,5 +1,6 @@
 'use client'
 
+import { Illustration } from './illustration'
 import { useScreenPath } from '@/shared/routing/navigation'
 import type { ScreenId } from '@/shared/routing/routes'
 import Image from 'next/image'
@@ -57,7 +58,7 @@ export function Frame({ role, title, intro, children, auth, barTitle, navigation
     <Image src="/podelu.svg" width={178} height={58} unoptimized alt="ПоДелу"/>
   </Link>
   const content = <section className="next-body">
-    {auth && <h1>{title}</h1>}
+    {auth && <h1><Illustration subject="links" size={64}/>{title}</h1>}
     {breadcrumb}
     {intro && <p className="next-intro">{intro}</p>}
     {tabs}

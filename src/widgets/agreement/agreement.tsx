@@ -81,7 +81,7 @@ function Panel({team,order,side,kind}:Props) {
       </div>
       {!editing && <TermsView safe={safe} terms={project.terms}/>}
       {canAnswer && !editing && <>
-        <label>Комментарий к изменению или отказу<textarea value={note} onChange={e => {setNote(e.target.value);setError('')}}/></label>
+        <label>Комментарий к изменению или отказу<textarea placeholder="Какие условия нужно пересмотреть?" value={note} onChange={e => {setNote(e.target.value);setError('')}}/></label>
         <div className={s.actions}>
           {!completeTerms(format,project.terms) && <p>В старой версии не хватает данных. Предложите полные условия или запросите изменения.</p>}
           <Button disabled={busy || !completeTerms(format,project.terms)} onClick={() => act('accept')}>{safe ? 'Подтвердить оффер' : 'Подтвердить договорённость'}</Button>

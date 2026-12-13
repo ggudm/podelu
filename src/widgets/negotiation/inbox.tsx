@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import { SelectField } from '@/shared/ui/select-field'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -8,7 +9,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { alerts, conversations, focusProject, markRead, mayDiscuss, useDemo, type InboxSide, type AlertItem } from '@/entities/session'
 import { providerMarketOrders } from '@/entities/order'
 import { useScreenPath } from '@/shared/routing/navigation'
-import { BadgeCheck, Bell, Briefcase, Check, FileText, FolderOpen, MessageCircle, Search } from '@/shared/ui/icons'
+import { BadgeCheck, Briefcase, Check, FileText, FolderOpen, MessageCircle, Search } from '@/shared/ui/icons'
 import { Button } from '@/shared/ui/kit'
 import { Chat, ReplyHistory } from './negotiation'
 import s from './inbox.module.css'
@@ -56,9 +57,9 @@ function Threads({side}:{side:InboxSide}) {
   },[opened,side,update])
   if (!active && requested) return <section className={s.empty}><h2>Переписка недоступна</h2>
     <Link href={base}>Все диалоги</Link></section>
-  if (!active) return <section className={s.empty}><MessageCircle size={32}/><h2>Пока нет переписок</h2>
+  if (!active) return <EmptyState subject="chat" title="Пока нет переписок">
     <p>{customer ? 'Диалоги появятся, когда команды ответят на предложение.' : 'Откройте заказ и уточните детали у заказчика.'}</p>
-    <Link href={path(customer ? 'client-exchange' : 'provider-market')}>Перейти на биржу</Link></section>
+    <Link href={path(customer ? 'client-exchange' : 'provider-market')}>Перейти на биржу</Link></EmptyState>
   const {id,team,peer,name} = active
   const projects = rows.filter(r => r.peer === peer)
   const matches = rows.filter(r => [r.name,r.title,customer ? r.team.name : ''].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
@@ -135,7 +136,9 @@ export function Notifications({side}:{side:InboxSide}) {
       <button aria-pressed={onlyNew} onClick={() => filter(true)}>Непрочитанные · {unread.length}</button>
       {!!unread.length && <Button variant="ghost" onClick={() => update(d => markRead(d,side,unread))}>Прочитать все</Button>}
     </div>
-    {!list.length && <div className={s.empty}><Bell size={30}/><h2>{onlyNew ? 'Всё прочитано' : 'Уведомлений пока нет'}</h2></div>}
+    {!list.length && <EmptyState subject="bell" title={onlyNew ? 'Всё прочитано' : 'Уведомлений пока нет'}>
+      <p>Здесь появятся сообщения о новых ответах и изменениях в проектах.</p>
+    </EmptyState>}
     {list.map(item => <article className={s.notice} data-unread={!item.read} key={item.key}>
       <Link href={href(item)} onClick={() => update(d => {
         markRead(d,side,[item])

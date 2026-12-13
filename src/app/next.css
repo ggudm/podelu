@@ -102,3 +102,8 @@
 @media(forced-colors:active){
   .product .next-body input:is([type=radio],[type=checkbox]) {appearance:auto!important}
 }
+
+.product .next-body .optional-field {color:var(--pd-muted);font-size:12px;line-height:1.2;font-weight:400}
+.product .next-body :is(input,textarea)::placeholder {color:#6b7080;opacity:1;font-weight:400}
+.product .next-body :is(input,textarea,select)[aria-invalid=true] {border-color:var(--pd-danger)}
+.product .next-body :is(input,textarea,select):disabled {cursor:not-allowed;opacity:.65}

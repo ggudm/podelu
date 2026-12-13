@@ -57,7 +57,7 @@ export function CaseReview({account,item}:{account:Account;item:PortfolioCase}) 
     <CaseHistory item={item}/>
     {item.status === 'На проверке' && <>
       <label className="field"><span>Комментарий по кейсу</span>
-        <textarea rows={3} value={note} onChange={e => {setNote(e.target.value);setError('')}}/></label>
+        <textarea placeholder="Что следует исправить в кейсе?" rows={3} value={note} onChange={e => {setNote(e.target.value);setError('')}}/></label>
       {error && <p role="alert">{error}</p>}
       <div className={ui.actions}>
         <Button disabled={busy} onClick={() => decide('Подтверждён')}>Подтвердить кейс</Button>

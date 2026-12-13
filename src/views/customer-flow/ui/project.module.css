@@ -94,3 +94,5 @@
 .root .panel h2 {font:var(--pd-section)}
 .root .panel summary {color:#5141a8;text-decoration:none}
 .root .panel {gap:16px}
+
+.withArt {display:flex;align-items:center;gap:14px}

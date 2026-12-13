@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { Illustration } from '@/shared/ui/illustration'
 import { useEffect, useRef, useState } from 'react'
 import { Bookmark, ArrowRight, BadgeCheck, Bell, Check, FileText, X, ChevronDown } from '@/shared/ui/icons'
 import { invitationHistory, useDemo } from '@/entities/session'
@@ -217,7 +218,7 @@ export function CustomerProject({screen}: {screen: string}) {
       open={team => open({team})}/>}
     {dashboard ? <>
       <div className={s.row}>
-        <h2>Приглашено команд · {sent.length}</h2>
+        <h2 className={s.withArt}><Illustration subject="plane" size={48}/>Приглашено команд · {sent.length}</h2>
         <Action to="client-exchange" primary>Открыть биржу</Action>
       </div>
       <DeliveryStatus/>
@@ -245,7 +246,7 @@ export function CustomerProject({screen}: {screen: string}) {
         </section>}
       </div>
       <aside className={s.panel}>
-        <h2>Выбрано · {picked.length}</h2>
+        <h2 className={s.withArt}><Illustration subject="puzzle"/>Выбрано · {picked.length}</h2>
         {picked.map(id => <div key={id} className={s.row}><span>{name(id)}</span>
           <button aria-label={'Убрать ' + name(id)} onClick={() => patch({picked:picked.filter(key => key !== id),failed:failed.filter(key => key !== id)})}><X size={16}/></button>
         </div>)}

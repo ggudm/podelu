@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 import { Search, ArrowRight, Briefcase, ArrowLeftRight, Bell, Bookmark, Building2, CircleUserRound, FolderOpen, MessageCircle, Plus, Settings } from '@/shared/ui/icons'
@@ -62,8 +63,8 @@ export function Workspace({screen,title,intro,children}: {
             })}><Bookmark size={18}/>Убрать из избранного</button>
           </footer>
         </article>
-      }) : <article><h2>Пока нет сохранённых команд</h2><p>Нажмите на закладку в карточке подрядчика.</p>
-        <Link href={path('client-match')}>Найти подрядчика</Link></article>}
+      }) : <EmptyState subject="bookmark" title="Пока нет сохранённых команд"><p>Сохраняйте подрядчиков с подходящими кейсами, чтобы позже сравнить команды.</p>
+        <Link href={path('client-match')}>Найти подрядчика</Link></EmptyState>}
     </section> : children
   const exchange = screen === 'client-exchange'
   const projectPage = !exchange && tabs.some(([id]) => id === screen) && !!project
@@ -110,8 +111,8 @@ function Projects() {
     })
     navigate('client-dashboard')
   }
-  if (!rows.length) return <section className={s.orders}><h2>Пока нет проектов</h2>
-    <button onClick={() => navigate('home-client')}>Создать проект <ArrowRight/></button></section>
+  if (!rows.length) return <EmptyState subject="folder" title="Пока нет проектов"><p>Опишите, что отнимает время у вашей команды. Поможем составить задание и найти исполнителя.</p>
+    <button className="primary" onClick={() => navigate('home-client')}>Создать проект <ArrowRight/></button></EmptyState>
   return <section className={s.orders} aria-label="Список проектов">
     <div className={s.tools}>
       <label><Search/><input type="search" aria-label="Поиск проектов" placeholder="Поиск по названию" value={search} onChange={e => setSearch(e.target.value)}/></label>
@@ -125,6 +126,6 @@ function Projects() {
       <strong>{row.title}</strong><span>{row.status}</span>
       <b>{row.budget ? row.budget.toLocaleString('ru-RU')+' ₽' : 'По договорённости'}</b><ArrowRight/>
     </button>)}
-    {!shown.length && <p>По этим условиям проектов нет. <button onClick={() => {setFilter('');setSearch('')}}>Сбросить фильтры</button></p>}
+    {!shown.length && <EmptyState subject="search" title="По этим условиям проектов нет"><button className="secondary" onClick={() => {setFilter('');setSearch('')}}>Сбросить фильтры</button></EmptyState>}
   </section>
 }

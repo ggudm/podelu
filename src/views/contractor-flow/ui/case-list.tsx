@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import { type Account, useDemo, visibleCase } from '@/entities/session'
 import { useNavigate } from '@/shared/routing/navigation'
 import { Button } from '@/shared/ui/kit'
@@ -14,9 +15,9 @@ export function CaseList({account,publicMode}:{account:Account;publicMode:boolea
   const {update} = useDemo()
   const go = useNavigate()
   const items = account.cases.filter(c => !publicMode || visibleCase(c))
-  if (!items.length) return <Card title={publicMode ? 'Нет опубликованных кейсов' : 'Добавьте первую работу'}>
+  if (!items.length) return <EmptyState subject="briefcase" title={publicMode ? 'Нет опубликованных кейсов' : 'Добавьте первую работу'}>
     {!publicMode && <p>Начните с учебного или личного проекта. Для него не нужны коммерческий опыт и договор.</p>}
-  </Card>
+  </EmptyState>
   return kinds.map((kind,i) => {
     const cases = items.filter(c => (c.fields.type || kinds[0]) === kind)
     return cases.length > 0 && <section key={kind} className={s.works}>

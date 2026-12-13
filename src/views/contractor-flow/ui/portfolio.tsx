@@ -1,6 +1,7 @@
 // @role исполнитель
 'use client'
 
+import { Illustration } from '@/shared/ui/illustration'
 import { Button } from '@/shared/ui/kit'
 import { ArrowUpRight } from '@/shared/ui/icons'
 import ui from './cabinet.module.css'
@@ -56,6 +57,7 @@ export function Portfolio({screen, account}: {screen: string; account: Account})
     case 'provider-profile':
       return frame('Профессиональный профиль', <>
         <Card title={statuses[account.verification]}>
+          {!account.company && <Illustration subject="identity" size={88}/>}
           <p>Формат команды видят заказчики. Юридический статус и реквизиты указываются отдельно в настройках.</p>
           <div className={ui.actions}>
             {path('provider-portfolio').startsWith('/contractor/') && !state.showcaseProjects &&

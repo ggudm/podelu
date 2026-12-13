@@ -1,6 +1,7 @@
 // @role заказчик, исполнитель, куратор
 'use client'
 
+import { Illustration } from '@/shared/ui/illustration'
 import { Upload } from '@/shared/ui/upload'
 import { ChevronDown } from '@/shared/ui/icons'
 import { SelectField } from '@/shared/ui/select-field'
@@ -73,7 +74,7 @@ function Stage({team,id,role}:Props) {
     finally {setBusy(false)}
   }
   return <>
-    <div className={s.heading}><h2>Исполнение сделки</h2><strong role="status">{status}</strong></div>
+    <div className={s.heading}><h2>{p.status === 'Принят' && <Illustration subject="trophy"/>}Исполнение сделки</h2><strong role="status">{status}</strong></div>
     <div className={s.stats}>
       <div><small>{balance}</small><b>{sum}</b></div>
       <div><small>Срок сдачи</small><b>{deadline(p) ? new Date(deadline(p)).toLocaleDateString('ru-RU',{timeZone:'UTC'}) : p.terms.weeks+' нед.'}</b></div>
@@ -101,7 +102,7 @@ function Stage({team,id,role}:Props) {
           <option value="customer">Заказчик</option><option value="contractor">Исполнитель</option></SelectField></label>
       </div>}
       {!['reserve','pay','approve','accept'].includes(action) &&
-        <label>{['materials','deliver'].includes(action) ? 'Описание материалов' : 'Причина решения'}<textarea name="note" rows={3}/></label>}
+        <label>{['materials','deliver'].includes(action) ? 'Описание материалов' : 'Причина решения'}<textarea name="note" placeholder={['materials','deliver'].includes(action) ? 'Что передаёте и как проверить результат?' : 'Поясните причину и предложите следующий шаг'} rows={3}/></label>}
       {['materials','deliver','revise','dispute'].includes(action) &&
         <label>Файл до 10 МБ<Upload name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>}
       {error && <p role="alert">{error}</p>}

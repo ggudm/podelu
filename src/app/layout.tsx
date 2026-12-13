@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import '../../styles.css'
 import '../../contractor.css'
 import './next.css'
+import './motion.css'
 import '@/shared/ui/kit/tokens.css'
 
 export const metadata: Metadata = {

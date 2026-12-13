@@ -82,16 +82,16 @@ function Review({team,id,role}:Props) {
       {edit && <>
         <div className={s.stats}>{keys.map((k,i) => <label key={k}>
           {['Итоговый','Второй итоговый','Третий итоговый'][i]} замер, {t['unit'+k]}
-          <input name={'measured'+k} required type="number" step="any" min="0" defaultValue={m?.['measured'+k]}/>
+          <input placeholder="Например, 15" name={'measured'+k} required type="number" step="any" min="0" defaultValue={m?.['measured'+k]}/>
         </label>)}</div>
         <div className={s.stats}><label>Период замера<input name="period" required defaultValue={m?.period} placeholder="Например, ноябрь 2026"/></label>
-          <label>Фактические затраты, ₽<input name="cost" type="number" min="0" step="0.01" required defaultValue={m?.cost}/></label></div>
-        <label>Эффект внедрения<textarea aria-label="Эффект внедрения" name="effect" required defaultValue={m?.effect}/></label>
+          <label>Фактические затраты, ₽<input placeholder="Например, 350000" name="cost" type="number" min="0" step="0.01" required defaultValue={m?.cost}/></label></div>
+        <label>Эффект внедрения<textarea aria-label="Эффект внедрения" name="effect" placeholder="Например, отдел экономит 12 часов в неделю" required defaultValue={m?.effect}/></label>
         <label>Подтверждающий материал<textarea aria-label="Подтверждающий материал" name="evidence" required defaultValue={m?.evidence} placeholder="Укажите источник и способ проверки"/></label>
         <label>Приложить доказательство до 10 МБ<Upload name="file" accept=".pdf,.docx,.xlsx,.png,.jpeg,.jpg,.txt,.zip"/></label>
       </>}
       {role === 'curator' && duplicateEvidence(state,p) && <p role="alert">Этот файл уже приложен к другой сделке. Проверьте обоснование и оставьте комментарий.</p>}
-      {role === 'curator' && <label>Комментарий к проверке<textarea name="note"/></label>}
+      {role === 'curator' && <label>Комментарий к проверке<textarea placeholder="Какие данные удалось подтвердить?" name="note"/></label>}
       {error && <p role="alert">{error}</p>}
       <div className={s.actions}>{ops.map(op => <Button key={op} type="submit" value={op} disabled={busy}>{decisions[op]}</Button>)}</div>
     </form>}

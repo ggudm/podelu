@@ -1,6 +1,7 @@
 // @role заказчик
 'use client'
 
+import { EmptyState } from '@/shared/ui/illustration'
 import { SelectField } from '@/shared/ui/select-field'
 import { useRef, useState, type ReactNode } from 'react'
 import { LockKeyhole, Radio, Search, SlidersHorizontal, ChevronDown } from '@/shared/ui/icons'
@@ -55,12 +56,15 @@ export function Catalog<T extends Candidate>({teams,children,sidebar}:{teams:T[]
     {active && <div className={s.row}><span role="status">{results.length ? 'Найдено команд · ' + results.length : 'Нет подходящих команд'}</span>
       <button onClick={() => set(emptyFilters)}>Сбросить фильтры</button></div>}
   </>
-  if (!sidebar) return <>{fields}{results.map(children)}</>
+  const cards = active && !results.length
+    ? <EmptyState subject="search" title="Нет совпадений"><p>Попробуйте другую специализацию или измените бюджет.</p></EmptyState>
+    : results.map(children)
+  if (!sidebar) return <>{fields}{cards}</>
   return <div className={e.layout}>
     <aside><div className={e.filters}>{fields}</div>{sidebar}</aside>
     <div className={e.results}>
-      {results.map(children)}
-      {!results.length && <p className={s.panel}>{teams.length ? 'Измените фильтры или запрос.' : 'Нет доступных подрядчиков.'}</p>}
+      {cards}
+      {!active && !results.length && <p className={s.panel}>{teams.length ? 'Измените фильтры или запрос.' : 'Нет доступных подрядчиков.'}</p>}
     </div>
   </div>
 }
